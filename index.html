@@ -11392,6 +11392,35 @@
       color: #94a3b8;
       line-height: 1.4;
     }
+
+    /* ==================== 250-1: マルチプレイ・ゲスト側：研究所出撃ボタンロック表示 ==================== */
+    body.coop-guest-sortie-locked #lab-panel .coop-guest-sortie-btn-locked {
+      opacity: 0.45 !important;
+      filter: grayscale(0.82);
+      cursor: not-allowed !important;
+      pointer-events: none !important;
+      border-color: rgba(148, 163, 184, 0.48) !important;
+      box-shadow: none !important;
+    }
+
+    /* ==================== 250-3: 設定画面から「敵の体力補正」を完全非表示 ＆ デバッグ画面トグル装飾 ==================== */
+    #settings-panel #settings-coop-hp-scale-row,
+    #settings-modal #settings-coop-hp-scale-row {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    .dev-btn.dev-hp-scale-btn.is-on {
+      border-color: rgba(74, 222, 128, 0.88);
+      background: linear-gradient(90deg, rgba(21, 128, 61, 0.90), rgba(5, 150, 105, 0.86));
+      color: #ecfdf5;
+    }
+    .dev-btn.dev-hp-scale-btn.is-off {
+      border-color: rgba(148, 163, 184, 0.65);
+      background: rgba(30, 41, 59, 0.92);
+      color: #cbd5e1;
+    }
   </style>
   <!-- PeerJS (WebRTC P2P 2人協力プレイ用) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -11708,10 +11737,10 @@
         <span class="settings-toggle-label">⛓️ 鎖ヒットストップ（命中時の硬直演出）</span>
         <button id="btn-settings-chain-hitstop" class="settings-toggle-btn is-on" type="button" aria-pressed="true">ON</button>
       </div>
-      <!-- 249-5：協力プレイ時の人数に応じた敵HP難易度スケーリング（2人1.3x / 3人1.6x / 4人2.0x） -->
-      <div class="setting-row settings-toggle-row" id="settings-coop-hp-scale-row">
-        <span class="settings-toggle-label">⚖️ 協力プレイ人数別 敵HP補正（2人1.3x / 3人1.6x / 4人2.0x）</span>
-        <button id="btn-settings-coop-hp-scale" class="settings-toggle-btn is-on" type="button" aria-pressed="true">ON</button>
+      <!-- 250-4：他プレイヤーの鎖・オーブ非表示オプション（デフォルト OFF＝表示する） -->
+      <div class="setting-row settings-toggle-row" id="settings-hide-other-gear-row">
+        <span class="settings-toggle-label">👥 他プレイヤーの鎖・オーブ非表示（視認性＆FPS向上）</span>
+        <button id="btn-settings-hide-other-gear" class="settings-toggle-btn is-off" type="button" aria-pressed="false">OFF</button>
       </div>
       <!-- 147-1：SEチャンネル（効果音）個別音量＆ミュート -->
       <div class="audio-channel-row">
@@ -14795,6 +14824,61 @@
     }
 
     window.addEventListener('load', bindDiscordWebhookSettingControls);
+
+    // ==================== 250-4: 設定画面「👥 他プレイヤーの鎖・オーブ非表示」オプション ====================
+    const HIDE_OTHER_PLAYER_GEAR_KEY = 'tether_io_hide_other_player_gear_v1';
+    let hideOtherPlayerGearEnabled = false;
+
+    function isHideOtherPlayerGearEnabled() {
+      return !!hideOtherPlayerGearEnabled;
+    }
+
+    function loadHideOtherPlayerGearPreference() {
+      let on = false;
+      try {
+        const v = localStorage.getItem(HIDE_OTHER_PLAYER_GEAR_KEY);
+        if (v === '1' || v === 'true') on = true;
+      } catch (e) {}
+      hideOtherPlayerGearEnabled = on;
+      refreshHideOtherPlayerGearUI();
+    }
+
+    function refreshHideOtherPlayerGearUI() {
+      const btn = document.getElementById('btn-settings-hide-other-gear');
+      if (!btn) return;
+      const on = !!hideOtherPlayerGearEnabled;
+      btn.textContent = on ? 'ON' : 'OFF';
+      btn.classList.toggle('is-on', on);
+      btn.classList.toggle('is-off', !on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    function setHideOtherPlayerGearEnabled(nextOn, silent = false) {
+      hideOtherPlayerGearEnabled = !!nextOn;
+      try { localStorage.setItem(HIDE_OTHER_PLAYER_GEAR_KEY, hideOtherPlayerGearEnabled ? '1' : '0'); } catch (e) {}
+      refreshHideOtherPlayerGearUI();
+      if (!silent && typeof showSaveToast === 'function') {
+        showSaveToast(
+          hideOtherPlayerGearEnabled
+            ? '👥 他プレイヤーの鎖・オーブ非表示を ON にしました（本体のみ表示）'
+            : '👥 他プレイヤーの鎖・オーブ非表示を OFF にしました（通常表示）',
+          2200
+        );
+      }
+    }
+
+    function bindHideOtherPlayerGearControls() {
+      loadHideOtherPlayerGearPreference();
+      const btn = document.getElementById('btn-settings-hide-other-gear');
+      if (btn && !btn.dataset.bound) {
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          setHideOtherPlayerGearEnabled(!hideOtherPlayerGearEnabled, false);
+        });
+      }
+    }
+    window.addEventListener('load', bindHideOtherPlayerGearControls);
+
 
     loadChainHitStopPreference();
     loadRenderResolutionPreference();
@@ -20445,6 +20529,9 @@
       if (typeof clearStageClearNextWait === 'function') clearStageClearNextWait();
       if (typeof syncChatBoxAboveElixirButtons === 'function') requestAnimationFrame(syncChatBoxAboveElixirButtons);
 
+      if (typeof coop !== 'undefined' && coop && coop.localCollectedDropUids) {
+        coop.localCollectedDropUids.clear();
+      }
       game.stage = stageNum;
       updateBestStage(stageNum);
       // Discord連携：ステージ100 / 150 到達通知
@@ -21539,23 +21626,31 @@
     }
 
     function refreshCoopHpScalingSettingUI() {
-      const btn = document.getElementById('btn-settings-coop-hp-scale');
-      if (!btn) return;
-      btn.textContent = coopHpScalingEnabled ? 'ON' : 'OFF';
-      btn.classList.toggle('is-on', coopHpScalingEnabled);
-      btn.classList.toggle('is-off', !coopHpScalingEnabled);
-      btn.setAttribute('aria-pressed', coopHpScalingEnabled ? 'true' : 'false');
+      const devBtn = document.getElementById('dev-toggle-coop-hp-scale');
+      if (devBtn) {
+        devBtn.textContent = coopHpScalingEnabled
+          ? '🛡️ 敵の体力補正: ON（2人1.3x / 3人1.6x / 4人2.0x）'
+          : '🛡️ 敵の体力補正: OFF（常に1.0x）';
+        devBtn.classList.toggle('is-on', coopHpScalingEnabled);
+        devBtn.classList.toggle('is-off', !coopHpScalingEnabled);
+        devBtn.setAttribute('aria-pressed', coopHpScalingEnabled ? 'true' : 'false');
+      }
     }
 
-    function setCoopHpScalingEnabled(nextOn, silent = false) {
+    function setCoopHpScalingEnabled(nextOn, silent = false, fromRemote = false) {
       coopHpScalingEnabled = !!nextOn;
-      try { localStorage.setItem(COOP_HP_SCALING_SETTING_KEY, coopHpScalingEnabled ? '1' : '0'); } catch (e) {}
+      if (!fromRemote) {
+        try { localStorage.setItem(COOP_HP_SCALING_SETTING_KEY, coopHpScalingEnabled ? '1' : '0'); } catch (e) {}
+        if (typeof isCoopHost === 'function' && isCoopHost() && typeof sendCoopPacket === 'function') {
+          sendCoopPacket({ type: 'coop_hp_scale_sync', enabled: coopHpScalingEnabled });
+        }
+      }
       refreshCoopHpScalingSettingUI();
       if (!silent && typeof showSaveToast === 'function') {
         showSaveToast(
           coopHpScalingEnabled
-            ? '⚖️ 協力プレイ人数別 敵HP補正を ON にしました（2人1.3x / 3人1.6x / 4人2.0x）'
-            : '⚖️ 協力プレイ人数別 敵HP補正を OFF にしました（常に1.0x）',
+            ? '🛡️ 敵の体力補正を ON にしました（2人1.3x / 3人1.6x / 4人2.0x）'
+            : '🛡️ 敵の体力補正を OFF にしました（常に1.0x）',
           2200
         );
       }
@@ -21585,10 +21680,13 @@
 
     function bindCoopHpScalingSettingButton() {
       loadCoopHpScalingPreference();
-      const btn = document.getElementById('btn-settings-coop-hp-scale');
-      if (btn && !btn.dataset.bound) {
-        btn.dataset.bound = '1';
-        btn.addEventListener('click', () => setCoopHpScalingEnabled(!coopHpScalingEnabled, false));
+      const devBtn = document.getElementById('dev-toggle-coop-hp-scale');
+      if (devBtn && !devBtn.dataset.bound) {
+        devBtn.dataset.bound = '1';
+        devBtn.addEventListener('click', () => {
+          if (typeof isDevAuthenticated === 'function' && !isDevAuthenticated()) return;
+          setCoopHpScalingEnabled(!coopHpScalingEnabled, false, false);
+        });
       }
     }
     window.addEventListener('load', bindCoopHpScalingSettingButton);
@@ -24046,6 +24144,12 @@
         };
         if (typeof ensureDropNetId === 'function') ensureDropNetId(dropEntity);
         game.drops.push(dropEntity);
+        if (typeof isCoopHost === 'function' && isCoopHost() && typeof sendGuestPersonalDropFromHost === 'function') {
+          const dPld = (typeof serializeSharedDropPayload === 'function')
+            ? serializeSharedDropPayload(dropEntity, isElixirChoice ? 'elixir' : 'part')
+            : { kind: isElixirChoice ? 'elixir' : 'part', type: typeId, rarity: rarityId, count: stackQty };
+          sendGuestPersonalDropFromHost(dx, dy, { ...dPld, dropNetId: dropEntity.dropNetId }, isElixirChoice ? 'elixir' : 'part');
+        }
       }
 
       spawnShockwave(wx, wy, 90, rarObj.color || '#34d399', 4);
@@ -50232,8 +50336,10 @@
         drawWitchOrbsAndCharge(p.x, p.y, wc.orbs, chargeRatio, b.darkWizardLv >= 1, lightMode);
       }
 
+      const hideRemoteOrbsBullets = (typeof isHideOtherPlayerGearEnabled === 'function' && isHideOtherPlayerGearEnabled());
       for (let i = 0; i < wc.magicBullets.length; i++) {
         const mb = wc.magicBullets[i];
+        if (mb.isRemoteVisualOnly && hideRemoteOrbsBullets) continue;
         if (typeof isInView === 'function' && !isInView(mb.x, mb.y, (mb.radius || 12) * 3)) continue;
 
         ctx.save();
@@ -54940,7 +55046,7 @@
           ? serializeSharedDropPayload(dropObj, 'part')
           : { kind: 'part', rarity: dropObj.part.rarity, type: dropObj.part.type, count: dropObj.count || 1 };
         if (typeof sendGuestPersonalDropFromHost === 'function') {
-          sendGuestPersonalDropFromHost(x, y, pld, 'part');
+          sendGuestPersonalDropFromHost(x, y, { ...pld, dropNetId: dropObj.dropNetId }, 'part');
         }
       }
       return dropObj;
@@ -54980,7 +55086,7 @@
           ? serializeSharedDropPayload(dropObj, 'elixir')
           : { kind: 'elixir', rarity: 1, type: 'elixir', count: 1 };
         if (typeof sendGuestPersonalDropFromHost === 'function') {
-          sendGuestPersonalDropFromHost(x, y, pld, 'elixir');
+          sendGuestPersonalDropFromHost(x, y, { ...pld, dropNetId: dropObj.dropNetId }, 'elixir');
         }
       }
     }
@@ -61191,6 +61297,7 @@
       if (typeof refreshRenderResolutionUI === 'function') refreshRenderResolutionUI();
       if (typeof refreshChainHitStopSettingUI === 'function') refreshChainHitStopSettingUI();
       if (typeof refreshCoopHpScalingSettingUI === 'function') refreshCoopHpScalingSettingUI();
+      if (typeof refreshHideOtherPlayerGearUI === 'function') refreshHideOtherPlayerGearUI();
       if (typeof refreshDiscordSettingsUI === 'function') refreshDiscordSettingsUI();
       SFX.ui();
     }
@@ -64931,6 +65038,121 @@
       if (selInput && (!selInput.value || Number(selInput.value) < 1 || Number(selInput.value) > 100)) {
         selInput.value = String(Math.min(100, resumeSt));
       }
+      if (typeof syncCoopGuestLabSortieLockUI === 'function') syncCoopGuestLabSortieLockUI();
+    }
+
+
+    // ==================== 250-1: マルチプレイ：ゲスト出撃禁止 ＆ 最高到達ステージ平均算出 ====================
+    function getLocalPlayerMaxReachedStage() {
+      if (typeof getCurrentMaxReachedStage === 'function') {
+        return Math.max(1, Math.floor(Number(getCurrentMaxReachedStage()) || 1));
+      }
+      return Math.max(1, Math.floor(Number(game.bestStage) || Number(game.stage) || 1));
+    }
+
+    function calcCoopAverageStartStage() {
+      const hostMaxStage = getLocalPlayerMaxReachedStage();
+      if (!(typeof isCoopHost === 'function' && isCoopHost())) {
+        return hostMaxStage;
+      }
+
+      if (typeof ensureCoopMultiMaps === 'function') ensureCoopMultiMaps();
+      const guestStages = [];
+
+      if (typeof coop !== 'undefined' && coop) {
+        if (coop.partners instanceof Map && coop.partners.size > 0) {
+          coop.partners.forEach((pt) => {
+            if (!pt || pt.isHost) return;
+            const gMax = Math.max(1, Math.floor(Number(pt.bestStage) || 1));
+            guestStages.push(gMax);
+          });
+        } else if (coop.partner && !coop.partner.isHost) {
+          guestStages.push(Math.max(1, Math.floor(Number(coop.partner.bestStage) || 1)));
+        }
+      }
+
+      if (guestStages.length === 0) {
+        return hostMaxStage;
+      }
+
+      if (guestStages.length === 1) {
+        const guestMaxStage = guestStages[0];
+        return Math.max(1, Math.floor((hostMaxStage + guestMaxStage) / 2));
+      }
+
+      let sum = hostMaxStage;
+      for (let i = 0; i < guestStages.length; i++) {
+        sum += guestStages[i];
+      }
+      return Math.max(1, Math.floor(sum / (1 + guestStages.length)));
+    }
+
+    function isLabSortieBlockedForGuest() {
+      return !!(typeof isCoopGuest === 'function' && isCoopGuest());
+    }
+
+    function syncCoopGuestLabSortieLockUI() {
+      const locked = isLabSortieBlockedForGuest();
+      document.body.classList.toggle('coop-guest-sortie-locked', locked);
+
+      const labPanel = document.getElementById('lab-panel');
+      if (!labPanel) return;
+
+      const sortieBtns = new Set();
+      [
+        'btn-lab-sortie',
+        'btn-lab-sortie-select',
+        'lab-demo-ultra',
+        'lab-demo-unique',
+        'lab-demo-impossible',
+        'lab-go-arena'
+      ].forEach((id) => {
+        const el = labPanel.querySelector('#' + id);
+        if (el) sortieBtns.add(el);
+      });
+
+      labPanel.querySelectorAll('button').forEach((btn) => {
+        const rawTxt = String(btn.dataset.origSortieLabel || btn.textContent || '');
+        if (/出撃|ステージ.*開始|ステージへ|ボスデモ|デモ戦|挑戦する|闘技場/.test(rawTxt)) {
+          sortieBtns.add(btn);
+        }
+      });
+
+      sortieBtns.forEach((btn) => {
+        if (!btn.dataset.origSortieLabel) {
+          btn.dataset.origSortieLabel = btn.textContent || '出撃';
+        }
+        btn.classList.toggle('coop-guest-sortie-btn-locked', locked);
+        if (locked) {
+          btn.disabled = true;
+          btn.textContent = '⏳ ホストの出撃を待機中...';
+          btn.title = 'マルチプレイ中はホストのみ出撃できます';
+        } else {
+          if (btn.id === 'btn-lab-sortie') {
+            btn.disabled = false;
+            if (typeof isCoopHost === 'function' && isCoopHost()) {
+              const avgSt = calcCoopAverageStartStage();
+              btn.textContent = `⚔️ 出撃する（平均 St.${avgSt}）`;
+            } else {
+              const resumeSt = (typeof getLabResumeStage === 'function') ? getLabResumeStage() : 1;
+              btn.textContent = `⚔️ 出撃する (Stage ${resumeSt})`;
+            }
+          } else {
+            if (!btn.classList.contains('lab-demo-locked') && !btn.classList.contains('coop-disabled')) {
+              btn.disabled = false;
+            }
+            btn.textContent = btn.dataset.origSortieLabel;
+          }
+          btn.title = '';
+        }
+      });
+
+      labPanel.querySelectorAll('input[type="number"], select').forEach((inp) => {
+        const idCls = `${inp.id || ''} ${inp.className || ''}`.toLowerCase();
+        if (/stage|sortie|demo|boss/.test(idCls)) {
+          inp.disabled = locked;
+        }
+      });
     }
 
     function enterLabMode(arg = '🧪 研究所（安全拠点）に入りました') {
@@ -64964,6 +65186,8 @@
       if (typeof clearStageClearNextWait === 'function') clearStageClearNextWait();
       if (typeof updateRefineryAccessButtonsUI === 'function') updateRefineryAccessButtonsUI();
       if (typeof syncSoloLabCoopCreateRestrictionUI === 'function') syncSoloLabCoopCreateRestrictionUI();
+      if (typeof syncCoopGuestLabSortieLockUI === 'function') syncCoopGuestLabSortieLockUI();
+      if (typeof coop !== 'undefined' && coop && coop.localCollectedDropUids) coop.localCollectedDropUids.clear();
       game.phase = 'playing';
       game.mode = 'lab';
       game.paused = false;
@@ -65696,6 +65920,11 @@
     }
 
     function enterArenaMode() {
+      if (typeof isLabSortieBlockedForGuest === 'function' && isLabSortieBlockedForGuest()) {
+        if (typeof SFX !== 'undefined' && SFX.armorBounce) SFX.armorBounce();
+        if (typeof showSaveToast === 'function') showSaveToast('⏳ マルチプレイ中はホストのみ出撃できます');
+        return false;
+      }
       game.pendingStageBossQueue = [];
       game._stageBossDeferredSpawned = false;
       if (typeof resetRushStageState === 'function') resetRushStageState();
@@ -66328,10 +66557,29 @@
 
     function sortieFromLab(chosenStage = null) {
       if (!game.player) return;
+      // 250-1：マルチプレイ中はゲスト側からの出撃を完全にブロック
+      if (typeof isLabSortieBlockedForGuest === 'function' && isLabSortieBlockedForGuest()) {
+        if (typeof SFX !== 'undefined' && SFX.armorBounce) SFX.armorBounce();
+        if (typeof showSaveToast === 'function') {
+          showSaveToast('⏳ マルチプレイ中はホストのみ出撃できます（ホストの出撃を待機中...）');
+        }
+        return false;
+      }
       const p = game.player;
-      const targetStage = chosenStage !== null
+      let targetStage = chosenStage !== null
         ? Math.max(1, Math.min(100, Math.floor(chosenStage)))
         : getLabResumeStage();
+
+      // 250-1：ホスト出撃時は全員の最高到達ステージの平均から同時出撃
+      if (typeof isCoopHost === 'function' && isCoopHost() && chosenStage === null) {
+        targetStage = calcCoopAverageStartStage();
+        if (typeof showSaveToast === 'function') {
+          showSaveToast(`🌐 全員の最高到達ステージ平均「Stage ${targetStage}」から同時出撃します！`, 3000);
+        }
+      }
+      if (typeof coop !== 'undefined' && coop && coop.localCollectedDropUids) {
+        coop.localCollectedDropUids.clear();
+      }
 
       game.mode = 'combat';
       game.phase = 'playing';
@@ -66361,10 +66609,18 @@
       document.getElementById('demo-defeat-modal').classList.add('hidden');
       updateElixirUI();
       startStage(targetStage);
+      if (typeof isCoopHost === 'function' && isCoopHost() && typeof hostNotifyCoopTransition === 'function') {
+        hostNotifyCoopTransition('stage', targetStage);
+      }
     }
 
     function startDemoBattle(bossType = 'ultraboss', opts = {}) {
       if (!game.player) return;
+      if (typeof isLabSortieBlockedForGuest === 'function' && isLabSortieBlockedForGuest()) {
+        if (typeof SFX !== 'undefined' && SFX.armorBounce) SFX.armorBounce();
+        if (typeof showSaveToast === 'function') showSaveToast('⏳ マルチプレイ中はホストのみ出撃できます');
+        return false;
+      }
       const p = game.player;
       game.demoBossType = bossType;
       game.lastDemoBossType = bossType;
@@ -66553,6 +66809,7 @@
       nextDropNetId: 1,
       claimedDropIds: new Set(),
       pendingDropClaims: new Set(),
+      localCollectedDropUids: new Set(), // 250-2: 各プレイヤーローカルの回収済みドロップUID
       // 129-1：ゲスト自身の装備・レベル保護用スナップショット
       guestPreservedProfile: null,
       // 129-4：大型確認モーダル双方OK同期
@@ -66711,6 +66968,7 @@
       if (typeof updateArenaHudButtonState === 'function') updateArenaHudButtonState();
       if (typeof updateDevCoopGuestAdminUI === 'function') updateDevCoopGuestAdminUI();
       if (typeof syncSoloLabCoopCreateRestrictionUI === 'function') syncSoloLabCoopCreateRestrictionUI();
+      if (typeof syncCoopGuestLabSortieLockUI === 'function') syncCoopGuestLabSortieLockUI();
       if (typeof renderCoop4PlayerMemberListUI === 'function') renderCoop4PlayerMemberListUI();
     }
 
@@ -66778,6 +67036,7 @@
       }
       if (coop.claimedDropIds) coop.claimedDropIds.clear();
       if (coop.pendingDropClaims) coop.pendingDropClaims.clear();
+      if (coop.localCollectedDropUids) coop.localCollectedDropUids.clear();
       if (typeof resetCoopKickConfirmState === 'function') resetCoopKickConfirmState();
       if (typeof resetCoopModalSyncState === 'function') resetCoopModalSyncState();
       if (typeof clearCoopHostMoveNoticeImmediate === 'function') clearCoopHostMoveNoticeImmediate();
@@ -67150,6 +67409,11 @@
       if (!Array.isArray(game.drops)) game.drops = [];
 
       const pld = pkt.payload || {};
+      const dropUid = String(pkt.dropNetId || pld.dropNetId || '');
+      if (dropUid) {
+        if (coop.localCollectedDropUids && coop.localCollectedDropUids.has(dropUid)) return null;
+        if (game.drops.some(d => d && d.dropNetId === dropUid)) return null;
+      }
       const gx = safeNum(pkt.x, game.player ? game.player.x : 0);
       const gy = safeNum(pkt.y, game.player ? game.player.y : 0);
       const isElixir = pkt.kind === 'elixir' || pld.kind === 'elixir';
@@ -67161,6 +67425,7 @@
       const a = Math.random() * Math.PI * 2;
 
       const dropObj = {
+        dropNetId: dropUid || undefined,
         isElixir,
         part: partObj,
         count: Math.max(1, Math.floor(safeNum(pld.count, 1))),
@@ -67193,6 +67458,7 @@
       }
     }
 
+    // ==================== 250-2: 個別ドロップ取得（自端末のみ回収記録・相手のドロップは消さない） ====================
     function onLocalPlayerPickupFieldDrop(dropObj, kind = 'part') {
       if (!dropObj) return false;
       if (typeof isSpectatorIsolated === 'function' && isSpectatorIsolated()) return false;
@@ -67204,19 +67470,13 @@
         ? ensureDropNetId(dropObj)
         : (dropObj.dropNetId || (dropObj.dropNetId = `d_${Date.now()}_${Math.random()}`));
 
-      if (coop.claimedDropIds && coop.claimedDropIds.has(dropId)) {
+      if (coop.localCollectedDropUids && coop.localCollectedDropUids.has(dropId)) {
         if (typeof removeFieldDropByNetId === 'function') removeFieldDropByNetId(dropId);
         return false;
       }
 
-      if (coop.claimedDropIds) coop.claimedDropIds.add(dropId);
+      if (coop.localCollectedDropUids) coop.localCollectedDropUids.add(dropId);
       if (typeof removeFieldDropByNetId === 'function') removeFieldDropByNetId(dropId);
-
-      sendCoopPacket({
-        type: 'drop_picked_remove',
-        dropId,
-        by: coop.myName || (isCoopHost() ? 'ホスト' : 'ゲスト')
-      });
       return true;
     }
 
@@ -67339,7 +67599,8 @@
           name: coop.myName || (coop.role === 'host' ? 'ホスト' : 'ゲスト'),
           color: coop.myColor,
           role: coop.role,
-          isHost: coop.role === 'host'
+          isHost: coop.role === 'host',
+          bestStage: getLocalPlayerMaxReachedStage()
         }, { targetPeerId: remotePeerId });
 
         if (coop.role === 'host') {
@@ -67368,6 +67629,9 @@
         if (typeof refreshGameSpeedUI === 'function') refreshGameSpeedUI();
         if (coop.role === 'host' && Math.abs((game.devTimeScale || 1.0) - 1.0) > 0.001) {
           sendCoopPacket({ type: 'dev_time_scale', scale: game.devTimeScale }, { targetPeerId: remotePeerId });
+        }
+        if (coop.role === 'host') {
+          sendCoopPacket({ type: 'coop_hp_scale_sync', enabled: !!coopHpScalingEnabled }, { targetPeerId: remotePeerId });
         }
       });
 
@@ -67773,6 +68037,7 @@
         maxHp: Math.max(1, Math.round(p.maxHp || 100)),
         lv: p.lv || 1,
         stage: game.stage || 1,
+        bestStage: getLocalPlayerMaxReachedStage(),
         inLab: game.mode === 'lab',
         spectator: isInvis,
         isInvisible: isInvis,
@@ -68040,7 +68305,7 @@
           });
         }
       };
-      collectDrops(game.drops, false);
+      // 250-2：ドロップは生成時の個別スポーン通知のみで同期し、ホスト残存配列によるゲスト側上書き削除を廃止
 
       // 129-5：アルファ登場演出・味方共闘・魔法陣・セリフのゲスト側描画同期データ
       const alphaSync = {};
@@ -68614,62 +68879,7 @@
             armorPierce: !!hz.ap
           }));
         }
-        if (Array.isArray(pkt.drops)) {
-          if (!Array.isArray(game.drops)) game.drops = [];
-          const prevMap = new Map();
-          for (let i = 0; i < game.drops.length; i++) {
-            const cur = game.drops[i];
-            if (cur && cur.dropNetId) prevMap.set(cur.dropNetId, cur);
-          }
-          const nextDrops = [];
-          for (let i = 0; i < pkt.drops.length; i++) {
-            const sd = pkt.drops[i];
-            if (!sd || !sd.id) continue;
-            if (coop.claimedDropIds && coop.claimedDropIds.has(sd.id)) continue;
-
-            const existing = prevMap.get(sd.id);
-            if (existing) {
-              if (!existing._beingPulledByLocal) {
-                existing.x += (safeNum(sd.x, existing.x) - existing.x) * 0.45;
-                existing.y += (safeNum(sd.y, existing.y) - existing.y) * 0.45;
-              }
-              nextDrops.push(existing);
-            } else {
-              const pld = sd.pld || {};
-              const isElx = !!sd.elx || pld.kind === 'elixir';
-              const rarId = isElx
-                ? 1
-                : (pld.rarity === BOSS_RARITY_ID ? BOSS_RARITY_ID : (pld.rarity === GLEIPNIR_RARITY_ID ? GLEIPNIR_RARITY_ID : Math.max(0, Math.min(MAX_RARITY, Math.floor(safeNum(pld.rarity, 0))))));
-              const typeId = isElx ? 'elixir' : (PART_TYPES[pld.type] ? pld.type : 'mace');
-              const partObj = isElx ? { type: 'elixir', rarity: 1, isElixir: true } : createPart(typeId, rarId);
-              const qty = Math.max(1, Math.floor(safeNum(sd.stk, safeNum(pld.count, 1))));
-              nextDrops.push({
-                dropNetId: sd.id,
-                isElixir: isElx,
-                part: partObj,
-                item: partObj,
-                count: qty,
-                stackCount: qty,
-                x: safeNum(sd.x, 0),
-                y: safeNum(sd.y, 0),
-                vx: 0,
-                vy: 0,
-                radius: 17,
-                bob: Math.random() * Math.PI * 2,
-                ownerRole: 'shared',
-                _isRemoteDropProxy: false,
-                life: 90
-              });
-            }
-          }
-          for (let i = 0; i < game.drops.length; i++) {
-            const cur = game.drops[i];
-            if (cur && !cur.dropNetId && isDropOrXpVisibleToLocalPlayer(cur)) {
-              nextDrops.push(cur);
-            }
-          }
-          game.drops = nextDrops;
-        }
+        // 250-2：ゲスト側の未回収ドロップをホストの残存配列で上書き削除しない（個別スポーン＆ローカル回収管理）
         if (pkt.uiSync && typeof pkt.uiSync === 'object') {
           const u = pkt.uiSync;
           if (typeof setAlphaCutsceneHudHidden === 'function') {
@@ -70667,7 +70877,7 @@
         targetX: 0, targetY: 0,
         vx: 0, vy: 0,
         r: 22,
-        hp: 100, maxHp: 100, lv: 1, stage: 1, inLab: false,
+        hp: 100, maxHp: 100, lv: 1, stage: 1, bestStage: 1, inLab: false,
         downed: false,
         reviveTimer: 0,
         reviveProgress: 0,
@@ -70750,7 +70960,11 @@
           if (pkt.color) pt.color = pkt.color;
           pt.isHost = isHostSender;
           pt.isGuest = !isHostSender;
+          if (Number.isFinite(Number(pkt.bestStage)) && Number(pkt.bestStage) >= 1) {
+            pt.bestStage = Math.max(1, Math.floor(Number(pkt.bestStage)));
+          }
           pt.lastSeen = performance.now();
+          if (coop.role === 'host' && typeof syncCoopGuestLabSortieLockUI === 'function') syncCoopGuestLabSortieLockUI();
 
           if (coop.role === 'host' && senderPeerId) {
             sendCoopPacket({ ...pkt, peerId: pid, isHost: false }, { excludePeerId: senderPeerId });
@@ -70795,6 +71009,15 @@
         pt.maxHp = Math.max(1, safeNum(pkt.maxHp, pt.maxHp || 100));
         pt.lv = pkt.lv || 1;
         pt.stage = pkt.stage || 1;
+        if (Number.isFinite(Number(pkt.bestStage)) && Number(pkt.bestStage) >= 1) {
+          const nextBest = Math.max(1, Math.floor(Number(pkt.bestStage)));
+          if (pt.bestStage !== nextBest) {
+            pt.bestStage = nextBest;
+            if (coop.role === 'host' && game.mode === 'lab' && typeof syncCoopGuestLabSortieLockUI === 'function') {
+              syncCoopGuestLabSortieLockUI();
+            }
+          }
+        }
         pt.inLab = !!pkt.inLab;
         pt.spectator = partnerInvis;
         pt.isInvisible = partnerInvis;
@@ -71204,9 +71427,19 @@
         return;
       }
 
-      if (pkt.type === 'drop_picked_remove' && pkt.dropId) {
-        if (typeof removeFieldDropByNetId === 'function') {
-          removeFieldDropByNetId(pkt.dropId);
+      if (pkt.type === 'drop_picked_remove') {
+        // 250-2：他プレイヤーの回収によって自端末の未回収ドロップを消去しない
+        return;
+      }
+      if (pkt.type === 'coop_drop_spawn') {
+        if (typeof spawnGuestPersonalDropLocally === 'function') {
+          spawnGuestPersonalDropLocally(pkt);
+        }
+        return;
+      }
+      if (pkt.type === 'coop_hp_scale_sync') {
+        if (typeof setCoopHpScalingEnabled === 'function') {
+          setCoopHpScalingEnabled(!!pkt.enabled, true, true);
         }
         return;
       }
@@ -71621,6 +71854,7 @@
 
       const isGuestMagic = !!(pt.isGuest && pt.witchVis);
       const useLightMagicVis = lightMode || isGuestMagic;
+      const hideOtherGear = (typeof isHideOtherPlayerGearEnabled === 'function' && isHideOtherPlayerGearEnabled());
 
       ctx.save();
       ctx.globalAlpha = 0.72;
@@ -71636,10 +71870,12 @@
               isNecroGreen: !!o.ng, isBossWpn: !!o.bw
             }))
           : [];
-        if (isGuestMagic) {
-          drawGuestMagicOrbsLightStyle(pt.x, pt.y, mappedOrbs, Number(pt.witchVis.chg) || 0, (Number(pt.witchVis.dw) || 0) >= 1);
-        } else if (typeof drawWitchOrbsAndCharge === 'function') {
-          drawWitchOrbsAndCharge(pt.x, pt.y, mappedOrbs, Number(pt.witchVis.chg) || 0, (Number(pt.witchVis.dw) || 0) >= 1, lightMode);
+        if (!hideOtherGear) {
+          if (isGuestMagic) {
+            drawGuestMagicOrbsLightStyle(pt.x, pt.y, mappedOrbs, Number(pt.witchVis.chg) || 0, (Number(pt.witchVis.dw) || 0) >= 1);
+          } else if (typeof drawWitchOrbsAndCharge === 'function') {
+            drawWitchOrbsAndCharge(pt.x, pt.y, mappedOrbs, Number(pt.witchVis.chg) || 0, (Number(pt.witchVis.dw) || 0) >= 1, lightMode);
+          }
         }
         if (pt.witchVis.mChg && typeof drawImpossibleStyleMeteorCircle === 'function') {
           const rm = pt.witchVis.mChg;
@@ -71690,7 +71926,7 @@
         }
       }
 
-      if (Array.isArray(pt.chains)) {
+      if (!hideOtherGear && Array.isArray(pt.chains)) {
         for (let i = 0; i < pt.chains.length; i++) {
           const c = pt.chains[i];
           ctx.strokeStyle = c.col || pt.color || '#a855f7';
