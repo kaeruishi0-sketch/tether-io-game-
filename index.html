@@ -11421,6 +11421,89 @@
       background: rgba(30, 41, 59, 0.92);
       color: #cbd5e1;
     }
+
+    /* ==================== 251-1: 画面右下エリア：エリクサー → CO-OPステータスバー → チャット欄の3段独立配置 ==================== */
+    #btn-elixir,
+    #elixir-hud-btn,
+    .elixir-hud-wrap,
+    body.magic-class-active #btn-elixir,
+    body.magic-class-active #elixir-hud-btn,
+    body.magic-class-active .elixir-hud-wrap {
+      left: auto !important;
+      right: 14px !important;
+      bottom: 14px !important;
+      transform: none !important;
+      z-index: 6220 !important;
+    }
+
+    #btn-lab-elixir,
+    body.magic-class-active #btn-lab-elixir {
+      left: auto !important;
+      right: 14px !important;
+      bottom: 62px !important;
+      transform: none !important;
+      z-index: 6220 !important;
+    }
+
+    #hud-coop-pill,
+    #coop-status-pill,
+    #coop-hud-pill,
+    .hud-coop-pill {
+      position: fixed !important;
+      top: auto !important;
+      left: auto !important;
+      right: 14px !important;
+      bottom: var(--coop-pill-above-elixir-bottom, 114px) !important;
+      transform: none !important;
+      z-index: 6240 !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: min(460px, calc(100vw - 28px)) !important;
+      pointer-events: auto !important;
+      box-sizing: border-box !important;
+    }
+
+    #hud-coop-pill.hidden,
+    #coop-status-pill.hidden,
+    #coop-hud-pill.hidden {
+      display: none !important;
+    }
+
+    #hud-coop-pill button,
+    #coop-status-pill button,
+    #coop-hud-pill button {
+      flex-shrink: 0 !important;
+      pointer-events: auto !important;
+      position: relative;
+      z-index: 1;
+    }
+
+    #chat-box,
+    #chat-panel,
+    .chat-box {
+      right: 14px !important;
+      bottom: var(--chat-above-elixir-bottom, 162px) !important;
+      max-height: calc(100vh - var(--chat-above-elixir-bottom, 162px) - 72px) !important;
+      z-index: 6180 !important;
+      box-sizing: border-box !important;
+    }
+
+    @media (max-width: 900px) {
+      #hud-coop-pill,
+      #coop-status-pill,
+      #coop-hud-pill,
+      .hud-coop-pill {
+        right: 12px !important;
+        bottom: var(--coop-pill-above-elixir-bottom, 120px) !important;
+      }
+      #chat-box,
+      #chat-panel,
+      .chat-box {
+        right: 12px !important;
+        bottom: var(--chat-above-elixir-bottom, 168px) !important;
+      }
+    }
   </style>
   <!-- PeerJS (WebRTC P2P 2人協力プレイ用) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -17203,7 +17286,7 @@
           }
         }
 
-        game.chains.push({ id: c, nodes, partNodes, trail: [] });
+        game.chains.push({ id: c, nodes, partNodes, trail: [], _visSmoothNodes: null, _visRootAngle: NaN });
       }
     }
 
@@ -39996,14 +40079,28 @@
     }
     window.addEventListener('load', bindDevClearSummonsButton);
 
-    // ==================== 230-2: チャットウィンドウ ＆ 右下エリクサーボタンの重なり動的防止 ====================
-    function syncChatBoxAboveElixirButtons() {
-      const chatEl =
-        document.getElementById('chat-box') ||
-        document.getElementById('chat-panel') ||
-        document.querySelector('.chat-box');
-      if (!chatEl) return;
+    // ==================== 251-1: 画面右下3要素（エリクサー → CO-OPバー → チャット欄）の動的クリアランス同期 ====================
+    function isVisibleHudElementForStack(el) {
+      if (!el || el.classList.contains('hidden')) return false;
+      const st = window.getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    }
 
+    function findCoopStatusPillElement() {
+      return (
+        document.getElementById('hud-coop-pill') ||
+        document.getElementById('coop-status-pill') ||
+        document.getElementById('coop-hud-pill') ||
+        document.querySelector('.hud-coop-pill')
+      );
+    }
+
+    function syncChatBoxAboveElixirButtons() {
+      const vh = window.innerHeight || document.documentElement.clientHeight || 720;
+
+      // 1) 最下段：表示中のエリクサーボタン群の上端位置（画面下端からの占有高さ）を計測
       const elixirCandidates = [
         document.getElementById('btn-elixir'),
         document.getElementById('elixir-hud-btn'),
@@ -40011,26 +40108,37 @@
         document.getElementById('btn-lab-elixir')
       ];
 
-      const vh = window.innerHeight || document.documentElement.clientHeight || 720;
-      let highestNeededBottom = 14;
-
+      let elixirOccupiedBottom = 14;
       for (let i = 0; i < elixirCandidates.length; i++) {
         const el = elixirCandidates[i];
-        if (!el || el.classList.contains('hidden')) continue;
-        const style = window.getComputedStyle(el);
-        if (style.display === 'none' || style.visibility === 'hidden') continue;
-
+        if (!isVisibleHudElementForStack(el)) continue;
         const rect = el.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) continue;
-
-        const clearanceFromBottom = Math.ceil(vh - rect.top) + 12;
-        if (clearanceFromBottom > highestNeededBottom) {
-          highestNeededBottom = clearanceFromBottom;
+        const topFromBottom = Math.ceil(vh - rect.top);
+        if (topFromBottom > elixirOccupiedBottom) {
+          elixirOccupiedBottom = topFromBottom;
         }
       }
 
-      const finalBottomPx = Math.max(76, Math.min(240, highestNeededBottom));
-      document.documentElement.style.setProperty('--chat-above-elixir-bottom', `${finalBottomPx}px`);
+      // 2) 中段：CO-OPステータスバー（#hud-coop-pill / 「🔌 相手を切断」ボタン）をエリクサー群の上（+10px余白）へ配置
+      const coopPillBottomPx = Math.max(14, Math.min(220, elixirOccupiedBottom + 10));
+      document.documentElement.style.setProperty('--coop-pill-above-elixir-bottom', `${coopPillBottomPx}px`);
+
+      // 3) 上段：CO-OPステータスバーが表示中なら、その実測高さ（+10px余白）分だけチャット欄をさらに上へ引き上げる
+      let chatBottomPx = coopPillBottomPx;
+      const coopPill = findCoopStatusPillElement();
+      if (coopPill) {
+        coopPill.style.left = '';
+        coopPill.style.top = '';
+        coopPill.style.bottom = '';
+      }
+      if (isVisibleHudElementForStack(coopPill)) {
+        const pillRect = coopPill.getBoundingClientRect();
+        const pillHeight = Math.ceil(pillRect.height || 36);
+        chatBottomPx = coopPillBottomPx + pillHeight + 10;
+      }
+
+      const finalChatBottomPx = Math.max(76, Math.min(300, chatBottomPx));
+      document.documentElement.style.setProperty('--chat-above-elixir-bottom', `${finalChatBottomPx}px`);
     }
 
     function bindChatElixirLayoutSync() {
@@ -57703,14 +57811,19 @@
       // 1) 鎖および先端武器の描画：透明化モード中・？？？敗北ダウン中は完全に非表示（スキップ）
       if (!(typeof isSpectatorIsolated === 'function' && isSpectatorIsolated()) && !shouldHidePlayerWeaponsForIntroOrEvent() && !(typeof isPlayerInWitchMagicMode === 'function' && isPlayerInWitchMagicMode(p))) {
         if (typeof enforceSafeChainGeometry === 'function') enforceSafeChainGeometry(p);
-        for (const chain of game.chains) {
+        const totalLightChains = Array.isArray(game.chains) ? game.chains.length : 0;
+        const lightRenderDt = (typeof game.lastDt === 'number' && game.lastDt > 0) ? game.lastDt : 0.016;
+        for (let ci = 0; ci < totalLightChains; ci++) {
+          const chain = game.chains[ci];
+          if (!chain) continue;
           const nodes = chain.nodes;
           if (nodes.length < 2) continue;
+          const visRootL = updateChainVisualRootSmoothing(chain, ci, totalLightChains, p, lightRenderDt);
           ctx.strokeStyle = '#94a3b8';
           ctx.beginPath();
-          ctx.moveTo(nodes[0].x, nodes[0].y);
+          ctx.moveTo(visRootL ? visRootL.rootX : nodes[0].x, visRootL ? visRootL.rootY : nodes[0].y);
           for (let i = 1; i < nodes.length; i++) {
-            const rPosL = getChainNodeVisualPos(p, chain, nodes[i]);
+            const rPosL = getChainNodeVisualPos(p, chain, nodes[i], i);
             ctx.lineTo(rPosL.x, rPosL.y);
           }
           ctx.stroke();
@@ -57718,7 +57831,7 @@
           for (let i = 1; i < nodes.length; i++) {
             const n = nodes[i];
             if (n.kind !== 'part') continue;
-            const rPosP = getChainNodeVisualPos(p, chain, n);
+            const rPosP = getChainNodeVisualPos(p, chain, n, i);
             ctx.strokeStyle = n.rar ? n.rar.color : '#e2e8f0';
             ctx.beginPath();
             ctx.arc(rPosP.x, rPosP.y, n.radius, 0, Math.PI * 2);
@@ -58389,24 +58502,174 @@
       ctx.restore();
     }
 
-    // ==================== 157-2: 通常モード時：根元武器（#1）のレンダー座標のみ静止（当たり判定座標は維持） ====================
+    // ==================== 251-2: 鎖の外周接続正常化 ＆ 複数鎖の根本微振動（震え）抑制 ====================
+    const CHAIN_ROOT_ANGLE_DEADZONE_RAD = 0.045;  // 約2.5°未満の高周波角度ブレを微振動として吸収
+    const CHAIN_ROOT_ANGLE_SMOOTH_SLOW  = 2.2;    // 微振動域の強いダンピング追従レート
+    const CHAIN_ROOT_ANGLE_SMOOTH_FAST  = 22.0;   // 振り回し・旋回時のキビキビ追従レート
+    const CHAIN_LINK_POS_DEADZONE_PX    = 1.8;    // 根元リンクの 1.8px 未満の微小ジッターを吸収
+    const CHAIN_LINK_POS_SMOOTH_SLOW    = 5.5;    // 微振動域のリンク補間レート
+    const CHAIN_LINK_POS_SMOOTH_FAST    = 26.0;   // 大きな移動・振り回し時のリンク補間レート
+
     function isNeutralNormalChainMode() {
       return typeof getPlayerChainStanceMode === 'function' && getPlayerChainStanceMode() === 'normal';
     }
 
-    function getChainPartRenderCoords(p, chain, slotIndex, node) {
-      if (!node) return { x: p ? p.x : 0, y: p ? p.y : 0, isFrozenRootVisual: false };
-      if (!p || slotIndex !== 0 || !isNeutralNormalChainMode()) {
-        return { x: node.x, y: node.y, isFrozenRootVisual: false };
-      }
-      // 物理ノード node.x / node.y（当たり判定）は一切変更せず、描画座標のみプレイヤー中心基準へ固定・静止
-      return { x: p.x, y: p.y, isFrozenRootVisual: true };
+    function normalizeChainAngleDiff(diff) {
+      let d = diff;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      return d;
     }
 
-    function getChainNodeVisualPos(p, chain, node) {
+    // 鎖1本分の「描画用外周根本アンカー」および「根元リンク（先頭2ノード）」の安定化座標を更新
+    // ※物理ノード (nodes[i].x, nodes[i].y) は一切書き換えないため、物理判定・リーチは完全に元のまま維持される
+    function updateChainVisualRootSmoothing(chain, chainIndex, totalChains, p, dt) {
+      if (!chain || !p) return null;
+
+      const safeDt = Math.min(0.05, Math.max(0.001, Number(dt) || 0.016));
+      const pRad = Math.max(10, Number.isFinite(Number(p.radius)) ? Number(p.radius) : 22);
+      const nodes = Array.isArray(chain.nodes)
+        ? chain.nodes
+        : (Array.isArray(chain.partNodes) ? chain.partNodes : []);
+
+      // 1) 物理ノード（根元から最初の有効ノード）から本来の根本方向角を算出
+      const defaultSpreadAng = (chainIndex / Math.max(1, totalChains)) * Math.PI * 2;
+      let firstRefNode = null;
+      for (let i = 1; i < nodes.length; i++) {
+        const nd = nodes[i];
+        if (!nd || !Number.isFinite(nd.x) || !Number.isFinite(nd.y)) continue;
+        if (Math.hypot(nd.x - p.x, nd.y - p.y) > 4) {
+          firstRefNode = nd;
+          break;
+        }
+      }
+
+      const rawRootAng = firstRefNode
+        ? Math.atan2(firstRefNode.y - p.y, firstRefNode.x - p.x)
+        : (Number.isFinite(chain.baseAngle) ? chain.baseAngle : defaultSpreadAng);
+
+      // 2) 初回またはプレイヤーがワープ等で瞬間移動した場合は即座にスナップ初期化
+      const prevPx = Number.isFinite(chain._visLastPlayerX) ? chain._visLastPlayerX : p.x;
+      const prevPy = Number.isFinite(chain._visLastPlayerY) ? chain._visLastPlayerY : p.y;
+      const dPlayerX = p.x - prevPx;
+      const dPlayerY = p.y - prevPy;
+      const playerTeleported = Math.hypot(dPlayerX, dPlayerY) > 220;
+
+      if (!Number.isFinite(chain._visRootAngle) || playerTeleported) {
+        chain._visRootAngle = rawRootAng;
+        chain._visSmoothNodes = null;
+      } else {
+        const angDiff = normalizeChainAngleDiff(rawRootAng - chain._visRootAngle);
+        const absDiff = Math.abs(angDiff);
+        const blendT = Math.min(1, Math.max(0, (absDiff - CHAIN_ROOT_ANGLE_DEADZONE_RAD) / 0.14));
+        const rate = CHAIN_ROOT_ANGLE_SMOOTH_SLOW + (CHAIN_ROOT_ANGLE_SMOOTH_FAST - CHAIN_ROOT_ANGLE_SMOOTH_SLOW) * blendT;
+        const alpha = 1 - Math.exp(-rate * safeDt);
+        chain._visRootAngle = chain._visRootAngle + angDiff * alpha;
+      }
+
+      chain._visLastPlayerX = p.x;
+      chain._visLastPlayerY = p.y;
+
+      // 3) 通常状態（無操作時）を含め、根本の描画アンカーは常にプレイヤーコア外周（正確に p.radius）へ配置
+      const rootX = p.x + Math.cos(chain._visRootAngle) * pRad;
+      const rootY = p.y + Math.sin(chain._visRootAngle) * pRad;
+      chain._visRootX = rootX;
+      chain._visRootY = rootY;
+
+      // 4) 根元付近のリンク（インデックス 1〜2）の描画座標にも高周波ジッター抑制を適用
+      if (!Array.isArray(chain._visSmoothNodes) || chain._visSmoothNodes.length !== nodes.length) {
+        chain._visSmoothNodes = nodes.map((nd, idx) => ({
+          x: idx === 0 ? rootX : (nd && Number.isFinite(nd.x) ? nd.x : rootX),
+          y: idx === 0 ? rootY : (nd && Number.isFinite(nd.y) ? nd.y : rootY)
+        }));
+      } else {
+        for (let i = 0; i < nodes.length; i++) {
+          const nd = nodes[i];
+          const vis = chain._visSmoothNodes[i];
+          if (!nd || !vis) continue;
+
+          if (i === 0) {
+            vis.x = rootX;
+            vis.y = rootY;
+          } else if (i <= 2) {
+            // プレイヤー自身の移動分をそのまま並進加算し、移動時の引きずり遅延をゼロにする
+            vis.x += dPlayerX;
+            vis.y += dPlayerY;
+
+            const errX = nd.x - vis.x;
+            const errY = nd.y - vis.y;
+            const errDist = Math.hypot(errX, errY);
+
+            if (errDist > 120) {
+              vis.x = nd.x;
+              vis.y = nd.y;
+            } else {
+              const tPos = Math.min(1, Math.max(0, (errDist - CHAIN_LINK_POS_DEADZONE_PX) / 6.5));
+              const posRate = CHAIN_LINK_POS_SMOOTH_SLOW + (CHAIN_LINK_POS_SMOOTH_FAST - CHAIN_LINK_POS_SMOOTH_SLOW) * tPos;
+              const posAlpha = 1 - Math.exp(-posRate * safeDt);
+              vis.x += errX * posAlpha;
+              vis.y += errY * posAlpha;
+            }
+          } else {
+            vis.x = nd.x;
+            vis.y = nd.y;
+          }
+        }
+      }
+
+      return {
+        rootX,
+        rootY,
+        rootAngle: chain._visRootAngle,
+        visNodes: chain._visSmoothNodes
+      };
+    }
+
+    function getStabilizedChainDrawPoints(chain, chainIndex, totalChains, p, dt) {
+      const st = updateChainVisualRootSmoothing(chain, chainIndex, totalChains, p, dt);
+      if (!st) return { rootX: p ? p.x : 0, rootY: p ? p.y : 0, points: [] };
+
+      const points = [{ x: st.rootX, y: st.rootY }];
+      const pRad = Math.max(10, Number.isFinite(Number(p && p.radius)) ? Number(p.radius) : 22);
+
+      for (let i = 1; i < st.visNodes.length; i++) {
+        const vn = st.visNodes[i];
+        if (!vn || !Number.isFinite(vn.x) || !Number.isFinite(vn.y)) continue;
+        if (i === 1 && Math.hypot(vn.x - p.x, vn.y - p.y) < pRad * 0.92) {
+          continue;
+        }
+        points.push({ x: vn.x, y: vn.y });
+      }
+
+      return {
+        rootX: st.rootX,
+        rootY: st.rootY,
+        rootAngle: st.rootAngle,
+        points
+      };
+    }
+
+    function getChainPartRenderCoords(p, chain, slotIndex, node) {
       if (!node) return { x: p ? p.x : 0, y: p ? p.y : 0, isFrozenRootVisual: false };
-      if (node.kind === 'part' && chain && Array.isArray(chain.partNodes) && chain.partNodes[0] === node) {
-        return getChainPartRenderCoords(p, chain, 0, node);
+      if (chain && Array.isArray(chain.nodes) && Array.isArray(chain._visSmoothNodes)) {
+        const ni = chain.nodes.indexOf(node);
+        if (ni >= 0 && chain._visSmoothNodes[ni]) {
+          return { x: chain._visSmoothNodes[ni].x, y: chain._visSmoothNodes[ni].y, isFrozenRootVisual: false };
+        }
+      }
+      return { x: node.x, y: node.y, isFrozenRootVisual: false };
+    }
+
+    function getChainNodeVisualPos(p, chain, node, nodeIndex = -1) {
+      if (!node) return { x: p ? p.x : 0, y: p ? p.y : 0, isFrozenRootVisual: false };
+      if (chain && Array.isArray(chain._visSmoothNodes)) {
+        const idx = nodeIndex >= 0 ? nodeIndex : (Array.isArray(chain.nodes) ? chain.nodes.indexOf(node) : -1);
+        if (idx === 0 && Number.isFinite(chain._visRootX) && Number.isFinite(chain._visRootY)) {
+          return { x: chain._visRootX, y: chain._visRootY, isFrozenRootVisual: false };
+        }
+        if (idx > 0 && chain._visSmoothNodes[idx]) {
+          return { x: chain._visSmoothNodes[idx].x, y: chain._visSmoothNodes[idx].y, isFrozenRootVisual: false };
+        }
       }
       return { x: node.x, y: node.y, isFrozenRootVisual: false };
     }
@@ -58418,9 +58681,14 @@
       if (typeof isPlayerInWitchMagicMode === 'function' && isPlayerInWitchMagicMode(p)) return;
       if (typeof enforceSafeChainGeometry === 'function') enforceSafeChainGeometry(p);
       const isBoostDraw = input.rightDown || input.keys['ShiftLeft'] || input.keys['ShiftRight'];
-      for (const chain of game.chains) {
+      const totalChains = Array.isArray(game.chains) ? game.chains.length : 0;
+      const renderDt = (typeof game.lastDt === 'number' && game.lastDt > 0) ? game.lastDt : 0.016;
+      for (let ci = 0; ci < totalChains; ci++) {
+        const chain = game.chains[ci];
+        if (!chain) continue;
         const nodes = chain.nodes;
         if (nodes.length < 2) continue;
+        const visRoot = updateChainVisualRootSmoothing(chain, ci, totalChains, p, renderDt);
 
         // 先端高速トレイル（1パスにまとめて鎖解放時の描画負荷を軽減）
         if (chain.trail.length > 2) {
@@ -58444,12 +58712,25 @@
         for (let i = 1; i < nodes.length; i++) {
           const a = nodes[i - 1], b = nodes[i];
           if (a.isSpringSeg || b.isSpringSeg) continue;
-          const pa = getChainNodeVisualPos(p, chain, a);
-          const pb = getChainNodeVisualPos(p, chain, b);
+          const pa = getChainNodeVisualPos(p, chain, a, i - 1);
+          const pb = getChainNodeVisualPos(p, chain, b, i);
           ctx.moveTo(pa.x, pa.y);
           ctx.lineTo(pb.x, pb.y);
         }
         ctx.stroke();
+
+        // 251-2：プレイヤーコア外周の接続金具リング（外周接続の自然なジョイント表現）
+        if (visRoot) {
+          ctx.save();
+          ctx.fillStyle = '#cbd5e1';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(visRoot.rootX, visRoot.rootY, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
 
         if (!isBoostDraw) {
           ctx.strokeStyle = '#cbd5e1';
@@ -58462,8 +58743,8 @@
         for (let i = 1; i < nodes.length; i++) {
           const a = nodes[i - 1], b = nodes[i];
           if (!(a.isSpringSeg || b.isSpringSeg)) continue;
-          const pa = getChainNodeVisualPos(p, chain, a);
-          const pb = getChainNodeVisualPos(p, chain, b);
+          const pa = getChainNodeVisualPos(p, chain, a, i - 1);
+          const pb = getChainNodeVisualPos(p, chain, b, i);
           ctx.strokeStyle = '#4ade80';
           ctx.lineWidth = 2.6;
           ctx.beginPath();
@@ -58483,15 +58764,15 @@
         // 中間リンク＆武器パーツ描画
         for (let i = 1; i < nodes.length; i++) {
           const n = nodes[i];
+          const rPos = getChainNodeVisualPos(p, chain, n, i);
           if (n.kind === 'link') {
             ctx.fillStyle = '#94a3b8';
             ctx.beginPath();
-            ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+            ctx.arc(rPos.x, rPos.y, n.radius, 0, Math.PI * 2);
             ctx.fill();
             continue;
           }
           if (n.kind !== 'part') continue;
-          const rPos = getChainNodeVisualPos(p, chain, n);
 
           // サブ鉄球（分岐リング）
           if (n.subBalls) {
@@ -66970,35 +67251,21 @@
       if (typeof syncSoloLabCoopCreateRestrictionUI === 'function') syncSoloLabCoopCreateRestrictionUI();
       if (typeof syncCoopGuestLabSortieLockUI === 'function') syncCoopGuestLabSortieLockUI();
       if (typeof renderCoop4PlayerMemberListUI === 'function') renderCoop4PlayerMemberListUI();
+      if (typeof syncChatBoxAboveElixirButtons === 'function') {
+        requestAnimationFrame(syncChatBoxAboveElixirButtons);
+      }
     }
 
     function positionCoopPillBelowChat() {
       const hudPill = document.getElementById('hud-coop-pill');
-      if (!hudPill || hudPill.classList.contains('hidden')) return;
-
-      const chatBox =
-        document.getElementById('chat-box') ||
-        document.getElementById('chat-panel') ||
-        document.getElementById('chat-container');
-
-      if (chatBox) {
-        const rect = chatBox.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          hudPill.style.left = `${Math.max(8, Math.round(rect.left))}px`;
-          const belowTop = Math.round(rect.bottom + 6);
-          if (belowTop + 30 <= window.innerHeight) {
-            hudPill.style.top = `${belowTop}px`;
-            hudPill.style.bottom = 'auto';
-          } else {
-            hudPill.style.top = 'auto';
-            hudPill.style.bottom = '8px';
-          }
-          return;
-        }
+      if (hudPill) {
+        hudPill.style.left = '';
+        hudPill.style.top = '';
+        hudPill.style.bottom = '';
       }
-      hudPill.style.left = '12px';
-      hudPill.style.top = 'auto';
-      hudPill.style.bottom = '12px';
+      if (typeof syncChatBoxAboveElixirButtons === 'function') {
+        syncChatBoxAboveElixirButtons();
+      }
     }
     window.addEventListener('resize', positionCoopPillBelowChat);
 
@@ -67058,6 +67325,9 @@
       game.devTimeScale = 1.0;
       if (typeof refreshGameSpeedUI === 'function') refreshGameSpeedUI();
       updateCoopUI(reasonMsg);
+      if (typeof syncChatBoxAboveElixirButtons === 'function') {
+        requestAnimationFrame(syncChatBoxAboveElixirButtons);
+      }
     }
 
     // ==================== 83-1: マルチプレイ・相手を切断（キック）機能 ====================
