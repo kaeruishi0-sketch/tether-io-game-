@@ -14538,33 +14538,89 @@
 
     window.addEventListener('load', bindChainHitStopSettingControls);
 
-    // ==================== 252: Discord固定Webhook通知（常時有効・日英バイリンガル・ユニーククラフト対応） ====================
-    // 公開HTMLにWebhook秘密URLを置かない。安全のため通知送信はサーバー側実装まで停止。
-    const FIXED_DISCORD_WEBHOOK_URL = '';
-    const DISCORD_NOTIFY_COOLDOWN_MS = 30000;      // St.100/150の連投防止クールダウン（30秒）
-    const DISCORD_UNIQUE_CRAFT_BATCH_MS = 150;     // 一括合成時のユニーク複数生成を1通にまとめる集約待機（150ms）
+    // ==================== 253: Discord通知機能（Supabase Edge Function: discord-notify 連携） ====================
+    const DISCORD_NOTIFY_FUNCTION_NAME = 'discord-notify';
+    const ALLOWED_DISCORD_NOTIFY_EVENTS = new Set([
+      'stage100',
+      'stage150',
+      'boss100',
+      'boss150',
+      'uniqueCraft'
+    ]);
+    const DISCORD_NOTIFY_COOLDOWN_MS = 30000;   // ステージ到達・ボス撃破の重複送信防止クールダウン（30秒）
+    const DISCORD_UNIQUE_CRAFT_BATCH_MS = 150;  // 連続・一括クラフトを1通にまとめる集約待機（150ms）
 
-    const discordNotifyRuntime = {
-      lastSentAtByKey: {},
+    const discordEdgeNotifyRuntime = {
+      lastSentAtByEvent: {},
       uniqueCraftBatchTimer: 0,
-      uniqueCraftCountsByName: new Map() // itemDisplayName -> count
+      uniqueCraftCountsByName: new Map() // itemLabel -> count
     };
 
-    // プレイヤー・レベル・役職・到達ステージ・プレイモードの日英バイリンガルEmbedフィールドを生成
-    function buildBilingualDiscordStatusFields(extraFields = []) {
+    // Discord APIのEmbed文字数・フィールド数制限に合わせて安全にトリミング検証
+    function sanitizeDiscordEmbedForApi(rawEmbed) {
+      if (!rawEmbed || typeof rawEmbed !== 'object') return null;
+
+      const clip = (str, maxLen) => {
+        const s = String(str ?? '').trim();
+        if (!s) return '';
+        return s.length > maxLen ? `${s.slice(0, maxLen - 1)}…` : s;
+      };
+
+      const title = clip(rawEmbed.title || 'Tether.io Notice / 進捗通知', 256);
+      const description = clip(rawEmbed.description || '', 4096);
+      const color = Number.isFinite(Number(rawEmbed.color)) ? Math.floor(Number(rawEmbed.color)) : 0x38bdf8;
+      const timestamp = typeof rawEmbed.timestamp === 'string' && rawEmbed.timestamp
+        ? rawEmbed.timestamp
+        : new Date().toISOString();
+
+      let totalChars = title.length + description.length;
+      const safeFields = [];
+
+      if (Array.isArray(rawEmbed.fields)) {
+        for (let i = 0; i < rawEmbed.fields.length && safeFields.length < 25; i++) {
+          const f = rawEmbed.fields[i];
+          if (!f) continue;
+          const fName = clip(f.name || '-', 256) || '-';
+          const fValue = clip(f.value || '-', 1024) || '-';
+          if (totalChars + fName.length + fValue.length > 5800) break;
+          totalChars += fName.length + fValue.length;
+          safeFields.push({
+            name: fName,
+            value: fValue,
+            inline: Boolean(f.inline)
+          });
+        }
+      }
+
+      return {
+        title,
+        description,
+        color,
+        fields: safeFields,
+        timestamp
+      };
+    }
+
+    // 日英バイリンガル共通ステータスフィールド生成
+    function buildBilingualDiscordEmbedFields(extraFields = []) {
       const p = game.player;
-      const myName = (typeof coop !== 'undefined' && coop && coop.myName) ? coop.myName : 'Player / プレイヤー';
+      const cloudState = (typeof window !== 'undefined' && window.discordCloudState) ? window.discordCloudState : null;
+      const myName = (
+        (cloudState && cloudState.discordName) ||
+        (typeof coop !== 'undefined' && coop && coop.myName) ||
+        'Player / プレイヤー'
+      );
       const curLv = p ? Math.max(1, Math.floor(Number(p.lv) || 1)) : 1;
+      const curStage = Math.max(1, Math.floor(Number(game.stage) || 1));
       const bestStage = (typeof getCurrentMaxReachedStage === 'function')
         ? Math.max(1, Math.floor(Number(getCurrentMaxReachedStage()) || 1))
-        : Math.max(1, Math.floor(Number(game.bestStage) || 1), Math.floor(Number(game.stage) || 1));
-      const curStage = Math.max(1, Math.floor(Number(game.stage) || 1));
+        : Math.max(curStage, Math.floor(Number(game.bestStage) || 1));
 
       const roleInfo = (typeof getPlayerPrimaryRoleDisplayInfo === 'function')
         ? getPlayerPrimaryRoleDisplayInfo(p)
         : { name: '', icon: '', hasRole: false };
-      const roleText = roleInfo.hasRole
-        ? `${roleInfo.icon} ${roleInfo.name}`
+      const roleText = (roleInfo && roleInfo.hasRole)
+        ? `${roleInfo.icon ? roleInfo.icon + ' ' : ''}${roleInfo.name}`
         : 'None / 役職なし';
 
       const isMulti = (typeof isCoopActive === 'function' && isCoopActive());
@@ -14591,9 +14647,9 @@
         { name: 'Mode / モード', value: modeText, inline: true }
       ];
 
-      if (Array.isArray(extraFields) && extraFields.length > 0) {
+      if (Array.isArray(extraFields)) {
         for (let i = 0; i < extraFields.length; i++) {
-          fields.push(extraFields[i]);
+          if (extraFields[i]) fields.push(extraFields[i]);
         }
       }
 
@@ -14608,91 +14664,102 @@
       return fields;
     }
 
-    // 固定Webhook URLへ無条件・非同期でEmbedを送信（localStorageやON/OFF参照を完全廃止）
-    async function sendDiscordWebhookEmbed(embedObj, opts = {}) {
-      // Webhook URLは公開HTMLに置かないため、未設定時は送信しない。
-      if (!FIXED_DISCORD_WEBHOOK_URL) return false;
-      // マルチプレイ時の共有ステージイベントはホスト側のみ代表送信（重複投稿防止）
+    // 既存Supabaseクライアント＆認証済みアクセストークンを使って Edge Function (discord-notify) を呼び出す
+    async function invokeDiscordNotifyEdgeFunction(event, rawEmbed, opts = {}) {
+      if (!ALLOWED_DISCORD_NOTIFY_EVENTS.has(event)) return false;
+
+      // マルチプレイ時の共有ステージイベントはホスト側のみ代表送信（重複通知防止）
       if (!opts.allowGuest && typeof isCoopGuest === 'function' && isCoopGuest()) {
         return false;
       }
 
+      // 同一イベントの短時間重複送信を防止
       const dedupeKey = opts && opts.dedupeKey ? String(opts.dedupeKey) : '';
       if (dedupeKey) {
         const now = Date.now();
-        const lastAt = Number(discordNotifyRuntime.lastSentAtByKey[dedupeKey]) || 0;
+        const lastAt = Number(discordEdgeNotifyRuntime.lastSentAtByEvent[dedupeKey]) || 0;
         if (now - lastAt < DISCORD_NOTIFY_COOLDOWN_MS) {
           return false;
         }
-        discordNotifyRuntime.lastSentAtByKey[dedupeKey] = now;
+        discordEdgeNotifyRuntime.lastSentAtByEvent[dedupeKey] = now;
       }
 
+      const client = (typeof window !== 'undefined' && typeof window.getSupabaseClientSafe === 'function')
+        ? window.getSupabaseClientSafe()
+        : ((typeof window !== 'undefined' && window.discordCloudState) ? window.discordCloudState.client : null);
+      if (!client || !client.auth || !client.functions) return false;
+
       try {
-        const res = await fetch(FIXED_DISCORD_WEBHOOK_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username: 'Tether.io Notice / 進捗通知',
-            embeds: [
-              {
-                ...embedObj,
-                timestamp: new Date().toISOString()
-              }
-            ]
-          })
+        // 認証済みユーザーのアクセストークンを確認
+        const { data: sessionData, error: sessionErr } = await client.auth.getSession();
+        const session = sessionData && sessionData.session ? sessionData.session : null;
+        if (sessionErr || !session || !session.access_token) {
+          return false; // 未ログイン時はエラーを出さず静かにスキップ
+        }
+
+        const embed = sanitizeDiscordEmbedForApi(rawEmbed);
+        if (!embed) return false;
+
+        const { error } = await client.functions.invoke(DISCORD_NOTIFY_FUNCTION_NAME, {
+          body: { event, embed },
+          headers: {
+            Authorization: `Bearer ${session.access_token}`
+          }
         });
-        return !!(res && res.ok);
+        return !error;
       } catch (e) {
-        // 通信エラー・オフライン時でもゲーム進行へ一切影響させない
+        // 通信エラー時もゲーム進行・フレームレートへ一切影響させない
         return false;
       }
     }
 
-    // ① ステージ100 / 150「到達時」通知（日英バイリンガル）
+    // ==================== 5種類のDiscord通知トリガー関数 ====================
+
+    // ① & ② ステージ100到達通知 / ステージ150到達通知
     function notifyDiscordStageReached(stageNum) {
       if (game.inLab || game.isLab || game.mode === 'lab' || game.inBossDemo || game.isArena) return;
-
       const st = Math.floor(Number(stageNum) || 0);
       if (st !== 100 && st !== 150) return;
 
       const isSt150 = st === 150;
+      const event = isSt150 ? 'stage150' : 'stage100';
       const embed = {
         title: isSt150
-          ? '👁️ Reached EX Stage 150! / EXステージ150に到達しました！'
-          : '🔥 Reached Stage 100! / ステージ100に到達しました！',
+          ? '👁️ Reached Stage 150 / ステージ150に到達しました！'
+          : '🔥 Reached Stage 100 / ステージ100に到達しました！',
         description: isSt150
-          ? 'Arrived at **EX Stage 150** to challenge the True Ruler **Alpha**!\n最深部 **EXステージ150** に到達し、裏ボス **「アルファ」** との決戦に挑みます！'
+          ? 'Arrived at **Stage 150** to challenge the True Ruler **Alpha**!\n最深部 **ステージ150** に到達し、裏ボス **「アルファ」** との決戦に挑みます！'
           : 'Arrived at **Stage 100** to challenge **Impossible (Reaper)**!\n**ステージ100** に到達し、**死神（インポッシブル）** との決戦に挑みます！',
         color: isSt150 ? 0x9333ea : 0xef4444,
-        fields: buildBilingualDiscordStatusFields()
+        fields: buildBilingualDiscordEmbedFields()
       };
 
-      sendDiscordWebhookEmbed(embed, { dedupeKey: `reach_st_${st}` });
+      invokeDiscordNotifyEdgeFunction(event, embed, { dedupeKey: `reach_${event}` });
     }
 
-    // ② ステージ100 / 150「ボス撃破時」通知（日英バイリンガル）
+    // ③ & ④ ステージ100ボス撃破通知 / ステージ150ボス撃破通知
     function notifyDiscordStageBossDefeated(stageNum) {
       if (game.inLab || game.isLab || game.mode === 'lab' || game.inBossDemo || game.isArena) return;
-
       const st = Math.floor(Number(stageNum) || 0);
       if (st !== 100 && st !== 150) return;
 
       const isSt150 = st === 150;
+      const event = isSt150 ? 'boss150' : 'boss100';
       const embed = {
         title: isSt150
-          ? '👑 Defeated EX Stage 150 Boss! / EXステージ150のボスを撃破しました！'
-          : '🏆 Defeated Stage 100 Boss! / ステージ100のボスを撃破しました！',
+          ? '👑 Stage 150 Boss Defeated / ステージ150ボスを撃破しました！'
+          : '🏆 Stage 100 Boss Defeated / ステージ100ボスを撃破しました！',
         description: isSt150
-          ? 'Conquered **EX Stage 150** and defeated the True Ruler **Alpha**!!\nついに **EXステージ150 真の支配者「アルファ」** を撃破しました！！'
+          ? 'Conquered **Stage 150** and defeated the True Ruler **Alpha**!!\nついに **ステージ150 真の支配者「アルファ」** を撃破しました！！'
           : 'Defeated **Stage 100 Boss: Impossible (Reaper)**!!\n死闘の末、**ステージ100 死神（インポッシブル）** を撃破しました！！',
         color: isSt150 ? 0xfacc15 : 0xf97316,
-        fields: buildBilingualDiscordStatusFields()
+        fields: buildBilingualDiscordEmbedFields()
       };
 
-      sendDiscordWebhookEmbed(embed, { dedupeKey: `defeat_st_${st}` });
+      invokeDiscordNotifyEdgeFunction(event, embed, { dedupeKey: `defeat_${event}` });
     }
 
-    // ③ 「ユニーク（Unique）」クラフト完了通知（一括合成の複数個生成を1通へ自動集約・日英バイリンガル）
+    // ⑤ ユニークアイテムクラフト通知（複数連続クラフト自動集計・150msバッチ集約）
     function queueDiscordUniqueCraftNotify(craftedItemOrName, count = 1) {
       const addCount = Math.max(1, Math.floor(Number(count) || 1));
       let displayName = '';
@@ -14700,64 +14767,70 @@
       if (typeof craftedItemOrName === 'string') {
         displayName = craftedItemOrName.trim();
       } else if (craftedItemOrName && typeof craftedItemOrName === 'object') {
-        // レアリティがユニーク（8）でない場合は無視
         if (Number.isFinite(Number(craftedItemOrName.rarity)) && Math.floor(Number(craftedItemOrName.rarity)) !== 8) {
           return;
         }
         const jpName = String(craftedItemOrName.jp || craftedItemOrName.name || craftedItemOrName.type || 'Unique Item').trim();
-        const enType = String(craftedItemOrName.en || craftedItemOrName.nameEn || '').trim();
-        displayName = (enType && enType !== jpName) ? `${enType} / ${jpName}` : jpName;
+        const enName = String(craftedItemOrName.en || craftedItemOrName.nameEn || '').trim();
+        displayName = (enName && enName !== jpName) ? `${enName} / ${jpName}` : jpName;
       }
 
       if (!displayName) displayName = 'Unique Item / ユニーク装備';
 
-      const prevCnt = discordNotifyRuntime.uniqueCraftCountsByName.get(displayName) || 0;
-      discordNotifyRuntime.uniqueCraftCountsByName.set(displayName, prevCnt + addCount);
+      const prevCount = discordEdgeNotifyRuntime.uniqueCraftCountsByName.get(displayName) || 0;
+      discordEdgeNotifyRuntime.uniqueCraftCountsByName.set(displayName, prevCount + addCount);
 
-      // 一括合成（while ループ等）で連続してユニークが生成された場合は 150ms 後に1通へまとめて送信
-      if (discordNotifyRuntime.uniqueCraftBatchTimer) {
-        clearTimeout(discordNotifyRuntime.uniqueCraftBatchTimer);
+      if (discordEdgeNotifyRuntime.uniqueCraftBatchTimer) {
+        clearTimeout(discordEdgeNotifyRuntime.uniqueCraftBatchTimer);
       }
-      discordNotifyRuntime.uniqueCraftBatchTimer = setTimeout(flushDiscordUniqueCraftBatchNotify, DISCORD_UNIQUE_CRAFT_BATCH_MS);
+      discordEdgeNotifyRuntime.uniqueCraftBatchTimer = setTimeout(
+        flushDiscordUniqueCraftBatchNotify,
+        DISCORD_UNIQUE_CRAFT_BATCH_MS
+      );
     }
 
     function flushDiscordUniqueCraftBatchNotify() {
-      discordNotifyRuntime.uniqueCraftBatchTimer = 0;
-      if (discordNotifyRuntime.uniqueCraftCountsByName.size === 0) return;
+      discordEdgeNotifyRuntime.uniqueCraftBatchTimer = 0;
+      if (discordEdgeNotifyRuntime.uniqueCraftCountsByName.size === 0) return;
 
       const lines = [];
       let totalCrafted = 0;
-      discordNotifyRuntime.uniqueCraftCountsByName.forEach((cnt, itemName) => {
+      discordEdgeNotifyRuntime.uniqueCraftCountsByName.forEach((cnt, itemName) => {
         totalCrafted += cnt;
         lines.push(`• **[Unique / ユニーク] ${itemName}** × ${cnt}`);
       });
-      discordNotifyRuntime.uniqueCraftCountsByName.clear();
+      discordEdgeNotifyRuntime.uniqueCraftCountsByName.clear();
 
-      const itemSummaryText = lines.slice(0, 12).join('\n') +
-        (lines.length > 12 ? `\n...and ${lines.length - 12} more / 他 ${lines.length - 12}種` : '');
+      const itemListText = lines.slice(0, 15).join('\n') +
+        (lines.length > 15 ? `\n...and ${lines.length - 15} more / 他 ${lines.length - 15}種` : '');
 
       const embed = {
         title: '✨ Unique Item Crafted! / ユニークアイテムをクラフトしました！',
         description:
-          `Successfully crafted **${totalCrafted}** Unique rarity item(s)!\n` +
-          `レアリティ **ユニーク（Unique）** の装備を **合計 ${totalCrafted}個** クラフトしました！`,
-        color: 0xfef08a, // ユニーク色（ゴールドイエロー）
-        fields: buildBilingualDiscordStatusFields([
+          `Successfully crafted **${totalCrafted}** **Unique / ユニーク** rarity item(s)!\n` +
+          `レアリティ **ユニーク（Unique）** のアイテムを **合計 ${totalCrafted}個** クラフトしました！`,
+        color: 0xfef08a,
+        fields: buildBilingualDiscordEmbedFields([
           {
-            name: 'Crafted Item(s) / 作成アイテム',
-            value: itemSummaryText,
-            inline: false
+            name: 'Rarity / レアリティ',
+            value: '✨ Unique / ユニーク',
+            inline: true
           },
           {
             name: 'Total Count / 作成個数',
             value: `${totalCrafted} item(s) / ${totalCrafted}個`,
             inline: true
+          },
+          {
+            name: 'Crafted Item(s) / 作成アイテム',
+            value: itemListText,
+            inline: false
           }
         ])
       };
 
-      // クラフトは各プレイヤー個人のアクションのため、マルチプレイのゲストがクラフトした場合も送信を許可
-      sendDiscordWebhookEmbed(embed, { allowGuest: true });
+      // 個人のクラフトアクションのため、マルチプレイのゲストが作成した場合も送信を許可
+      invokeDiscordNotifyEdgeFunction('uniqueCraft', embed, { allowGuest: true });
     }
 
     // ==================== 250-4: 設定画面「👥 他プレイヤーの鎖・オーブ非表示」オプション ====================
@@ -73358,6 +73431,9 @@
   }
 
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const discordCloudState = { client, discordName: '' };
+  window.discordCloudState = discordCloudState;
+  window.getSupabaseClientSafe = () => client;
   let currentUser = null;
   let saveTimer = null;
   let pendingSave = null;
@@ -73369,8 +73445,10 @@
     if (logoutBtn) logoutBtn.hidden = !currentUser;
     if (currentUser) {
       const label = currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || 'Discordアカウント';
+      discordCloudState.discordName = label;
       setStatus(`☁️ ${label} でログイン中・クラウドセーブ有効`);
     } else {
+      discordCloudState.discordName = '';
       setStatus('☁️ Discordクラウドセーブ：未接続');
     }
   };
