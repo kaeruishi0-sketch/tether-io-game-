@@ -11323,74 +11323,11 @@
       white-space: nowrap;
     }
 
-    /* ==================== Discord Webhook連携（設定画面セクション） ==================== */
-    .settings-discord-box {
-      margin-top: 8px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.90);
-      border: 1.5px solid rgba(99, 102, 241, 0.55);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      box-sizing: border-box;
-    }
-    .settings-discord-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 900;
-      color: #c7d2fe;
-    }
-    .settings-discord-url-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 6px;
-      align-items: center;
-    }
-    .settings-discord-input {
-      width: 100%;
-      min-width: 0;
-      box-sizing: border-box;
-      padding: 6px 9px;
-      border-radius: 8px;
-      background: rgba(2, 6, 23, 0.94);
-      border: 1px solid rgba(129, 140, 248, 0.52);
-      color: #f8fafc;
-      font-size: 11.5px;
-      font-weight: 700;
-      outline: none;
-      user-select: text;
-      -webkit-user-select: text;
-    }
-    .settings-discord-input:focus {
-      border-color: #818cf8;
-      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.28);
-    }
-    .settings-discord-test-btn {
-      padding: 6px 11px;
-      border-radius: 8px;
-      border: 1.5px solid rgba(129, 140, 248, 0.85);
-      background: linear-gradient(90deg, rgba(67, 56, 202, 0.92), rgba(79, 70, 229, 0.88));
-      color: #eef2ff;
-      font-size: 11px;
-      font-weight: 900;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .settings-discord-test-btn:hover:not(:disabled) {
-      filter: brightness(1.14);
-    }
-    .settings-discord-test-btn:disabled {
-      opacity: 0.48;
-      cursor: not-allowed;
-    }
-    .settings-discord-note {
-      font-size: 10px;
-      color: #94a3b8;
-      line-height: 1.4;
+    /* ==================== 252-2: 設定画面からDiscord連携（Webhook通知）UIを完全非表示・無効化 ==================== */
+    #settings-discord-section {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
     }
 
     /* ==================== 250-1: マルチプレイ・ゲスト側：研究所出撃ボタンロック表示 ==================== */
@@ -11865,36 +11802,6 @@
         </div>
       </div>
       <button id="btn-reset-keybinds" class="dev-btn" type="button" style="width:100%;margin-top:4px">🔄 キー設定を初期値に戻す</button>
-      <!-- Discord Webhook連携（St.100 / 150 到達＆撃破通知） -->
-      <div class="settings-discord-box" id="settings-discord-section">
-        <div class="settings-discord-head">
-          <span>📣 Discord連携（Webhook通知）</span>
-          <span id="settings-discord-status" style="font-size:10px;color:#94a3b8">未設定</span>
-        </div>
-        <div class="settings-discord-url-row">
-          <input
-            id="input-settings-discord-webhook"
-            class="settings-discord-input"
-            type="password"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="https://discord.com/api/webhooks/..."
-            title="Discordチャンネル設定の「連携サービス → ウェブフック」URLを貼り付け"
-          />
-          <button id="btn-settings-discord-test" class="settings-discord-test-btn" type="button">🧪 テスト送信</button>
-        </div>
-        <div class="setting-row settings-toggle-row" style="margin-top:0">
-          <span class="settings-toggle-label">🔥 St.100 / 150 到達時に通知</span>
-          <button id="btn-settings-discord-reach" class="settings-toggle-btn is-on" type="button" aria-pressed="true">ON</button>
-        </div>
-        <div class="setting-row settings-toggle-row" style="margin-top:0">
-          <span class="settings-toggle-label">🏆 St.100 / 150 撃破時に通知</span>
-          <button id="btn-settings-discord-defeat" class="settings-toggle-btn is-on" type="button" aria-pressed="true">ON</button>
-        </div>
-        <div class="settings-discord-note">
-          ※Webhook URLはこのブラウザ（localStorage）のみに保存されます。マルチプレイ時はホスト側のみ代表して送信します。
-        </div>
-      </div>
     </div>
 
 
@@ -14623,113 +14530,42 @@
 
     window.addEventListener('load', bindChainHitStopSettingControls);
 
-    // ==================== Discord Webhook連携（St.100 / 150 到達＆撃破通知） ====================
-    const DISCORD_WEBHOOK_CONFIG_KEY = 'tether_io_discord_webhook_cfg_v1';
-    const DISCORD_NOTIFY_COOLDOWN_MS = 30000;
+    // ==================== 252: Discord固定Webhook通知（常時有効・日英バイリンガル・ユニーククラフト対応） ====================
+    const FIXED_DISCORD_WEBHOOK_URL =
+      'https://discord.com/api/webhooks/1581642230215737444/pLmlBPDDLwVv4I6DQAnflQLWXvkMv6mI94eOgqSHe14MHPOxqD9oRnGSZPU8fCklO1Bt';
+    const DISCORD_NOTIFY_COOLDOWN_MS = 30000;      // St.100/150の連投防止クールダウン（30秒）
+    const DISCORD_UNIQUE_CRAFT_BATCH_MS = 150;     // 一括合成時のユニーク複数生成を1通にまとめる集約待機（150ms）
 
-    const discordWebhookState = {
-      url: '',
-      notifyReach: true,
-      notifyDefeat: true,
+    const discordNotifyRuntime = {
       lastSentAtByKey: {},
-      isSendingTest: false
+      uniqueCraftBatchTimer: 0,
+      uniqueCraftCountsByName: new Map() // itemDisplayName -> count
     };
 
-    function isValidDiscordWebhookUrl(rawUrl) {
-      const s = String(rawUrl || '').trim();
-      return /^https:\/\/(?:(?:canary|ptb)\.)?(?:discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+/i.test(s);
-    }
-
-    function loadDiscordWebhookConfig() {
-      try {
-        const raw = localStorage.getItem(DISCORD_WEBHOOK_CONFIG_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            discordWebhookState.url = typeof parsed.url === 'string' ? parsed.url.trim() : '';
-            discordWebhookState.notifyReach = parsed.notifyReach !== false;
-            discordWebhookState.notifyDefeat = parsed.notifyDefeat !== false;
-          }
-        }
-      } catch (e) {}
-      refreshDiscordSettingsUI();
-    }
-
-    function saveDiscordWebhookConfig() {
-      try {
-        localStorage.setItem(DISCORD_WEBHOOK_CONFIG_KEY, JSON.stringify({
-          url: discordWebhookState.url,
-          notifyReach: discordWebhookState.notifyReach,
-          notifyDefeat: discordWebhookState.notifyDefeat
-        }));
-      } catch (e) {}
-      refreshDiscordSettingsUI();
-    }
-
-    function refreshDiscordSettingsUI() {
-      const inp = document.getElementById('input-settings-discord-webhook');
-      const statusEl = document.getElementById('settings-discord-status');
-      const reachBtn = document.getElementById('btn-settings-discord-reach');
-      const defeatBtn = document.getElementById('btn-settings-discord-defeat');
-      const testBtn = document.getElementById('btn-settings-discord-test');
-
-      if (inp && document.activeElement !== inp) {
-        inp.value = discordWebhookState.url || '';
-      }
-
-      const valid = isValidDiscordWebhookUrl(discordWebhookState.url);
-      if (statusEl) {
-        if (!discordWebhookState.url) {
-          statusEl.textContent = '未設定';
-          statusEl.style.color = '#94a3b8';
-        } else if (valid) {
-          statusEl.textContent = '✅ 連携準備OK';
-          statusEl.style.color = '#4ade80';
-        } else {
-          statusEl.textContent = '⚠️ URL形式を確認してください';
-          statusEl.style.color = '#fca5a5';
-        }
-      }
-
-      if (reachBtn) {
-        const on = !!discordWebhookState.notifyReach;
-        reachBtn.textContent = on ? 'ON' : 'OFF';
-        reachBtn.classList.toggle('is-on', on);
-        reachBtn.classList.toggle('is-off', !on);
-        reachBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      }
-
-      if (defeatBtn) {
-        const on = !!discordWebhookState.notifyDefeat;
-        defeatBtn.textContent = on ? 'ON' : 'OFF';
-        defeatBtn.classList.toggle('is-on', on);
-        defeatBtn.classList.toggle('is-off', !on);
-        defeatBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      }
-
-      if (testBtn) {
-        testBtn.disabled = !valid || discordWebhookState.isSendingTest;
-        testBtn.textContent = discordWebhookState.isSendingTest ? '送信中...' : '🧪 テスト送信';
-      }
-    }
-
-    function buildDiscordStatusFields() {
+    // プレイヤー・レベル・役職・到達ステージ・プレイモードの日英バイリンガルEmbedフィールドを生成
+    function buildBilingualDiscordStatusFields(extraFields = []) {
       const p = game.player;
-      const myName = (typeof coop !== 'undefined' && coop && coop.myName) ? coop.myName : 'プレイヤー';
+      const myName = (typeof coop !== 'undefined' && coop && coop.myName) ? coop.myName : 'Player / プレイヤー';
       const curLv = p ? Math.max(1, Math.floor(Number(p.lv) || 1)) : 1;
+      const bestStage = (typeof getCurrentMaxReachedStage === 'function')
+        ? Math.max(1, Math.floor(Number(getCurrentMaxReachedStage()) || 1))
+        : Math.max(1, Math.floor(Number(game.bestStage) || 1), Math.floor(Number(game.stage) || 1));
+      const curStage = Math.max(1, Math.floor(Number(game.stage) || 1));
 
       const roleInfo = (typeof getPlayerPrimaryRoleDisplayInfo === 'function')
         ? getPlayerPrimaryRoleDisplayInfo(p)
-        : { name: '役職なし', icon: '', hasRole: false };
-      const roleText = roleInfo.hasRole ? `${roleInfo.icon} ${roleInfo.name}` : '役職なし';
+        : { name: '', icon: '', hasRole: false };
+      const roleText = roleInfo.hasRole
+        ? `${roleInfo.icon} ${roleInfo.name}`
+        : 'None / 役職なし';
 
       const isMulti = (typeof isCoopActive === 'function' && isCoopActive());
-      let modeText = '👤 ソロプレイ';
-      let memberNames = [myName];
+      let modeText = '👤 Solo / ソロプレイ';
+      const memberNames = [myName];
 
       if (isMulti && typeof coop !== 'undefined' && coop) {
         const total = (typeof getCoopTotalPlayerCount === 'function') ? getCoopTotalPlayerCount() : 2;
-        modeText = `🌐 マルチプレイ（${total}人）`;
+        modeText = `🌐 Co-op (${total}P) / マルチプレイ（${total}人）`;
         if (coop.partners instanceof Map) {
           coop.partners.forEach((pt) => {
             if (pt && pt.name) memberNames.push(pt.name);
@@ -14740,15 +14576,22 @@
       }
 
       const fields = [
-        { name: 'プレイヤー', value: myName, inline: true },
-        { name: '現在レベル', value: `Lv.${curLv}`, inline: true },
-        { name: '現在の役職', value: roleText, inline: true },
-        { name: 'プレイモード', value: modeText, inline: true }
+        { name: 'Player / プレイヤー', value: myName, inline: true },
+        { name: 'Level / レベル', value: `Lv.${curLv}`, inline: true },
+        { name: 'Role / 役職', value: roleText, inline: true },
+        { name: 'Stage / 到達ステージ', value: `Current St.${curStage} (Max St.${bestStage})`, inline: true },
+        { name: 'Mode / モード', value: modeText, inline: true }
       ];
+
+      if (Array.isArray(extraFields) && extraFields.length > 0) {
+        for (let i = 0; i < extraFields.length; i++) {
+          fields.push(extraFields[i]);
+        }
+      }
 
       if (isMulti && memberNames.length > 1) {
         fields.push({
-          name: '参加メンバー',
+          name: 'Party Members / 参加メンバー',
           value: memberNames.join(' / '),
           inline: false
         });
@@ -14757,10 +14600,9 @@
       return fields;
     }
 
+    // 固定Webhook URLへ無条件・非同期でEmbedを送信（localStorageやON/OFF参照を完全廃止）
     async function sendDiscordWebhookEmbed(embedObj, opts = {}) {
-      const url = String(discordWebhookState.url || '').trim();
-      if (!isValidDiscordWebhookUrl(url)) return false;
-
+      // マルチプレイ時の共有ステージイベントはホスト側のみ代表送信（重複投稿防止）
       if (!opts.allowGuest && typeof isCoopGuest === 'function' && isCoopGuest()) {
         return false;
       }
@@ -14768,19 +14610,19 @@
       const dedupeKey = opts && opts.dedupeKey ? String(opts.dedupeKey) : '';
       if (dedupeKey) {
         const now = Date.now();
-        const lastAt = Number(discordWebhookState.lastSentAtByKey[dedupeKey]) || 0;
+        const lastAt = Number(discordNotifyRuntime.lastSentAtByKey[dedupeKey]) || 0;
         if (now - lastAt < DISCORD_NOTIFY_COOLDOWN_MS) {
           return false;
         }
-        discordWebhookState.lastSentAtByKey[dedupeKey] = now;
+        discordNotifyRuntime.lastSentAtByKey[dedupeKey] = now;
       }
 
       try {
-        const res = await fetch(url, {
+        const res = await fetch(FIXED_DISCORD_WEBHOOK_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            username: 'Tether.io 進捗通知',
+            username: 'Tether.io Notice / 進捗通知',
             embeds: [
               {
                 ...embedObj,
@@ -14791,12 +14633,13 @@
         });
         return !!(res && res.ok);
       } catch (e) {
+        // 通信エラー・オフライン時でもゲーム進行へ一切影響させない
         return false;
       }
     }
 
+    // ① ステージ100 / 150「到達時」通知（日英バイリンガル）
     function notifyDiscordStageReached(stageNum) {
-      if (!discordWebhookState.notifyReach) return;
       if (game.inLab || game.isLab || game.mode === 'lab' || game.inBossDemo || game.isArena) return;
 
       const st = Math.floor(Number(stageNum) || 0);
@@ -14805,20 +14648,20 @@
       const isSt150 = st === 150;
       const embed = {
         title: isSt150
-          ? '👁️ EXステージ150「裏ボス・アルファ」到達！'
-          : '🔥 ステージ100「インポッシブル（死神）」到達！',
+          ? '👁️ Reached EX Stage 150! / EXステージ150に到達しました！'
+          : '🔥 Reached Stage 100! / ステージ100に到達しました！',
         description: isSt150
-          ? '最深部 **Stage 150** へ到達し、真の支配者との決戦に挑みます！'
-          : '**Stage 100** へ到達し、死神（インポッシブル）との決戦に挑みます！',
+          ? 'Arrived at **EX Stage 150** to challenge the True Ruler **Alpha**!\n最深部 **EXステージ150** に到達し、裏ボス **「アルファ」** との決戦に挑みます！'
+          : 'Arrived at **Stage 100** to challenge **Impossible (Reaper)**!\n**ステージ100** に到達し、**死神（インポッシブル）** との決戦に挑みます！',
         color: isSt150 ? 0x9333ea : 0xef4444,
-        fields: buildDiscordStatusFields()
+        fields: buildBilingualDiscordStatusFields()
       };
 
       sendDiscordWebhookEmbed(embed, { dedupeKey: `reach_st_${st}` });
     }
 
+    // ② ステージ100 / 150「ボス撃破時」通知（日英バイリンガル）
     function notifyDiscordStageBossDefeated(stageNum) {
-      if (!discordWebhookState.notifyDefeat) return;
       if (game.inLab || game.isLab || game.mode === 'lab' || game.inBossDemo || game.isArena) return;
 
       const st = Math.floor(Number(stageNum) || 0);
@@ -14827,86 +14670,85 @@
       const isSt150 = st === 150;
       const embed = {
         title: isSt150
-          ? '👑 EXステージ150「裏ボス・アルファ」撃破！！'
-          : '🏆 ステージ100「インポッシブル（死神）」撃破！！',
+          ? '👑 Defeated EX Stage 150 Boss! / EXステージ150のボスを撃破しました！'
+          : '🏆 Defeated Stage 100 Boss! / ステージ100のボスを撃破しました！',
         description: isSt150
-          ? 'ついに **Stage 150 真の支配者「アルファ」** を討伐し、全ステージを制覇しました！！'
-          : '死闘の末、**Stage 100 死神（インポッシブル）** を撃破しました！！',
+          ? 'Conquered **EX Stage 150** and defeated the True Ruler **Alpha**!!\nついに **EXステージ150 真の支配者「アルファ」** を撃破しました！！'
+          : 'Defeated **Stage 100 Boss: Impossible (Reaper)**!!\n死闘の末、**ステージ100 死神（インポッシブル）** を撃破しました！！',
         color: isSt150 ? 0xfacc15 : 0xf97316,
-        fields: buildDiscordStatusFields()
+        fields: buildBilingualDiscordStatusFields()
       };
 
       sendDiscordWebhookEmbed(embed, { dedupeKey: `defeat_st_${st}` });
     }
 
-    async function sendDiscordWebhookTestMessage() {
-      if (discordWebhookState.isSendingTest) return;
-      if (!isValidDiscordWebhookUrl(discordWebhookState.url)) {
-        if (typeof showSaveToast === 'function') showSaveToast('⚠️ 有効なDiscord Webhook URLを入力してください');
-        return;
+    // ③ 「ユニーク（Unique）」クラフト完了通知（一括合成の複数個生成を1通へ自動集約・日英バイリンガル）
+    function queueDiscordUniqueCraftNotify(craftedItemOrName, count = 1) {
+      const addCount = Math.max(1, Math.floor(Number(count) || 1));
+      let displayName = '';
+
+      if (typeof craftedItemOrName === 'string') {
+        displayName = craftedItemOrName.trim();
+      } else if (craftedItemOrName && typeof craftedItemOrName === 'object') {
+        // レアリティがユニーク（8）でない場合は無視
+        if (Number.isFinite(Number(craftedItemOrName.rarity)) && Math.floor(Number(craftedItemOrName.rarity)) !== 8) {
+          return;
+        }
+        const jpName = String(craftedItemOrName.jp || craftedItemOrName.name || craftedItemOrName.type || 'Unique Item').trim();
+        const enType = String(craftedItemOrName.en || craftedItemOrName.nameEn || '').trim();
+        displayName = (enType && enType !== jpName) ? `${enType} / ${jpName}` : jpName;
       }
 
-      discordWebhookState.isSendingTest = true;
-      refreshDiscordSettingsUI();
+      if (!displayName) displayName = 'Unique Item / ユニーク装備';
 
-      const ok = await sendDiscordWebhookEmbed({
-        title: '✅ Discord Webhook 連携テスト成功！',
-        description: 'ステージ100・150の到達通知および撃破通知を受け取る準備が完了しました。',
-        color: 0x38bdf8,
-        fields: buildDiscordStatusFields()
-      }, { allowGuest: true });
+      const prevCnt = discordNotifyRuntime.uniqueCraftCountsByName.get(displayName) || 0;
+      discordNotifyRuntime.uniqueCraftCountsByName.set(displayName, prevCnt + addCount);
 
-      discordWebhookState.isSendingTest = false;
-      refreshDiscordSettingsUI();
-
-      if (typeof showSaveToast === 'function') {
-        showSaveToast(
-          ok
-            ? '📣 Discordへのテスト送信に成功しました！'
-            : '⚠️ テスト送信に失敗しました（URLまたは通信環境を確認してください）',
-          2800
-        );
+      // 一括合成（while ループ等）で連続してユニークが生成された場合は 150ms 後に1通へまとめて送信
+      if (discordNotifyRuntime.uniqueCraftBatchTimer) {
+        clearTimeout(discordNotifyRuntime.uniqueCraftBatchTimer);
       }
+      discordNotifyRuntime.uniqueCraftBatchTimer = setTimeout(flushDiscordUniqueCraftBatchNotify, DISCORD_UNIQUE_CRAFT_BATCH_MS);
     }
 
-    function bindDiscordWebhookSettingControls() {
-      loadDiscordWebhookConfig();
+    function flushDiscordUniqueCraftBatchNotify() {
+      discordNotifyRuntime.uniqueCraftBatchTimer = 0;
+      if (discordNotifyRuntime.uniqueCraftCountsByName.size === 0) return;
 
-      const inp = document.getElementById('input-settings-discord-webhook');
-      if (inp && !inp.dataset.bound) {
-        inp.dataset.bound = '1';
-        inp.addEventListener('input', () => {
-          discordWebhookState.url = String(inp.value || '').trim();
-          saveDiscordWebhookConfig();
-        });
-      }
+      const lines = [];
+      let totalCrafted = 0;
+      discordNotifyRuntime.uniqueCraftCountsByName.forEach((cnt, itemName) => {
+        totalCrafted += cnt;
+        lines.push(`• **[Unique / ユニーク] ${itemName}** × ${cnt}`);
+      });
+      discordNotifyRuntime.uniqueCraftCountsByName.clear();
 
-      const reachBtn = document.getElementById('btn-settings-discord-reach');
-      if (reachBtn && !reachBtn.dataset.bound) {
-        reachBtn.dataset.bound = '1';
-        reachBtn.addEventListener('click', () => {
-          discordWebhookState.notifyReach = !discordWebhookState.notifyReach;
-          saveDiscordWebhookConfig();
-        });
-      }
+      const itemSummaryText = lines.slice(0, 12).join('\n') +
+        (lines.length > 12 ? `\n...and ${lines.length - 12} more / 他 ${lines.length - 12}種` : '');
 
-      const defeatBtn = document.getElementById('btn-settings-discord-defeat');
-      if (defeatBtn && !defeatBtn.dataset.bound) {
-        defeatBtn.dataset.bound = '1';
-        defeatBtn.addEventListener('click', () => {
-          discordWebhookState.notifyDefeat = !discordWebhookState.notifyDefeat;
-          saveDiscordWebhookConfig();
-        });
-      }
+      const embed = {
+        title: '✨ Unique Item Crafted! / ユニークアイテムをクラフトしました！',
+        description:
+          `Successfully crafted **${totalCrafted}** Unique rarity item(s)!\n` +
+          `レアリティ **ユニーク（Unique）** の装備を **合計 ${totalCrafted}個** クラフトしました！`,
+        color: 0xfef08a, // ユニーク色（ゴールドイエロー）
+        fields: buildBilingualDiscordStatusFields([
+          {
+            name: 'Crafted Item(s) / 作成アイテム',
+            value: itemSummaryText,
+            inline: false
+          },
+          {
+            name: 'Total Count / 作成個数',
+            value: `${totalCrafted} item(s) / ${totalCrafted}個`,
+            inline: true
+          }
+        ])
+      };
 
-      const testBtn = document.getElementById('btn-settings-discord-test');
-      if (testBtn && !testBtn.dataset.bound) {
-        testBtn.dataset.bound = '1';
-        testBtn.addEventListener('click', sendDiscordWebhookTestMessage);
-      }
+      // クラフトは各プレイヤー個人のアクションのため、マルチプレイのゲストがクラフトした場合も送信を許可
+      sendDiscordWebhookEmbed(embed, { allowGuest: true });
     }
-
-    window.addEventListener('load', bindDiscordWebhookSettingControls);
 
     // ==================== 250-4: 設定画面「👥 他プレイヤーの鎖・オーブ非表示」オプション ====================
     const HIDE_OTHER_PLAYER_GEAR_KEY = 'tether_io_hide_other_player_gear_v1';
@@ -55608,8 +55450,18 @@
       SFX.craft();
       spawnShockwave(p.x, p.y, 120, nextRar.color, 4.5);
       addFloatText(p.x, p.y - 38, `✨ 進化！ ${nextRar.jp}${def.name}`, nextRar.color, 17);
-      if (upgraded && Number(upgraded.rarity) === 8 && typeof notifyUniqueItemCraftedToChat === 'function') {
-        notifyUniqueItemCraftedToChat(def ? def.name : upgraded.type);
+      if (upgraded && Number(upgraded.rarity) === 8) {
+        if (typeof notifyUniqueItemCraftedToChat === 'function') {
+          notifyUniqueItemCraftedToChat(def ? def.name : upgraded.type);
+        }
+        if (typeof queueDiscordUniqueCraftNotify === 'function') {
+          queueDiscordUniqueCraftNotify({
+            type: upgraded.type,
+            rarity: 8,
+            name: def ? def.name : upgraded.type,
+            en: def && def.en ? def.en : ''
+          }, 1);
+        }
       }
       return true;
     }
@@ -61579,7 +61431,6 @@
       if (typeof refreshChainHitStopSettingUI === 'function') refreshChainHitStopSettingUI();
       if (typeof refreshCoopHpScalingSettingUI === 'function') refreshCoopHpScalingSettingUI();
       if (typeof refreshHideOtherPlayerGearUI === 'function') refreshHideOtherPlayerGearUI();
-      if (typeof refreshDiscordSettingsUI === 'function') refreshDiscordSettingsUI();
       SFX.ui();
     }
 
