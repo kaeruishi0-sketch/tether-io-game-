@@ -11444,6 +11444,7 @@
   </style>
   <!-- PeerJS (WebRTC P2P 2人協力プレイ用) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <!-- フルスクリーン物理Canvas -->
@@ -12065,6 +12066,13 @@
           <strong style="color:#fb7185">☠️ 超ボス襲来 ＆ 厳選ドロップ</strong>
           敵ドロップ上限はスーパー(同レアは1%未満の超稀枠)！Ultra/Unique超ボスを倒すと大量のスーパーが降り注ぐ！
         </div>
+      </div>
+
+      <div id="tether-cloud-auth" style="margin:14px auto 10px;padding:12px 14px;max-width:520px;border:1px solid rgba(125,211,252,.35);border-radius:14px;background:rgba(15,23,42,.72);text-align:center;">
+        <div id="tether-cloud-auth-status" role="status" aria-live="polite" style="font-size:13px;color:#bae6fd;margin-bottom:9px;">☁️ Discordクラウドセーブ：未接続</div>
+        <button id="tether-cloud-login" type="button" style="border:0;border-radius:9px;padding:9px 16px;background:#5865F2;color:#fff;font-weight:700;cursor:pointer;">Discordでログインしてセーブ連携</button>
+        <button id="tether-cloud-logout" type="button" hidden style="border:1px solid #64748b;border-radius:9px;padding:8px 14px;background:#1e293b;color:#fff;cursor:pointer;">ログアウト</button>
+        <div style="font-size:11px;color:#94a3b8;margin-top:7px;">ログインすると、このアカウントにゲームのセーブデータを保存します。</div>
       </div>
 
       <div class="title-name-wrap">
@@ -14531,8 +14539,8 @@
     window.addEventListener('load', bindChainHitStopSettingControls);
 
     // ==================== 252: Discord固定Webhook通知（常時有効・日英バイリンガル・ユニーククラフト対応） ====================
-    const FIXED_DISCORD_WEBHOOK_URL =
-      'https://discord.com/api/webhooks/1581642230215737444/pLmlBPDDLwVv4I6DQAnflQLWXvkMv6mI94eOgqSHe14MHPOxqD9oRnGSZPU8fCklO1Bt';
+    // 公開HTMLにWebhook秘密URLを置かない。安全のため通知送信はサーバー側実装まで停止。
+    const FIXED_DISCORD_WEBHOOK_URL = '';
     const DISCORD_NOTIFY_COOLDOWN_MS = 30000;      // St.100/150の連投防止クールダウン（30秒）
     const DISCORD_UNIQUE_CRAFT_BATCH_MS = 150;     // 一括合成時のユニーク複数生成を1通にまとめる集約待機（150ms）
 
@@ -14602,6 +14610,8 @@
 
     // 固定Webhook URLへ無条件・非同期でEmbedを送信（localStorageやON/OFF参照を完全廃止）
     async function sendDiscordWebhookEmbed(embedObj, opts = {}) {
+      // Webhook URLは公開HTMLに置かないため、未設定時は送信しない。
+      if (!FIXED_DISCORD_WEBHOOK_URL) return false;
       // マルチプレイ時の共有ステージイベントはホスト側のみ代表送信（重複投稿防止）
       if (!opts.allowGuest && typeof isCoopGuest === 'function' && isCoopGuest()) {
         return false;
@@ -15731,6 +15741,8 @@
           }
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+        // Discordログイン中は同じセーブデータをSupabaseへ非同期同期する。
+        if (typeof window.TetherCloudSave === 'function') window.TetherCloudSave(payload);
         if (showToast) showSaveToast(`💾 Stage ${nextSaveStage} セーブ完了!`);
         return true;
       } catch (e) {
@@ -73312,5 +73324,162 @@
   <div id="rush-stage-banner" class="hidden" role="status" aria-live="polite">
     🔥 RUSH!!（敵同時湧き3倍・出現数5倍）
   </div>
+<script>
+(() => {
+  // Supabaseの公開接続情報をここに設定する（Secret keyは絶対に入れない）。
+  const SUPABASE_URL = 'https://ahilqextpdoyjsyvlcnl.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_G1ZA5SPMCG8zt2IGx3sZlw_tFMrQ_Li';
+  const SAVE_KEY = 'tether_io_save_v2';
+  const TABLE_NAME = 'game_saves';
+  const statusEl = document.getElementById('tether-cloud-auth-status');
+  const loginBtn = document.getElementById('tether-cloud-login');
+  const logoutBtn = document.getElementById('tether-cloud-logout');
+
+  const setStatus = (message, isError = false) => {
+    if (statusEl) {
+      statusEl.textContent = message;
+      statusEl.style.color = isError ? '#fca5a5' : '#bae6fd';
+    }
+  };
+  const readLocalSave = () => {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) { return null; }
+  };
+
+  if (!window.supabase || !window.supabase.createClient) {
+    setStatus('⚠️ Supabaseライブラリを読み込めませんでした。通信環境を確認してください。', true);
+    return;
+  }
+  if (SUPABASE_URL.includes('ここに') || SUPABASE_PUBLISHABLE_KEY.includes('ここに')) {
+    setStatus('⚙️ HTML内にProject URLとPublishable keyを設定してください。', true);
+    return;
+  }
+
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  let currentUser = null;
+  let saveTimer = null;
+  let pendingSave = null;
+  let syncInProgress = false;
+
+  const updateAuthUI = (user) => {
+    currentUser = user || null;
+    if (loginBtn) loginBtn.hidden = !!currentUser;
+    if (logoutBtn) logoutBtn.hidden = !currentUser;
+    if (currentUser) {
+      const label = currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || 'Discordアカウント';
+      setStatus(`☁️ ${label} でログイン中・クラウドセーブ有効`);
+    } else {
+      setStatus('☁️ Discordクラウドセーブ：未接続');
+    }
+  };
+
+  async function uploadSave(payload) {
+    if (!currentUser || !payload) return;
+    const { error } = await client.from(TABLE_NAME).upsert({
+      user_id: currentUser.id,
+      save_data: payload,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' });
+    if (error) {
+      console.error('[Tether cloud save] upload failed:', error);
+      setStatus('⚠️ クラウド保存に失敗。接続・RLS設定を確認してください。', true);
+    } else {
+      setStatus('☁️ Discordアカウントにセーブ済み');
+    }
+  }
+
+  window.TetherCloudSave = (payload) => {
+    if (!currentUser || !payload) return;
+    pendingSave = payload;
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      const latest = pendingSave;
+      pendingSave = null;
+      uploadSave(latest).catch((error) => {
+        console.error('[Tether cloud save] unexpected error:', error);
+        setStatus('⚠️ クラウド保存でエラーが発生しました。', true);
+      });
+    }, 1200);
+  };
+
+  async function syncCloudSaveOnLogin(user) {
+    if (!user || syncInProgress) return;
+    syncInProgress = true;
+    setStatus('☁️ クラウドセーブを確認中…');
+    try {
+      const { data, error } = await client.from(TABLE_NAME)
+        .select('save_data')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (error) throw error;
+
+      const localSave = readLocalSave();
+      const cloudSave = data?.save_data || null;
+      const localTime = Number(localSave?.savedAt) || 0;
+      const cloudTime = Number(cloudSave?.savedAt) || 0;
+
+      if (cloudSave && cloudTime > localTime) {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(cloudSave));
+        setStatus('☁️ クラウドの新しいセーブを復元しました。画面を更新します…');
+        setTimeout(() => location.reload(), 500);
+        return;
+      }
+      if (localSave) {
+        await uploadSave(localSave);
+      } else if (cloudSave) {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(cloudSave));
+        setStatus('☁️ クラウドセーブを復元しました。画面を更新します…');
+        setTimeout(() => location.reload(), 500);
+        return;
+      } else {
+        setStatus('☁️ 初回ログイン完了。ゲームをプレイするとセーブされます。');
+      }
+    } catch (error) {
+      console.error('[Tether cloud save] sync failed:', error);
+      setStatus('⚠️ セーブ同期に失敗。Supabaseのテーブル・RLS設定を確認してください。', true);
+    } finally {
+      syncInProgress = false;
+    }
+  }
+
+  if (loginBtn) loginBtn.addEventListener('click', async () => {
+    loginBtn.disabled = true;
+    setStatus('Discordログイン画面を開いています…');
+    const { error } = await client.auth.signInWithOAuth({
+      provider: 'discord',
+      options: { redirectTo: window.location.origin + window.location.pathname }
+    });
+    if (error) {
+      console.error('[Tether Discord auth]', error);
+      setStatus('⚠️ Discordログインを開始できませんでした。設定を確認してください。', true);
+      loginBtn.disabled = false;
+    }
+  });
+
+  if (logoutBtn) logoutBtn.addEventListener('click', async () => {
+    logoutBtn.disabled = true;
+    const { error } = await client.auth.signOut();
+    logoutBtn.disabled = false;
+    if (error) setStatus('⚠️ ログアウトできませんでした。', true);
+    else updateAuthUI(null);
+  });
+
+  client.auth.onAuthStateChange((event, session) => {
+    updateAuthUI(session?.user || null);
+  });
+  client.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      setStatus('⚠️ ログイン状態を確認できませんでした。', true);
+      return;
+    }
+    const user = data.session?.user || null;
+    updateAuthUI(user);
+    if (user) syncCloudSaveOnLogin(user);
+  });
+})();
+</script>
+
 </body>
 </html>
