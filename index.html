@@ -11529,6 +11529,80 @@
     .dev-btn.guest-gleipnir-btn:hover:not(:disabled) {
       filter: brightness(1.14);
     }
+
+    /* ==================== 256-1: 開発者（デバッグ）権限なし時：「セーブ削除」ボタンを完全非表示 ==================== */
+    body:not(.dev-auth-unlocked) #btn-clear-save,
+    body:not(.dev-auth-unlocked) #btn-delete-save,
+    body:not(.dev-auth-unlocked) #btn-reset-save,
+    body:not(.dev-auth-unlocked) #btn-settings-clear-save,
+    body:not(.dev-auth-unlocked) #btn-title-clear-save,
+    body:not(.dev-auth-unlocked) .save-delete-btn,
+    body:not(.dev-auth-unlocked) .dev-only-save-delete-btn {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    /* ==================== 256-2: ゲスト管理：秘伝・不死の軍勢・全交換所リモート開放ボタン群 ==================== */
+    .dev-guest-unlock-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .dev-btn.guest-secret-give-btn {
+      border-color: rgba(254, 240, 138, 0.92);
+      background: linear-gradient(90deg, rgba(161, 98, 7, 0.92), rgba(147, 51, 234, 0.88));
+      color: #ffffff;
+      font-size: 10.2px;
+    }
+    .dev-btn.guest-legion-give-btn {
+      border-color: rgba(163, 230, 53, 0.86);
+      background: linear-gradient(90deg, rgba(20, 83, 45, 0.92), rgba(88, 28, 135, 0.88));
+      color: #ecfccb;
+      font-size: 10.2px;
+    }
+    .dev-btn.guest-revoke-unlock-btn {
+      border-color: rgba(148, 163, 184, 0.65);
+      background: rgba(30, 41, 59, 0.92);
+      color: #cbd5e1;
+      font-size: 10.2px;
+    }
+    .dev-btn.guest-facility-open-btn {
+      border-color: rgba(56, 189, 248, 0.82);
+      background: linear-gradient(90deg, rgba(14, 116, 144, 0.88), rgba(30, 64, 175, 0.86));
+      color: #e0f2fe;
+      font-size: 10.2px;
+    }
+    .dev-btn.guest-secret-give-btn:hover:not(:disabled),
+    .dev-btn.guest-legion-give-btn:hover:not(:disabled),
+    .dev-btn.guest-revoke-unlock-btn:hover:not(:disabled),
+    .dev-btn.guest-facility-open-btn:hover:not(:disabled) {
+      filter: brightness(1.14);
+    }
+
+    /* ==================== 256-3: ボス戦準備・確認モーダル（ゲスト側でも確実にクリック可能な最前面保証） ==================== */
+    #boss-prep-panel:not(.hidden),
+    #boss-prep-modal:not(.hidden),
+    #st100-prep-modal:not(.hidden),
+    #st150-prep-modal:not(.hidden),
+    #st150-final-prep-modal:not(.hidden),
+    #stage150-prep-modal:not(.hidden),
+    #coop-boss-confirm-modal:not(.hidden),
+    .coop-boss-prep-modal:not(.hidden) {
+      z-index: 9650 !important;
+      pointer-events: auto !important;
+    }
+    #boss-prep-panel:not(.hidden) button,
+    #boss-prep-modal:not(.hidden) button,
+    #st100-prep-modal:not(.hidden) button,
+    #st150-prep-modal:not(.hidden) button,
+    #st150-final-prep-modal:not(.hidden) button,
+    #stage150-prep-modal:not(.hidden) button,
+    #coop-boss-confirm-modal:not(.hidden) button,
+    .coop-boss-prep-modal:not(.hidden) button {
+      pointer-events: auto !important;
+    }
   </style>
   <!-- PeerJS (WebRTC P2P 2人協力プレイ用) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -16004,7 +16078,59 @@
       refreshImpossibleSecretUI();
     }
 
+    // ==================== 256-1: 開発者権限なし時：セーブデータ削除機能の完全非表示＆無効化 ====================
+    function hasDevAuthForSaveClear() {
+      if (typeof hasDebugAuthForMagicCdReset === 'function') {
+        return !!hasDebugAuthForMagicCdReset();
+      }
+      if (!game.devAuthenticated) return false;
+      if (typeof isDevLockedOut === 'function' && isDevLockedOut()) return false;
+      if (typeof isCoopGuest === 'function' && isCoopGuest()) {
+        return !!(typeof coop !== 'undefined' && coop.guestDevApproved);
+      }
+      return true;
+    }
+
+    function syncSaveDeleteButtonsByDevAuth() {
+      const allowed = hasDevAuthForSaveClear();
+      document.body.classList.toggle('dev-auth-unlocked', allowed);
+
+      const candidates = new Set();
+      [
+        'btn-clear-save',
+        'btn-delete-save',
+        'btn-reset-save',
+        'btn-settings-clear-save',
+        'btn-title-clear-save',
+        'btn-wipe-save'
+      ].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) candidates.add(el);
+      });
+
+      document.querySelectorAll('button').forEach((btn) => {
+        if (!btn) return;
+        if (btn.closest('#dev-panel')) return;
+        const txt = String(btn.textContent || '');
+        if (/セーブ(?:データ)?(?:削除|初期化|リセット|消去)|データ削除|データ初期化/.test(txt)) {
+          candidates.add(btn);
+        }
+      });
+
+      candidates.forEach((btn) => {
+        btn.classList.add('dev-only-save-delete-btn');
+        btn.disabled = !allowed;
+        btn.style.display = allowed ? '' : 'none';
+      });
+    }
+
+    window.addEventListener('load', syncSaveDeleteButtonsByDevAuth);
+
     function clearSaveData() {
+      // 256-1：開発者（デバッグ）権限が開放されていない状態ではセーブ削除を実行不可にする
+      if (typeof hasDevAuthForSaveClear === 'function' && !hasDevAuthForSaveClear()) {
+        return false;
+      }
       try {
         localStorage.removeItem(SAVE_KEY);
         localStorage.removeItem(BEST_STAGE_KEY);
@@ -21213,6 +21339,9 @@
         particleCd: 0
       });
 
+      if (type === 'impossibleboss' && typeof broadcastImpossibleSummonCircleFromHost === 'function') {
+        broadcastImpossibleSummonCircleFromHost(sx, sy, isWeakUltra ? profile.radius * 0.85 : profile.radius, dur, 0);
+      }
       SFX.warnCharge();
       spawnShockwave(sx, sy, profile.radius * 1.15, primary, 4.5);
     }
@@ -21279,6 +21408,9 @@
           }
           spawnParticles(s.x, s.y, s.primary, s.layers >= 3 ? 34 : 20, 110, 380, 4.8, 0.52);
           spawnParticles(s.x, s.y, s.secondary, s.layers >= 3 ? 22 : 12, 80, 300, 4.0, 0.44);
+          if (s.type === 'impossibleboss' && typeof broadcastImpossibleSummonCircleEndFromHost === 'function') {
+            broadcastImpossibleSummonCircleEndFromHost();
+          }
         }
       }
     }
@@ -29536,6 +29668,10 @@
           confirmStage150FinalPrepAndStart({ _fromCoopSync: true });
         });
       }
+      if (typeof isCoopGuest === 'function' && isCoopGuest()) {
+        if (typeof forceExitLabModeOnGuestForBossTransition === 'function') forceExitLabModeOnGuestForBossTransition();
+        if (typeof unlockCoopBossConfirmModalControlsOnGuest === 'function') unlockCoopBossConfirmModalControlsOnGuest(modal);
+      }
       return true;
     }
 
@@ -33293,7 +33429,9 @@
 
     function isMerchantActive() {
       if (game._devMerchantShortcutActive && game.merchantNpc) return true;
-      return !!(game.merchantNpc && game.stageState === 'merchant');
+      if (game._remoteHostOpenedFacility === 'merchant30' || game._remoteHostOpenedFacility === 'merchant90') return true;
+      if (game.merchantOpen && game.merchantNpc) return true;
+      return !!(game.merchantNpc && (game.merchantNpc.active || game.stageState === 'merchant'));
     }
 
     function clearMerchantState() {
@@ -36961,14 +37099,60 @@
       return pickedIndices;
     }
 
-    function consumeBagIndicesSafely(indices) {
+    // ==================== 256-4: ゲスト側 全交換所・施設 素材安全消費（通常＋隔離対応）＆ 非同期在庫通知 ====================
+    function consumeBagIndicesForExchangeGuestSafe(indices) {
       const p = game.player;
-      if (!p || !Array.isArray(p.inventory) || !Array.isArray(indices)) return false;
-      const sortedDesc = indices.slice().sort((a, b) => b - a);
+      if (!p || !Array.isArray(indices) || indices.length === 0) return 0;
+
+      const bag = (typeof syncPlayerBagAndInventoryRef === 'function')
+        ? syncPlayerBagAndInventoryRef(p)
+        : (Array.isArray(p.inventory) ? p.inventory : (Array.isArray(p.bag) ? p.bag : []));
+
+      const sortedDesc = Array.from(new Set(indices))
+        .filter(idx => Number.isFinite(idx) && idx >= 0 && idx < bag.length)
+        .sort((a, b) => b - a);
+
+      let removed = 0;
+      let touchedSandbox = false;
+
       for (let i = 0; i < sortedDesc.length; i++) {
-        p.inventory.splice(sortedDesc[i], 1);
+        const idx = sortedDesc[i];
+        const removedItem = bag.splice(idx, 1)[0];
+        if (!removedItem) continue;
+        removed++;
+
+        if (typeof debugMultiplayerSandbox !== 'undefined' && debugMultiplayerSandbox && removedItem.uid) {
+          if (debugMultiplayerSandbox.itemUids && debugMultiplayerSandbox.itemUids.has(removedItem.uid)) {
+            debugMultiplayerSandbox.itemUids.delete(removedItem.uid);
+            debugMultiplayerSandbox.items = debugMultiplayerSandbox.items.filter(it => it && it.uid !== removedItem.uid);
+            touchedSandbox = true;
+          }
+          if (debugMultiplayerSandbox.persistedItemUids && debugMultiplayerSandbox.persistedItemUids.has(removedItem.uid)) {
+            debugMultiplayerSandbox.persistedItemUids.delete(removedItem.uid);
+            debugMultiplayerSandbox.persistedItems = debugMultiplayerSandbox.persistedItems.filter(it => it && it.uid !== removedItem.uid);
+            touchedSandbox = true;
+          }
+        }
       }
-      return true;
+
+      if (touchedSandbox && typeof syncGuestSandboxSummaryToHost === 'function') {
+        syncGuestSandboxSummaryToHost();
+      }
+      return removed;
+    }
+
+    function consumeBagIndicesSafely(indices) {
+      return consumeBagIndicesForExchangeGuestSafe(indices) > 0;
+    }
+
+    function notifyHostCoopFacilityTradeAsync(facilityKey, offerKey, extra = {}) {
+      if (!(typeof isCoopGuest === 'function' && isCoopGuest())) return;
+      sendCoopPacket({
+        type: 'coop_facility_trade_sync',
+        facility: String(facilityKey || ''),
+        offer: String(offerKey || ''),
+        ...extra
+      });
     }
 
     function isStandardWeaponOfRarity(item, targetRarity) {
@@ -37056,6 +37240,9 @@
 
     function canAccessForbiddenExchangeNow(fromDebug = false) {
       if (fromDebug || game._devForbiddenShortcutActive) return true;
+      if (game._remoteHostOpenedFacility === 'forbidden') return true;
+      const modal = document.getElementById('forbidden-exchange-modal');
+      if (modal && !modal.classList.contains('hidden')) return true;
       if (isPlayerCurrentlyInLabArea()) return false;
       return typeof isForbiddenExchangeUnlocked === 'function' ? isForbiddenExchangeUnlocked() : !!game.defeatedImpossible;
     }
@@ -37107,7 +37294,6 @@
       for (let i = 0; i < bag.length; i++) {
         const it = bag[i];
         if (!it || it.locked) continue;
-        if (typeof isDebugGrantedItem === 'function' && isDebugGrantedItem(it)) continue;
         if (!filterFn(it)) continue;
 
         const key = getExchangeItemTypeKey(it);
@@ -37170,7 +37356,6 @@
           if (usedBagIndices.has(i)) continue;
           const it = bag[i];
           if (!it || it.locked) continue;
-          if (typeof isDebugGrantedItem === 'function' && isDebugGrantedItem(it)) continue;
           if (!def.filter(it)) continue;
           if (getExchangeItemTypeKey(it) === pickedKey) {
             foundBagIdx = i;
@@ -37642,6 +37827,7 @@
       const modal = document.getElementById('forbidden-exchange-modal');
       if (modal) modal.classList.add('hidden');
       game._devForbiddenShortcutActive = false;
+      game._remoteHostOpenedFacility = '';
     }
 
     // ==================== 169-4: 魔法スロットUI ＆ 切替（ホイール / Q・E）＆ マナ消費発動 ====================
@@ -47521,6 +47707,8 @@
 
     function canAccessRefineryNow(fromDebug = false) {
       if (fromDebug || game._devRefineryShortcutActive) return true;
+      if (game._remoteHostOpenedFacility === 'refinery') return true;
+      if (game.refineryOpen) return true;
       if (typeof isPlayerCurrentlyInLabArea === 'function' && isPlayerCurrentlyInLabArea()) {
         return false;
       }
@@ -48195,7 +48383,6 @@
         const it = bag[i];
         if (!it || typeof it !== 'object') continue;
         if (!slotDef.allowLocked && it.locked) continue;
-        if (typeof isDebugGrantedItem === 'function' && isDebugGrantedItem(it)) continue;
         if (!slotDef.filter(it)) continue;
 
         const key = (typeof getExchangeItemTypeKey === 'function')
@@ -48247,7 +48434,6 @@
             const it = bag[i];
             if (!it || typeof it !== 'object') continue;
             if (!allowLockedPass && it.locked) continue;
-            if (typeof isDebugGrantedItem === 'function' && isDebugGrantedItem(it)) continue;
             if (!def.filter(it)) continue;
 
             const key = (typeof getExchangeItemTypeKey === 'function')
@@ -48398,6 +48584,7 @@
       game.ancientArchiveOpen = false;
       const modal = document.getElementById('ancient-archive-modal');
       if (modal) modal.classList.add('hidden');
+      game._remoteHostOpenedFacility = '';
     }
 
 
@@ -48771,6 +48958,7 @@
     function closeRefineryModal() {
       game.refineryOpen = false;
       game._devRefineryShortcutActive = false;
+      game._remoteHostOpenedFacility = '';
       const modal = document.getElementById('refinery-modal');
       if (modal) modal.classList.add('hidden');
     }
@@ -52582,6 +52770,7 @@
         game.merchantNpc = game._savedMerchantNpcBeforeDev || null;
         game._savedMerchantNpcBeforeDev = null;
       }
+      game._remoteHostOpenedFacility = '';
       updateMerchantInteractUI();
     }
 
@@ -58398,6 +58587,7 @@
       drawAncientArchiveFacility(true);
       drawStage110EventOverlays();
       drawStage150AlphaOverlays();
+      if (typeof drawRemoteImpossibleSummonCircleOnGuest === 'function') drawRemoteImpossibleSummonCircleOnGuest(true);
 
       // 1) 鎖および先端武器の描画：透明化モード中・？？？敗北ダウン中は完全に非表示（スキップ）
       if (!(typeof isSpectatorIsolated === 'function' && isSpectatorIsolated()) && !shouldHidePlayerWeaponsForIntroOrEvent() && !(typeof isPlayerInWitchMagicMode === 'function' && isPlayerInWitchMagicMode(p))) {
@@ -58921,6 +59111,10 @@
       // ステージ100 第3陣インポッシブル召喚儀式（ワールド内魔法陣＆収束リング）
       if (game.st100Seq && game.st100Seq.active && game.st100Seq.phase === 4) {
         drawStage100SummonRitualWorld(game.st100Seq);
+      }
+      // 256-5（ゲスト側）：ホストと同期されたインポッシブル（死神）召喚魔法陣を描画
+      if (typeof drawRemoteImpossibleSummonCircleOnGuest === 'function') {
+        drawRemoteImpossibleSummonCircleOnGuest(false);
       }
 
       ctx.restore(); // カメラ解除
@@ -61804,6 +61998,7 @@
       continueFromSave(targetSt);
     });
     document.getElementById('btn-clear-save').addEventListener('click', () => {
+      if (typeof hasDevAuthForSaveClear === 'function' && !hasDevAuthForSaveClear()) return;
       const btn = document.getElementById('btn-clear-save');
       if (!game.clearSaveConfirm) {
         game.clearSaveConfirm = true;
@@ -65275,6 +65470,7 @@
               updateWitchMagicCombat(stepDt);
               if (typeof updateSecretMagicRuntime === 'function') updateSecretMagicRuntime(stepDt);
               if (typeof updateNecroSummonSystem === 'function') updateNecroSummonSystem(stepDt);
+              if (typeof updateRemoteImpossibleSummonCircleOnGuest === 'function') updateRemoteImpossibleSummonCircleOnGuest(stepDt);
               if (magicSlotState.castCd > 0) magicSlotState.castCd = Math.max(0, magicSlotState.castCd - stepDt);
               if (magicSlotState.meteorSpellCd > 0) magicSlotState.meteorSpellCd = Math.max(0, magicSlotState.meteorSpellCd - stepDt);
               updatePlayerManaAndHud(stepDt);
@@ -67884,6 +68080,7 @@
       coop.partnerReviveTimer = 0;
       coop.guestDevApproved = false;
       coop.guestDevPending = false;
+      if (typeof syncSaveDeleteButtonsByDevAuth === 'function') syncSaveDeleteButtonsByDevAuth();
       if (typeof hideCoopDevApprovalUI === 'function') hideCoopDevApprovalUI();
       const downBanner = document.getElementById('coop-down-banner');
       if (downBanner) downBanner.classList.add('hidden');
@@ -67990,6 +68187,7 @@
       coop.partnerReviveTimer = 0;
       coop.guestDevApproved = false;
       coop.guestDevPending = false;
+      if (typeof syncSaveDeleteButtonsByDevAuth === 'function') syncSaveDeleteButtonsByDevAuth();
       coop.claimedDropIds.clear();
       coop.pendingDropClaims.clear();
 
@@ -69360,7 +69558,35 @@
           cs: game.stageClearNextWait.clearedStage,
           ns: game.stageClearNextWait.nextStage,
           tl: Number((game.stageClearNextWait.timeLeft || 0).toFixed(1))
-        } : null
+        } : null,
+        impCircle: (() => {
+          if (game.st100Seq && game.st100Seq.active && game.st100Seq.phase === 4) {
+            const dur = Math.max(0.5, Number(game.st100Seq.maxTimer) || 7.0);
+            const el = Math.max(0, dur - Math.max(0, Number(game.st100Seq.timer) || 0));
+            return {
+              x: Math.round(Number(game.st100Seq.summonX) || 0),
+              y: Math.round(Number(game.st100Seq.summonY) || 0),
+              r: 230,
+              dur: Number(dur.toFixed(2)),
+              el: Number(el.toFixed(2))
+            };
+          }
+          const impS = Array.isArray(game.bossSummons)
+            ? game.bossSummons.find(s => s && s.type === 'impossibleboss' && s.timer > 0)
+            : null;
+          if (impS) {
+            const dur = Math.max(0.5, Number(impS.maxTimer) || 3.0);
+            const el = Math.max(0, dur - Math.max(0, Number(impS.timer) || 0));
+            return {
+              x: Math.round(Number(impS.x) || 0),
+              y: Math.round(Number(impS.y) || 0),
+              r: Math.round(Number(impS.radius) || 210),
+              dur: Number(dur.toFixed(2)),
+              el: Number(el.toFixed(2))
+            };
+          }
+          return null;
+        })()
       };
     }
 
@@ -69570,6 +69796,19 @@
           updateStageClearNextBarUI();
         } else if (isStageClearNextWaitActive()) {
           clearStageClearNextWait();
+        }
+        if (pkt.impCircle) {
+          const st = ensureRemoteImpossibleSummonCircleState();
+          st.active = true;
+          st.x = safeNum(pkt.impCircle.x, 0);
+          st.y = safeNum(pkt.impCircle.y, 0);
+          st.radius = Math.max(100, safeNum(pkt.impCircle.r, 210));
+          st.duration = Math.max(0.5, safeNum(pkt.impCircle.dur, 3.0));
+          if (Math.abs(st.elapsed - safeNum(pkt.impCircle.el, 0)) > 0.25) {
+            st.elapsed = safeNum(pkt.impCircle.el, 0);
+          }
+        } else if (game.remoteImpSummonCircle && game.remoteImpSummonCircle.active && game.remoteImpSummonCircle.elapsed >= game.remoteImpSummonCircle.duration) {
+          game.remoteImpSummonCircle.active = false;
         }
         if (typeof updateStageTimerPillUI === 'function') {
           updateStageTimerPillUI();
@@ -70665,8 +70904,71 @@
       return true;
     }
 
+    // ==================== 256-3: ゲスト側 研究室からの直接ボス戦移行時の確認ボタンロック完全解除 ====================
+    function forceExitLabModeOnGuestForBossTransition() {
+      game.inLab = false;
+      game.isLab = false;
+      if (game.mode === 'lab') game.mode = 'stage';
+      game.isArena = false;
+      game.inBossDemo = false;
+
+      const labPanel = document.getElementById('lab-panel');
+      if (labPanel) labPanel.classList.add('hidden');
+      document.body.classList.remove('coop-guest-sortie-locked', 'coop-guest-launch-locked');
+
+      if (typeof closeAllOverlayMenus === 'function') {
+        closeAllOverlayMenus('boss_prep');
+      }
+      if (typeof syncGuestLabLaunchLockUI === 'function') {
+        syncGuestLabLaunchLockUI();
+      }
+      if (typeof syncCoopGuestLabSortieLockUI === 'function') {
+        syncCoopGuestLabSortieLockUI();
+      }
+    }
+
+    function unlockCoopBossConfirmModalControlsOnGuest(modalEl = null) {
+      const targetModals = modalEl
+        ? [modalEl]
+        : [
+            document.getElementById('boss-prep-panel'),
+            document.getElementById('boss-prep-modal'),
+            document.getElementById('st100-prep-modal'),
+            document.getElementById('st150-prep-modal'),
+            document.getElementById('st150-final-prep-modal'),
+            document.getElementById('stage150-prep-modal'),
+            document.getElementById('coop-boss-confirm-modal'),
+            ...Array.from(document.querySelectorAll('.coop-boss-prep-modal'))
+          ].filter(Boolean);
+
+      for (let i = 0; i < targetModals.length; i++) {
+        const m = targetModals[i];
+        if (!m || m.classList.contains('hidden')) continue;
+
+        m.style.pointerEvents = 'auto';
+        m.style.zIndex = '9650';
+
+        m.querySelectorAll('button').forEach((btn) => {
+          if (!btn) return;
+          const txt = String(btn.textContent || '');
+          const isOkBtn =
+            btn.id.includes('ok') ||
+            btn.id.includes('confirm') ||
+            btn.id.includes('ready') ||
+            btn.id.includes('start') ||
+            /OK|確認|準備完了|戦闘開始|挑む/i.test(txt);
+          if (isOkBtn) {
+            btn.disabled = false;
+            btn.style.pointerEvents = 'auto';
+            btn.classList.remove('coop-guest-sortie-btn-locked', 'coop-guest-disabled-launch-btn', 'coop-modal-wait-btn');
+          }
+        });
+      }
+    }
+
     function guestOpenSyncedModal(pkt) {
       if (!isCoopGuest() || !pkt || !pkt.modalId) return;
+      forceExitLabModeOnGuestForBossTransition();
       resetCoopModalSyncState();
 
       const modalId = pkt.modalId;
@@ -70688,6 +70990,7 @@
       else game.stageState = 'boss_prep';
 
       info.modal.classList.remove('hidden');
+      unlockCoopBossConfirmModalControlsOnGuest(info.modal);
       if (typeof SFX !== 'undefined' && SFX.warnCharge) SFX.warnCharge();
     }
 
@@ -71866,6 +72169,33 @@
           refreshGuestAfterSandboxMutation();
           ackMsg = `👑 ホストから「${created.jp || created.name}」（マルチ限定）が付与されました`;
         }
+      } else if (action === 'set_secret_magic') {
+        const enable = !!(pl && pl.unlocked);
+        if (enable) {
+          if (typeof markSecretMagicUnlocked === 'function') markSecretMagicUnlocked();
+          else game.secretMagicUnlocked = true;
+          ackMsg = '🌟 ホストにより最上位魔法ランク「秘伝」が付与されました！';
+        } else {
+          if (typeof devLockSecretMagicBack === 'function') devLockSecretMagicBack();
+          else game.secretMagicUnlocked = false;
+          ackMsg = '🔒 ホストにより「秘伝」が未開放に戻されました';
+        }
+      } else if (action === 'set_undead_legion') {
+        const enable = !!(pl && pl.unlocked);
+        if (enable) {
+          if (typeof markUndeadLegionUnlockedByForbiddenExchange === 'function') {
+            markUndeadLegionUnlockedByForbiddenExchange();
+          } else {
+            game.unlockedUndeadLegion = true;
+          }
+          ackMsg = '💀 ホストにより上級魔法「不死の軍勢」が付与されました！';
+        } else {
+          revokeUndeadLegionOnLocalPlayer();
+          ackMsg = '🔒 ホストにより「不死の軍勢」が未開放に戻されました';
+        }
+      } else if (action === 'open_facility') {
+        const msg = openFacilityRemotelyFromHostOnGuest(pl && pl.facility);
+        if (msg) ackMsg = msg;
       } else if (action === 'clear_granted') {
         const res = guestClearAllHostGrantedData();
         ackMsg = `🧹 ホスト付与分をすべて消去しました（武器${res.removedItems}個削除・元データ復元）`;
@@ -71890,6 +72220,201 @@
         guestGodMode: !!game.godMode,
         summary: ackMsg
       });
+    }
+
+    // ==================== 256-2: ゲスト側実行 秘伝・不死の軍勢 付与/解除 ＆ 全5施設リモート開放 ====================
+    function revokeUndeadLegionOnLocalPlayer() {
+      if (game.necroState && game.necroState.legionChannel && game.necroState.legionChannel.active) {
+        if (typeof stopUndeadLegionChannel === 'function') {
+          stopUndeadLegionChannel(game.player, '');
+        } else {
+          game.necroState.legionChannel.active = false;
+        }
+      }
+      if (game.necroState && Array.isArray(game.necroState.summons)) {
+        game.necroState.summons = game.necroState.summons.filter(u => u && u.type !== 'rotten_golem');
+      }
+      game.unlockedUndeadLegion = false;
+      try {
+        if (typeof UNDEAD_LEGION_UNLOCKED_KEY === 'string') {
+          localStorage.removeItem(UNDEAD_LEGION_UNLOCKED_KEY);
+        }
+      } catch (e) {}
+
+      if (typeof updateNecroLegionHudPill === 'function') updateNecroLegionHudPill();
+      if (typeof updateMagicSlotHudUI === 'function') updateMagicSlotHudUI();
+      if (typeof renderMagicBagModalUI === 'function' && game.magicBagOpen) renderMagicBagModalUI();
+      if (typeof saveGameData === 'function') saveGameData(false);
+    }
+
+    function openFacilityRemotelyFromHostOnGuest(facility) {
+      const f = String(facility || '');
+      if (!game.player) return '';
+      game._remoteHostOpenedFacility = f;
+
+      if (f === 'merchant30' || f === 'merchant90') {
+        const st = f === 'merchant90' ? 90 : 30;
+        if (typeof devOpenMerchantExchangeForStage === 'function') {
+          devOpenMerchantExchangeForStage(st);
+        } else {
+          game._devMerchantShortcutActive = true;
+          game.merchantNpc = { active: true, stage: st, x: game.player.x, y: game.player.y, _isDevShortcut: true };
+          if (typeof openMerchantModal === 'function') openMerchantModal();
+        }
+        return `🏪 ホストにより「ステージ${st}交換所」が開かれました`;
+      }
+      if (f === 'forbidden') {
+        game._devForbiddenShortcutActive = true;
+        if (typeof openForbiddenExchangeModal === 'function') {
+          openForbiddenExchangeModal({ fromDebug: true });
+        }
+        return '🌑 ホストにより「禁断の交易所」が開かれました';
+      }
+      if (f === 'refinery') {
+        game._devRefineryShortcutActive = true;
+        if (typeof openRefineryModal === 'function') {
+          openRefineryModal({ fromDebug: true });
+        }
+        return '🔮 ホストにより「精錬所」が開かれました';
+      }
+      if (f === 'ancient_archive') {
+        if (typeof openAncientArchiveModal === 'function') {
+          openAncientArchiveModal({ fromDebug: true });
+        }
+        return '📚 ホストにより「古代の書庫」が開かれました';
+      }
+      game._remoteHostOpenedFacility = '';
+      return '';
+    }
+
+    // ==================== 256-5: インポッシブル（死神）召喚魔法陣のマルチプレイ同期 ====================
+    function ensureRemoteImpossibleSummonCircleState() {
+      if (!game.remoteImpSummonCircle || typeof game.remoteImpSummonCircle !== 'object') {
+        game.remoteImpSummonCircle = {
+          active: false,
+          x: 0,
+          y: 0,
+          radius: 210,
+          elapsed: 0,
+          duration: 3.0
+        };
+      }
+      return game.remoteImpSummonCircle;
+    }
+
+    function broadcastImpossibleSummonCircleFromHost(x, y, radius = 210, duration = 3.0, elapsed = 0) {
+      if (!(typeof isCoopHost === 'function' && isCoopHost())) return;
+      sendCoopPacket({
+        type: 'coop_impossible_summon_circle',
+        active: true,
+        x: Math.round(Number(x) || 0),
+        y: Math.round(Number(y) || 0),
+        r: Math.max(100, Math.round(Number(radius) || 210)),
+        dur: Number(Math.max(0.5, Number(duration) || 3.0).toFixed(2)),
+        el: Number(Math.max(0, Number(elapsed) || 0).toFixed(2))
+      });
+    }
+
+    function broadcastImpossibleSummonCircleEndFromHost() {
+      if (!(typeof isCoopHost === 'function' && isCoopHost())) return;
+      sendCoopPacket({ type: 'coop_impossible_summon_circle', active: false });
+    }
+
+    function updateRemoteImpossibleSummonCircleOnGuest(dt) {
+      const st = game.remoteImpSummonCircle;
+      if (!st || !st.active) return;
+      const safeDt = Math.min(0.1, Math.max(0, Number(dt) || 0.016));
+      st.elapsed += safeDt;
+      if (st.elapsed >= st.duration + 0.35) {
+        st.active = false;
+      }
+    }
+
+    function drawRemoteImpossibleSummonCircleOnGuest(lightMode = false) {
+      if (!(typeof isCoopGuest === 'function' && isCoopGuest())) return;
+      const st = game.remoteImpSummonCircle;
+      if (!st || !st.active) return;
+
+      const prog = Math.max(0, Math.min(1, st.elapsed / Math.max(0.2, st.duration)));
+      const fadeOut = st.elapsed > st.duration ? Math.max(0, 1 - (st.elapsed - st.duration) / 0.35) : 1.0;
+      const t = game.elapsed || 0;
+      const r = Math.max(100, Number(st.radius) || 210) * (0.55 + 0.45 * prog);
+
+      ctx.save();
+      ctx.translate(st.x, st.y);
+      ctx.globalAlpha = Math.min(1, (0.35 + 0.65 * prog) * fadeOut);
+
+      if (!lightMode && typeof drawGlowCircle === 'function') {
+        drawGlowCircle(0, 0, r * 1.48, '#09020f', 0.62 * fadeOut);
+        drawGlowCircle(0, 0, r * 1.18, '#dc2626', (0.28 + 0.25 * prog) * fadeOut);
+        drawGlowCircle(0, 0, r * 0.72, '#fde047', (0.18 + 0.24 * prog) * fadeOut);
+      }
+
+      ctx.save();
+      ctx.rotate(t * (1.6 + prog * 2.8));
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 4.6;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.88, 0, Math.PI * 2); ctx.stroke();
+
+      for (let k = 0; k < 24; k++) {
+        const a = (k / 24) * Math.PI * 2;
+        ctx.strokeStyle = k % 2 === 0 ? '#fef08a' : '#f87171';
+        ctx.lineWidth = k % 2 === 0 ? 2.2 : 1.4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r * 0.88, Math.sin(a) * r * 0.88);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        ctx.stroke();
+      }
+
+      if (typeof drawMagicPolygon === 'function') {
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3.0; drawMagicPolygon(r * 0.86, 3, 1);
+        ctx.rotate(Math.PI / 3);
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.4; drawMagicPolygon(r * 0.86, 3, 1);
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.rotate(-t * (2.6 + prog * 3.4));
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 3.0;
+      ctx.setLineDash([14, 9]);
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (typeof drawMagicPolygon === 'function') {
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.2; drawMagicPolygon(r * 0.60, 4, 1);
+        ctx.rotate(Math.PI / 4);
+        ctx.strokeStyle = '#dc2626'; drawMagicPolygon(r * 0.60, 4, 1);
+      }
+      ctx.restore();
+
+      if (!lightMode) {
+        const colW = r * (0.45 + 0.50 * prog);
+        const grad = ctx.createLinearGradient(0, -680, 0, 30);
+        grad.addColorStop(0, 'rgba(239, 68, 68, 0)');
+        grad.addColorStop(0.50, `rgba(185, 28, 28, ${(0.34 * fadeOut).toFixed(3)})`);
+        grad.addColorStop(0.85, `rgba(253, 224, 71, ${(0.52 * prog * fadeOut).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(-colW * 0.5, -680, colW, 710);
+      }
+
+      const rem = Math.max(0, st.duration - st.elapsed);
+      ctx.font = '900 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.lineWidth = 4.2;
+      ctx.strokeStyle = 'rgba(2, 6, 23, 0.95)';
+      const lbl = rem > 0.05 ? `💀 IMPOSSIBLE 降臨まで ${rem.toFixed(1)}s` : '💀 IMPOSSIBLE 降臨!!';
+      ctx.strokeText(lbl, 0, -r - 12);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillText(lbl, 0, -r - 12);
+
+      ctx.restore();
     }
 
     function bindDevCoopGuestAdminEvents() {
@@ -72000,6 +72525,19 @@
       bindClick('dev-guest-grant-gleipnir', () => {
         hostSendGuestAdminCommand('grant_special_weapon', { kind: 'gleipnir' });
       });
+
+      // 256-2：ゲストへ「秘伝」「不死の軍勢」付与 / 解除
+      bindClick('dev-guest-grant-secret',  () => hostSendGuestAdminCommand('set_secret_magic', { unlocked: true }));
+      bindClick('dev-guest-revoke-secret', () => hostSendGuestAdminCommand('set_secret_magic', { unlocked: false }));
+      bindClick('dev-guest-grant-legion',  () => hostSendGuestAdminCommand('set_undead_legion', { unlocked: true }));
+      bindClick('dev-guest-revoke-legion', () => hostSendGuestAdminCommand('set_undead_legion', { unlocked: false }));
+
+      // 256-2：ゲスト画面へ全交換所・施設をリモート開放
+      bindClick('dev-guest-open-st30',      () => hostSendGuestAdminCommand('open_facility', { facility: 'merchant30' }));
+      bindClick('dev-guest-open-st90',      () => hostSendGuestAdminCommand('open_facility', { facility: 'merchant90' }));
+      bindClick('dev-guest-open-forbidden', () => hostSendGuestAdminCommand('open_facility', { facility: 'forbidden' }));
+      bindClick('dev-guest-open-refinery',  () => hostSendGuestAdminCommand('open_facility', { facility: 'refinery' }));
+      bindClick('dev-guest-open-archive',   () => hostSendGuestAdminCommand('open_facility', { facility: 'ancient_archive' }));
 
       renderHostGuestSandboxPanelUI();
       updateDevCoopGuestAdminUI();
@@ -72546,6 +73084,9 @@
         return;
       }
       if (pkt.type === 'coop_host_transition') {
+        if ((pkt.mode || 'stage') === 'stage' && typeof forceExitLabModeOnGuestForBossTransition === 'function') {
+          forceExitLabModeOnGuestForBossTransition();
+        }
         reviveFromCoopWipeAndSyncTransition(pkt.mode || 'stage', pkt.stage || 1);
         return;
       }
@@ -72795,6 +73336,34 @@
             }
             if (typeof updateHudUI === 'function') updateHudUI();
           }
+        }
+        return;
+      }
+
+      // 256-4（ホスト受信）：ゲストが共有在庫のある施設交換を完了した通知を受け、在庫残数を同期
+      if (pkt.type === 'coop_facility_trade_sync') {
+        if (typeof isCoopHost === 'function' && isCoopHost() && game.merchantNpc && pkt.offer) {
+          if (typeof game.merchantNpc.sharedStock === 'object' && game.merchantNpc.sharedStock && Number(game.merchantNpc.sharedStock[pkt.offer]) > 0) {
+            game.merchantNpc.sharedStock[pkt.offer]--;
+          }
+        }
+        return;
+      }
+
+      // 256-5（ゲスト受信）：インポッシブル（死神）召喚魔法陣エフェクトの即時同期
+      if (pkt.type === 'coop_impossible_summon_circle') {
+        const st = ensureRemoteImpossibleSummonCircleState();
+        if (pkt.active) {
+          st.active = true;
+          st.x = safeNum(pkt.x, 0);
+          st.y = safeNum(pkt.y, 0);
+          st.radius = Math.max(100, safeNum(pkt.r, 210));
+          st.duration = Math.max(0.5, safeNum(pkt.dur, 3.0));
+          st.elapsed = safeNum(pkt.el, 0);
+          if (typeof triggerShake === 'function') triggerShake(16);
+          if (typeof SFX !== 'undefined' && SFX.warnCharge) SFX.warnCharge();
+        } else {
+          st.active = false;
         }
         return;
       }
@@ -73284,6 +73853,7 @@
     }
 
     function returnToTitleScreen() {
+      if (typeof syncSaveDeleteButtonsByDevAuth === 'function') syncSaveDeleteButtonsByDevAuth();
       game.pendingStageBossQueue = [];
       game._stageBossDeferredSpawned = false;
       if (typeof resetRushStageState === 'function') resetRushStageState();
