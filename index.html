@@ -11603,6 +11603,113 @@
     .coop-boss-prep-modal:not(.hidden) button {
       pointer-events: auto !important;
     }
+
+    /* ==================== 275-1: 全モーダル・全パネル：ヘッダー＆「閉じるボタン」上部固定化 ==================== */
+
+    /* スクロール親コンテナ：sticky を阻害しない overflow-y: auto; overflow-x: clip; に統一 */
+    #bag-modal .modal-card,
+    #bag-modal .bag-modal-card,
+    #magic-bag-modal .magic-bag-card,
+    #dev-panel,
+    #settings-panel,
+    #settings-modal .modal-card,
+    #tree-modal .modal-card,
+    #skill-tree-modal .modal-card,
+    #role-tree-modal .role-modal-card,
+    #role-tree-modal .modal-card,
+    #merchant-modal .merchant-modal-card,
+    #merchant-modal .modal-card,
+    #refinery-modal .refinery-modal-card,
+    #forbidden-exchange-modal .merchant-modal-card,
+    #forbidden-exchange-modal .modal-card,
+    #ancient-archive-modal .archive-modal-card,
+    #coop-modal .modal-card,
+    #multi-modal .modal-card,
+    #coop-lobby-modal .modal-card {
+      overflow-y: auto !important;
+      overflow-x: clip !important;
+      overscroll-behavior: contain;
+    }
+
+    /* 対象全モーダル・全パネルのヘッダー領域を上部固定（position: sticky; top: 0; z-index: 30;） */
+    #bag-modal .bag-header,
+    #bag-modal .modal-header,
+    #magic-bag-modal .magic-bag-header,
+    #dev-panel .dev-head,
+    #settings-panel .dev-head,
+    #settings-modal .dev-head,
+    #settings-modal .modal-header,
+    #tree-modal .tree-header,
+    #tree-modal .modal-header,
+    #skill-tree-modal .tree-header,
+    #skill-tree-modal .modal-header,
+    #role-tree-modal .role-modal-header,
+    #role-tree-modal .modal-header,
+    #merchant-modal .merchant-modal-header,
+    #refinery-modal .merchant-modal-header,
+    #forbidden-exchange-modal .merchant-modal-header,
+    #ancient-archive-modal .merchant-modal-header,
+    #coop-modal .modal-header,
+    #multi-modal .modal-header,
+    #coop-lobby-modal .modal-header,
+    .sticky-modal-header {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 30 !important;
+      flex-shrink: 0 !important;
+      background: rgba(10, 16, 32, 0.97) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid rgba(148, 163, 184, 0.32) !important;
+      box-shadow: 0 6px 16px rgba(2, 6, 23, 0.72) !important;
+      padding-top: 8px !important;
+      padding-bottom: 8px !important;
+      margin-top: -8px !important;
+      box-sizing: border-box !important;
+    }
+
+    /* カードに上パディングがあるモーダルで上部隙間から背面テキストが透けないよう上端密着補正 */
+    #bag-modal .bag-header,
+    #bag-modal .modal-header,
+    #magic-bag-modal .magic-bag-header,
+    #role-tree-modal .role-modal-header,
+    #merchant-modal .merchant-modal-header,
+    #refinery-modal .merchant-modal-header,
+    #forbidden-exchange-modal .merchant-modal-header,
+    #ancient-archive-modal .merchant-modal-header,
+    #tree-modal .sticky-modal-header,
+    #skill-tree-modal .sticky-modal-header {
+      top: -16px !important;
+      margin-left: -16px !important;
+      margin-right: -16px !important;
+      padding: 14px 16px 10px 16px !important;
+      border-radius: 14px 14px 0 0;
+    }
+
+    /* フローティングパネル（デバッグメニュー・設定パネル）のヘッダー密着補正 */
+    #dev-panel .dev-head,
+    #settings-panel .dev-head {
+      top: -12px !important;
+      margin-left: -12px !important;
+      margin-right: -12px !important;
+      padding: 10px 12px 8px 12px !important;
+      border-radius: 12px 12px 0 0;
+    }
+
+    /* 閉じるボタン自体がヘッダー内で押し潰されず常にクリック可能であることを保証 */
+    .sticky-modal-header button,
+    #bag-modal .bag-header button,
+    #magic-bag-modal .magic-bag-header button,
+    #dev-panel .dev-head button,
+    #settings-panel .dev-head button,
+    #role-tree-modal .role-modal-header button,
+    #merchant-modal .merchant-modal-header button,
+    #refinery-modal .merchant-modal-header button,
+    #forbidden-exchange-modal .merchant-modal-header button,
+    #ancient-archive-modal .merchant-modal-header button {
+      flex-shrink: 0 !important;
+      pointer-events: auto !important;
+    }
   </style>
   <!-- PeerJS (WebRTC P2P 2人協力プレイ用) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -16125,6 +16232,56 @@
     }
 
     window.addEventListener('load', syncSaveDeleteButtonsByDevAuth);
+
+    // ==================== 275-1: 全モーダル・全パネル：ヘッダー上部固定化の自動補完 ====================
+    function ensureAllModalHeadersSticky() {
+      const targetRootIds = [
+        'bag-modal',
+        'magic-bag-modal',
+        'dev-panel',
+        'settings-panel',
+        'settings-modal',
+        'tree-modal',
+        'skill-tree-modal',
+        'role-tree-modal',
+        'merchant-modal',
+        'refinery-modal',
+        'forbidden-exchange-modal',
+        'ancient-archive-modal',
+        'coop-modal',
+        'multi-modal',
+        'coop-lobby-modal'
+      ];
+
+      for (let i = 0; i < targetRootIds.length; i++) {
+        const root = document.getElementById(targetRootIds[i]);
+        if (!root) continue;
+
+        let headerEl =
+          root.querySelector(
+            '.bag-header, .magic-bag-header, .dev-head, .tree-header, .role-modal-header, .merchant-modal-header, .modal-header'
+          );
+
+        if (!headerEl) {
+          const card = root.querySelector('.modal-card, .bag-modal-card, .magic-bag-card, .role-modal-card, .merchant-modal-card, .refinery-modal-card, .archive-modal-card') || root;
+          const firstChild = card.firstElementChild;
+          if (firstChild && firstChild.querySelector('button')) {
+            const hasCloseBtn = Array.from(firstChild.querySelectorAll('button')).some((b) =>
+              /閉じる|✕|×|close/i.test(String(b.textContent || b.id || ''))
+            );
+            if (hasCloseBtn) {
+              headerEl = firstChild;
+            }
+          }
+        }
+
+        if (headerEl) {
+          headerEl.classList.add('sticky-modal-header');
+        }
+      }
+    }
+
+    window.addEventListener('load', ensureAllModalHeadersSticky);
 
     function clearSaveData() {
       // 256-1：開発者（デバッグ）権限が開放されていない状態ではセーブ削除を実行不可にする
@@ -21958,6 +22115,36 @@
     }
     window.addEventListener('load', bindCoopHpScalingSettingButton);
 
+    // ==================== 275-2: ステージ40まで「突然変異（変異敵）」出現禁止（St.41以上で解禁） ====================
+    const MUTATION_MIN_UNLOCK_STAGE = 41;
+
+    function canEnemyMutateAtStage(stageNum = game.stage) {
+      const st = Math.floor(Number(stageNum) || 1);
+      return st >= MUTATION_MIN_UNLOCK_STAGE;
+    }
+
+    function stripMutationIfStageLocked(enemy, stageNum = game.stage) {
+      if (!enemy || canEnemyMutateAtStage(stageNum)) return false;
+
+      const hadMutation = !!(
+        enemy.isMutant ||
+        enemy.mutated ||
+        enemy.isMutated ||
+        enemy.mutation ||
+        enemy.mutationType ||
+        enemy.mutantType
+      );
+      if (!hadMutation) return false;
+
+      enemy.isMutant = false;
+      enemy.mutated = false;
+      enemy.isMutated = false;
+      enemy.mutation = null;
+      enemy.mutationType = null;
+      enemy.mutantType = null;
+      return true;
+    }
+
     function spawnEnemy(type, opener = false, opts = {}) {
       if (game.isArena && type !== 'scarecrow' && !(opts && opts.isScarecrow)) {
         showSaveToast('🚫 闘技場内ではボス・敵を召喚できません');
@@ -22376,7 +22563,7 @@
         base.maxHp = base.hp;
         base.dmg = Math.max(1, Math.round(base.dmg * 2));
       }
-      if (isNormalMob && (opts.forceMutant || Math.random() < 0.01)) {
+      if (isNormalMob && canEnemyMutateAtStage(stage) && (opts.forceMutant || Math.random() < 0.01)) {
         base.isMutant = true;
         base.radius = Math.round(base.radius * 1.32);
         base.mass = (base.mass || 1) * 1.5;
@@ -22453,6 +22640,8 @@
         base.y = safePos.y;
       }
 
+      // 275-2（保険ガード）：ステージ40以下で変異フラグが残っていたら確実に解除
+      stripMutationIfStageLocked(base, stage);
       attachEnemyHpGuard(base);
       game.enemies.push(base);
       if (type === 'impossibleboss' && !game.inLab && !game.isLab && game.mode !== 'lab' && !game.inBossDemo && game.mode !== 'demo' && !game.isArena) {
@@ -69908,6 +70097,10 @@
           targetEnemyObj._absoluteZeroFreezeTimer = Math.max(0, safeNum(d.fz, 0));
           targetEnemyObj._absoluteZeroFreezeMax = Math.max(targetEnemyObj._absoluteZeroFreezeTimer, safeNum(d.fzm, 0));
           targetEnemyObj._lightningStunTimer = Math.max(0, safeNum(d.st, 0));
+          // 275-2（ゲスト側同期ガード）：ステージ40以下では変異表示フラグを無効化
+          if (!canEnemyMutateAtStage(game.stage)) {
+            stripMutationIfStageLocked(targetEnemyObj, game.stage);
+          }
           if (d.t === 'unknown_despair_boss') {
             targetEnemyObj.isUnknownDespairBoss = true;
           }
