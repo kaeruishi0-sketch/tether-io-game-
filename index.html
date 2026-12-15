@@ -12082,6 +12082,52 @@
       white-space: nowrap;
     }
 
+
+    /* ==================== 259-2. 図鑑ボタン：z-index 4130 統一（設定画面8900・デバッグ画面9400より背面） ==================== */
+    #bestiary-hud-btn {
+      z-index: 4130 !important;
+    }
+    #settings-panel,
+    #settings-modal {
+      z-index: 8900 !important;
+    }
+    #dev-panel {
+      z-index: 9400 !important;
+    }
+    body.alpha-cutscene-hud-hidden #bestiary-hud-btn,
+    body.st110-rescue-hud-hidden #bestiary-hud-btn,
+    body.mystery80-lab-event-active #bestiary-hud-btn {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+
+    /* ==================== 260-4. 図鑑ボタン：z-index 4130 固定（設定8900・デバッグ9400・全モーダルより確実に背面） ==================== */
+    #bestiary-hud-btn {
+      position: fixed !important;
+      left: 14px !important;
+      bottom: 161px !important;
+      z-index: 4130 !important;
+    }
+    #settings-panel,
+    #settings-modal {
+      z-index: 8900 !important;
+    }
+    #dev-panel {
+      z-index: 9400 !important;
+    }
+    #bestiary-modal {
+      z-index: 7650 !important;
+    }
+    body.alpha-cutscene-hud-hidden #bestiary-hud-btn,
+    body.st110-rescue-hud-hidden #bestiary-hud-btn,
+    body.mystery80-lab-event-active #bestiary-hud-btn {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
   </style>
   <!-- PeerJS (WebRTC P2P 2人協力プレイ用) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -12451,6 +12497,12 @@
     <button id="magic-bag-hud-btn" class="hidden" type="button" title="魔法職専用インベントリを開く [Tab]">
       <span>🔮 魔法インベントリ</span>
       <span id="magic-bag-count-badge" class="role-btn-pt-badge zero">0</span>
+    </button>
+
+    <!-- 262-1：左下「📖 図鑑」HUDボタン（#hud-layer 内へ配置し、設定8900・デバッグ9400より確実に背面へ固定） -->
+    <button id="bestiary-hud-btn" class="hidden" type="button" title="生物図鑑を開く（討伐数・ステータス・ドロップ率）">
+      <span>📖 図鑑</span>
+      <span id="bestiary-hud-count" class="bestiary-hud-count">0/0</span>
     </button>
 
     <!-- 左下：アイテム（ビルド＆合成）画面へ飛ぶアイコンボタン -->
@@ -20204,20 +20256,40 @@
     // ============================================================================
     // 7. ステージ制ウェーブ生成 ＆ 敵レアリティ＆ドロップ連動スケーリング
     // ============================================================================
+    // 262-2：ミシックSt.65まで・ウルトラ通常敵St.60解禁・ユニーク通常敵St.90解禁・低ステージ高レア出現抑制
     function rollEnemyRarity(stage, { isBoss = false, isMidBoss = false, opener = false } = {}) {
       const isNormal = !isBoss && !isMidBoss;
-      let maxAllowed = 1;
-      if (isNormal && stage >= 80) maxAllowed = 8;      // 通常敵ユニーク解禁 (St.80+)
-      else if (isNormal && stage >= 50) maxAllowed = 7; // 通常敵ウルトラ解禁 (St.50+)
-      else if (stage >= 36) maxAllowed = 6;             // ミシック解禁 (St.36+ / St.35までは出現なし)
-      else if (stage >= 26) maxAllowed = 5;             // スーパーまで
-      else if (stage >= 18) maxAllowed = 4;             // レジェンダリーまで
-      else if (stage >= 11) maxAllowed = 3;             // エピックまで
-      else if (stage >= 5) maxAllowed = 2;              // レアまで
-      else maxAllowed = 1;                              // アンコモンまで
 
-      // レアリティ上昇カーブを緩やかに調整
-      const prog = (stage - 1) * 0.135;
+      if (isNormal) {
+        // St.90〜：通常敵ユニーク(8)解禁（解禁直後は低確率4%→徐々に上昇して最大28%、残りはウルトラ(7)）
+        if (stage >= 90) {
+          const uniqueChance = Math.min(0.28, 0.04 + (stage - 90) * 0.004);
+          return (Math.random() < uniqueChance) ? 8 : 7;
+        }
+        // St.66〜89：ミシック(6)終了、通常敵はウルトラ(7)へ移行
+        if (stage >= 66) {
+          return 7;
+        }
+        // St.60〜65：通常敵ウルトラ(7)解禁＆ミシック(6)継続（解禁直後はウルトラが出にくく徐々に増加）
+        if (stage >= 60) {
+          const ultraChance = Math.min(0.28, 0.06 + (stage - 60) * 0.04);
+          if (Math.random() < ultraChance) return 7;
+          const superFallback = Math.max(0.05, 0.18 - (stage - 60) * 0.025);
+          return (Math.random() < superFallback) ? 5 : 6;
+        }
+      }
+
+      const unlockStages = [1, 1, 5, 11, 18, 26, 36]; // 0:C, 1:U, 2:R, 3:E, 4:L, 5:S, 6:M
+      let maxAllowed = 1;
+      if (stage >= 36) maxAllowed = 6;       // ミシック解禁 (St.36〜65)
+      else if (stage >= 26) maxAllowed = 5;  // スーパーまで
+      else if (stage >= 18) maxAllowed = 4;  // レジェンダリーまで
+      else if (stage >= 11) maxAllowed = 3;  // エピックまで
+      else if (stage >= 5) maxAllowed = 2;   // レアまで
+      else maxAllowed = 1;                   // アンコモンまで
+
+      // 低いステージほど高いレアリティが湧きにくい緩やかな基礎進行カーブ
+      const prog = (stage - 1) * 0.105;
       let base = Math.floor(prog);
       const frac = prog - base;
       if (Math.random() < frac) base += 1;
@@ -20226,32 +20298,32 @@
         if (Math.random() < 0.72) base = Math.max(0, base - 1);
       } else {
         const r = Math.random();
-        if (r < 0.06 && stage >= 8) base += 2;
-        else if (r < 0.25 && stage >= 3) base += 1;
-        else if (r > 0.78) base = Math.max(0, base - 1);
+        if (r < 0.04 && stage >= 10) base += 2;
+        else if (r < 0.18 && stage >= 4) base += 1;
+        else if (r > 0.74) base = Math.max(0, base - 1);
       }
 
       if (isMidBoss) base += 1;
       if (isBoss) base += 1;
 
-      // ステージ50以降の通常敵ウルトラ枠・ステージ80以降の通常敵ユニーク枠の抽選
-      if (isNormal) {
-        if (stage >= 80) {
-          const uniqueChance = Math.min(0.28, 0.12 + (stage - 80) * 0.004);
-          if (Math.random() < uniqueChance) return 8;
-        }
-        if (stage >= 50) {
-          const ultraChance = Math.min(0.36, 0.18 + (stage - 50) * 0.004);
-          if (Math.random() < ultraChance) return 7;
-        }
-      }
-
-      // ステージ35以下はミシック(6)以上を完全制限
       if (stage <= 35) {
         maxAllowed = Math.min(maxAllowed, 5);
       }
 
-      return Math.max(0, Math.min(maxAllowed, base));
+      let res = Math.max(0, Math.min(maxAllowed, base));
+
+      // 解禁直後の低いステージでは最高解禁レアリティの出現率を抑制し、ステージ進行で滑らかに解放
+      if (isNormal && res === maxAllowed && maxAllowed >= 1) {
+        const req = unlockStages[maxAllowed] || 1;
+        const span = maxAllowed === 6 ? 12.0 : (maxAllowed >= 4 ? 8.0 : 5.0);
+        const t = Math.max(0, Math.min(1, (stage - req) / span));
+        const passProb = 0.18 + 0.82 * t;
+        if (Math.random() > passProb) {
+          res = Math.max(0, res - 1);
+        }
+      }
+
+      return res;
     }
 
     // 高レア通常敵（ウルトラ以上）の経験値倍率を1つ下のレアリティの5倍ずつに設定
@@ -20327,6 +20399,18 @@
       return stageNum === 90;
     }
 
+    // 262-3：ステージ区間ごとの通常敵沸き数（St.1〜50: 〜50体 / St.50〜100: 50〜120体 / St.100〜150: 120〜200体）
+    function calcTargetNormalEnemyCountForStage(stage) {
+      const st = Math.max(1, Math.floor(Number(stage) || 1));
+      if (st <= 50) {
+        return Math.min(50, Math.max(8, Math.round(8 + (st - 1) * (50 - 8) / 49)));
+      }
+      if (st <= 100) {
+        return Math.min(120, Math.max(50, Math.round(50 + (st - 50) * (120 - 50) / 50)));
+      }
+      return Math.min(200, Math.max(120, Math.round(120 + (st - 100) * (200 - 120) / 50)));
+    }
+
     function buildStageQueue(stage) {
       const q = [];
       const pushBatch = (type, count, delay = 0.65, opener = false, opts = null) => {
@@ -20340,14 +20424,19 @@
       const isUniqueStage = !isImpossibleStage && (isStage90Unique || stage === 60 || stage === 70 || (stage >= 60 && stage % 20 === 0));
       const isUltraStage = !isImpossibleStage && !isUniqueStage && (stage === 50 || (stage >= 50 && stage % 20 === 10));
 
-      // ステージ101以降：EXステージ（通常敵ウェーブ＋5ステージごとに強化ユニーク、それ以外は毎ステージ終盤に強化断罪者をシームレス配置）
+      // ステージ101以降：EXステージ（通常敵120〜200体の滑らかな増加＋5ステージ毎強化ユニーク／それ以外強化断罪者）
       if (isExStage(stage)) {
         const exLv = stage - 100;
-        const mobScale = Math.min(5, Math.floor(exLv / 4));
-        pushBatch('swarm', 4 + mobScale, 0.35, false);
-        pushBatch('shell', 2 + Math.floor(mobScale / 2), 1.0, false);
-        pushBatch('sniper', 2 + Math.floor(mobScale / 2), 1.0, false);
-        pushBatch('leech', 2 + Math.floor(mobScale / 2), 1.0, false);
+        const targetNormals = calcTargetNormalEnemyCountForStage(stage);
+        const exPool = ['swarm', 'shell', 'sniper', 'leech', 'spark', 'cryo'];
+        for (let i = 0; i < targetNormals; i++) {
+          q.push({
+            type: exPool[i % exPool.length],
+            delay: i === 0 ? 0.35 : 0.2,
+            opener: i < 6,
+            opts: null
+          });
+        }
         if (stage % 5 === 0) {
           pushBatch('uniqueboss', 1, 1.4, false, { isExEnhancedUnique: true });
         } else if (isExEnhancedUltraStage(stage)) {
@@ -20393,52 +20482,38 @@
         return q;
       }
 
-      if (stage === 1) {
-        pushBatch('swarm', 4, 0.35, true);
-        pushBatch('swarm', 3, 2.0, true);
-        pushBatch('midboss', 1, 1.5, false);
-      } else if (stage === 2) {
-        pushBatch('swarm', 5, 0.35, true);
-        pushBatch('shell', 2, 1.6, false);
-        pushBatch('sniper', 2, 1.4, false);
-        pushBatch('midboss', 1, 1.5, false);
-      } else if (stage === 3) {
-        pushBatch('swarm', 5, 0.35, true);
-        pushBatch('shell', 2, 1.5, false);
-        pushBatch('sniper', 2, 1.4, false);
-        pushBatch('leech', 2, 1.3, false);
-        pushBatch('midboss', 1, 1.5, false);
-      } else if (stage === 4) {
-        pushBatch('swarm', 6, 0.35, true);
-        pushBatch('shell', 3, 1.4, false);
-        pushBatch('sniper', 3, 1.3, false);
-        pushBatch('leech', 2, 1.3, false);
-        pushBatch('midboss', 1, 1.5, false);
+      // 通常ステージ（St.1〜49: 8〜49体 / St.51〜99: 51〜119体）
+      const targetNormals = calcTargetNormalEnemyCountForStage(stage);
+      const normalPool = stage === 1
+        ? ['swarm']
+        : stage === 2
+        ? ['swarm', 'shell', 'sniper']
+        : stage <= 4
+        ? ['swarm', 'shell', 'sniper', 'leech']
+        : stage < 12
+        ? ['swarm', 'shell', 'sniper', 'leech', 'spark']
+        : ['swarm', 'shell', 'sniper', 'leech', 'spark', 'cryo'];
+
+      const openerCount = Math.min(8, Math.max(3, Math.floor(targetNormals * 0.25)));
+      for (let i = 0; i < targetNormals; i++) {
+        q.push({
+          type: i < openerCount ? 'swarm' : normalPool[i % normalPool.length],
+          delay: i === 0 ? 0.35 : 0.2,
+          opener: i < openerCount,
+          opts: null
+        });
+      }
+
+      // ステージ50以上の中ボスは弱体化ウルトラ（ステージ60以降は2体出現）
+      if (stage >= 60) {
+        pushBatch('ultraboss', 2, 1.8, false, { isWeakUltra: true });
+      } else if (stage >= 50) {
+        pushBatch('ultraboss', 1, 1.6, false, { isWeakUltra: true });
       } else {
-        const openerCount = Math.min(9, 5 + Math.floor(stage / 3));
-        pushBatch('swarm', openerCount, 0.35, true);
-
-        const eliteWaves = 2 + Math.min(2, Math.floor((stage - 4) / 3));
-        for (let w = 0; w < eliteWaves; w++) {
-          pushBatch('shell', 1 + Math.floor(stage / 5), 1.4, false);
-          pushBatch('sniper', 1 + Math.floor(stage / 5), 1.2, false);
-          pushBatch('leech', 1 + Math.floor(stage / 6), 1.2, false);
-          if (stage >= 5) pushBatch('spark', 1 + Math.floor((stage - 5) / 8), 1.15, false);
-          if (stage >= 12) pushBatch('cryo', 1 + Math.floor((stage - 12) / 10), 1.35, false);
-          if (w === 0) pushBatch('swarm', 3 + Math.min(4, Math.floor(stage / 4)), 1.0, false);
-        }
-
-        // ステージ50以上の中ボスは弱体化ウルトラ（ステージ60以降は2体出現）
-        if (stage >= 60) {
-          pushBatch('ultraboss', 2, 1.8, false, { isWeakUltra: true });
-        } else if (stage >= 50) {
-          pushBatch('ultraboss', 1, 1.6, false, { isWeakUltra: true });
-        } else {
-          pushBatch('midboss', 1, 1.4, false);
-        }
-        if (stage % 5 === 0) {
-          pushBatch('boss', 1, 1.8, false);
-        }
+        pushBatch('midboss', 1, 1.4, false);
+      }
+      if (stage % 5 === 0) {
+        pushBatch('boss', 1, 1.8, false);
       }
 
       return q;
@@ -20928,49 +21003,11 @@
       }
     }
 
+    // 262-3：EXステージの通常敵数は buildStageQueue（120〜200体カーブ）へ一本化したため、10倍展開を無効化し均等配分のみ維持
     function expandExStageQueueNormalEnemies10x(stageNum = game.stage) {
       if (!isExtraStageForEnemyCount(stageNum)) return;
       if (!Array.isArray(game.stageQueue) || game.stageQueue.length === 0) return;
       if (game.inLab || game.isLab || game.mode === 'lab' || game.inBossDemo || game.isArena) return;
-
-      const expanded = [];
-      let addedNormalCount = 0;
-
-      for (let i = 0; i < game.stageQueue.length; i++) {
-        const entry = game.stageQueue[i];
-        if (!entry) continue;
-
-        const eType = typeof entry === 'string' ? entry : (entry.type || entry.enemyType || '');
-        const isBossEntry =
-          (typeof entry === 'object' && (entry.isBoss === true || entry.isSpecial === true)) ||
-          !isNormalMobTypeForEx10x(eType);
-
-        if (isBossEntry) {
-          expanded.push(entry);
-        } else if (typeof entry === 'object' && Number.isFinite(Number(entry.count)) && Number(entry.count) > 0) {
-          const oldCnt = Math.floor(Number(entry.count));
-          const newCnt = oldCnt * EX_STAGE_NORMAL_ENEMY_SPAWN_MULT;
-          addedNormalCount += (newCnt - oldCnt);
-          expanded.push({ ...entry, count: newCnt });
-        } else {
-          addedNormalCount += (EX_STAGE_NORMAL_ENEMY_SPAWN_MULT - 1);
-          for (let k = 0; k < EX_STAGE_NORMAL_ENEMY_SPAWN_MULT; k++) {
-            expanded.push(typeof entry === 'object' ? { ...entry } : entry);
-          }
-        }
-      }
-
-      game.stageQueue = expanded;
-
-      if (addedNormalCount > 0) {
-        if (Number.isFinite(Number(game.stageTotalEnemies))) {
-          game.stageTotalEnemies += addedNormalCount;
-        }
-        if (Number.isFinite(Number(game.enemiesRemaining))) {
-          game.enemiesRemaining += addedNormalCount;
-        }
-      }
-      // 236-2：EXステージ10倍展開後も特定の敵タイプに偏らないよう全出現可能タイプを均等再配分
       rebalanceStageQueueNormalEnemyTypes(stageNum);
     }
 
@@ -34262,21 +34299,9 @@
         }
       }
 
-      // エリクサードロップ率（従来の5倍へ引き上げ：0.05倍率 → 0.25倍率）
-      const ELIXIR_RATE_MULT = 0.25;
-      let elixirDropChance = 0;
-      if (enemy.type === 'impossibleboss') {
-        elixirDropChance = 1.0 * ELIXIR_RATE_MULT;
-      } else if (enemy.type === 'uniqueboss' || enemy.type === 'ultraboss') {
-        elixirDropChance = 0.65 * ELIXIR_RATE_MULT;
-      } else if (enemy.type === 'boss') {
-        elixirDropChance = 0.35 * ELIXIR_RATE_MULT;
-      } else if (enemy.type === 'midboss') {
-        elixirDropChance = 0.18 * ELIXIR_RATE_MULT;
-      } else {
-        elixirDropChance = 0.02 * ELIXIR_RATE_MULT;
-      }
-      if (game.mode !== 'demo' && game.mode !== 'lab' && Math.random() < Math.min(1, elixirDropChance)) {
+      // 260-1：エリクサーのドロップ率を 0.5% → 0.1%（0.001）に統一変更
+      const elixirDropChance = (typeof ELIXIR_DROP_CHANCE === 'number') ? ELIXIR_DROP_CHANCE : 0.001;
+      if (game.mode !== 'demo' && game.mode !== 'lab' && Math.random() < elixirDropChance) {
         spawnElixirDrop(enemy.x, enemy.y + 24);
       }
 
@@ -36696,8 +36721,12 @@
           const dispName = it.jp || (ptDef && ptDef.name) || it.name || it.type;
           const oneXp = (typeof getWeaponXpValue === 'function') ? getWeaponXpValue(it) : getPartXpValue(it.rarity);
           const totalXp = oneXp * selected.count;
+          const actualAtkLabel = (typeof formatActualItemAttackLabel === 'function')
+            ? formatActualItemAttackLabel(it, p)
+            : '';
           detailEl.innerHTML = `
-            <b style="color:${rObj.color}">[${rObj.jp || '特別枠'}] ${dispName} ×${selected.count}</b><br>
+            <b style="color:${rObj.color}">[${rObj.jp || '特別枠'}] ${dispName} ×${selected.count}</b>
+            ${actualAtkLabel ? ` <span style="color:#fde68a">｜ ${actualAtkLabel}</span>` : ''}<br>
             1個XP: <b>+${formatXp(oneXp)} XP</b> ／ スタック合計: <b style="color:#86efac">+${formatXp(totalXp)} XP</b>
             ${it.locked ? ' <span style="color:#fca5a5">(🔒ロック中)</span>' : ''}
           `;
@@ -49701,8 +49730,70 @@
     window.addEventListener('load', bindAncientArchiveAndSecretEvents);
 
     // ==================== 258-6. 「📖 生物図鑑」システム（討伐記録永続保存・マトリクス描画・ドロップ率ツールチップ） ====================
+    // ==================== 260-1 & 3. エリクサー 0.1% ＆ 浮遊オーブ弾 2.0秒持続・フェード定数 ====================
+    const ELIXIR_DROP_CHANCE = 0.001;             // 0.1%（旧: 0.5%）
+    const ELIXIR_DROP_RATE_PERCENT = 0.1;         // 生物図鑑表示用（0.1%）
+    const MAGIC_ORB_BULLET_LIFETIME_SEC = 2.0;    // 浮遊オーブ弾の生存時間（2.0秒 / 2000ms）
+    const MAGIC_ORB_BULLET_FADE_OUT_SEC = 0.45;   // 消滅前の 0.45秒間でフェードアウト
+
+    // ==================== 260-6（後半）. 武器・パーツ・オーブ：補正計算後の実攻撃力（実威力）統一算出 ====================
+    function calcActualDisplayPowerForItem(item, p = game.player) {
+      if (!item || typeof item !== 'object') return 0;
+
+      const isOrb = (typeof isManaOrbEquip === 'function') && isManaOrbEquip(item);
+      const isBook = (typeof isMagicBookEquip === 'function') && isMagicBookEquip(item);
+      if ((isOrb || isBook) && p && typeof calcWitchMagicDamage === 'function') {
+        const scale = isOrb
+          ? (typeof WITCH_AUTO_RAPID_DMG_SCALE === 'number' ? WITCH_AUTO_RAPID_DMG_SCALE : 0.65)
+          : 1.0;
+        const rawMagic = calcWitchMagicDamage(p, item, scale);
+        const necroMult = (isOrb && typeof isPlayerNecromancerLine === 'function' && isPlayerNecromancerLine(p))
+          ? (typeof NECRO_ORB_SHOT_DMG_MULT === 'number' ? NECRO_ORB_SHOT_DMG_MULT : 0.25)
+          : 1.0;
+        return Math.max(1, Math.round(rawMagic * necroMult));
+      }
+
+      const def = (typeof PART_TYPES !== 'undefined' && PART_TYPES[item.type]) ? PART_TYPES[item.type] : null;
+      let baseWeaponAtk = 0;
+      if (def && Number.isFinite(Number(def.baseDmg)) && Number(def.baseDmg) > 0) {
+        const effMult = (typeof getWeaponRarityAtkMult === 'function')
+          ? ((item.rarity === BOSS_RARITY_ID || def.isBossWeapon) ? getWeaponRarityAtkMult(7) : getWeaponRarityAtkMult(item.rarity))
+          : 1.0;
+        baseWeaponAtk = def.baseDmg * effMult;
+        if (typeof isGleipnirItem === 'function' && isGleipnirItem(item)) {
+          baseWeaponAtk = Math.max(baseWeaponAtk, def.baseDmg * (typeof getWeaponRarityAtkMult === 'function' ? getWeaponRarityAtkMult(8) : 1) * 10);
+        }
+      } else if (typeof getEffectiveWeaponAtk === 'function') {
+        baseWeaponAtk = getEffectiveWeaponAtk(item, Number(item.baseAtk) || Number(item.atk) || 0);
+      } else {
+        baseWeaponAtk = Math.max(0, Number(item.atk) || Number(item.baseAtk) || 0);
+      }
+
+      if (baseWeaponAtk <= 0) return 0;
+
+      const torqueMult = (p && Number.isFinite(Number(p.torque)) && Number(p.torque) > 0)
+        ? Number(p.torque)
+        : (p && typeof getLevelAtkMult === 'function' ? getLevelAtkMult(p.lv) : 1.0);
+      const roleB = (p && p.roleBonuses)
+        ? p.roleBonuses
+        : ((p && typeof computePlayerRoleBonuses === 'function') ? computePlayerRoleBonuses(p) : { atkMult: 1.0 });
+      const roleAtkMult = Number.isFinite(Number(roleB.atkMult)) ? Number(roleB.atkMult) : 1.0;
+      const jewelDmgMult = (p && p.magicJewelBonuses && Number.isFinite(Number(p.magicJewelBonuses.dmgMult)))
+        ? Number(p.magicJewelBonuses.dmgMult)
+        : 1.0;
+      const hasteMult = (p && p._hasteFieldAtkBuffActive) ? 1.2 : 1.0;
+
+      return Math.max(1, Math.round(baseWeaponAtk * torqueMult * roleAtkMult * jewelDmgMult * hasteMult));
+    }
+
+    function formatActualItemAttackLabel(item, p = game.player) {
+      const actualPow = calcActualDisplayPowerForItem(item, p);
+      return actualPow > 0 ? `⚔️ 攻撃力: ${actualPow.toLocaleString()}` : '';
+    }
+
     const BESTIARY_STORAGE_KEY = 'tether_io_bestiary_kills_v1';
 
+    // 259-3：生物図鑑の右端列見出しを「特別」のみへ統一
     const BESTIARY_RARITY_COLUMNS = [
       { id: 0, jp: 'コモン',         color: '#cbd5e1', bg: 'rgba(148, 163, 184, 0.16)' },
       { id: 1, jp: 'アンコモン',     color: '#4ade80', bg: 'rgba(74, 222, 128, 0.16)' },
@@ -49713,73 +49804,74 @@
       { id: 6, jp: 'ミシック',       color: '#f43f5e', bg: 'rgba(244, 63, 94, 0.20)' },
       { id: 7, jp: 'ウルトラ',       color: '#e879f9', bg: 'rgba(232, 121, 249, 0.22)' },
       { id: 8, jp: 'ユニーク',       color: '#fef08a', bg: 'rgba(254, 240, 138, 0.24)' },
-      { id: 9, jp: '特別 / 死神',    color: '#ef4444', bg: 'rgba(220, 38, 38, 0.26)' }
+      { id: 9, jp: '特別',           color: '#ef4444', bg: 'rgba(220, 38, 38, 0.26)' }
     ];
 
+    // 259-4：各生物・ボスの解禁ステージ条件（未到達＆未討伐の行は図鑑から完全に隠す）
     const BESTIARY_SPECIES_CATALOG = [
       {
         id: 'swarm', name: 'スウォーム', sub: '高速突進・群れ型', shape: 'triangle', accent: '#fb7185',
-        rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 78, baseAtk: 11, dropChance: 42.0,
+        unlockStage: 1, rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 78, baseAtk: 11, dropChance: 42.0,
         behavior: '高い機動力と短い予備動作からの跳躍突進で集団包囲を仕掛けてくる。'
       },
       {
         id: 'shell', name: 'シェル', sub: '六角・重装甲型（HP3倍）', shape: 'hex', accent: '#38bdf8',
-        rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 585, baseAtk: 18, dropChance: 56.0,
+        unlockStage: 1, rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 585, baseAtk: 18, dropChance: 56.0,
         behavior: '硬い甲羅を持つ六角形の重装生物。高速打撃で甲羅を粉砕すると確定ドロップ。'
       },
       {
         id: 'sniper', name: 'スナイパー', sub: '遠距離精密射撃型', shape: 'diamond', accent: '#c084fc',
-        rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 135, baseAtk: 14, dropChance: 54.0,
+        unlockStage: 2, rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 135, baseAtk: 14, dropChance: 54.0,
         behavior: '距離を保ちつつレーザー予告線から高速弾を発射。高レアは偏差撃ちを行う。'
       },
       {
         id: 'leech', name: 'リーチ', sub: '鎖寄生・減速吐出型', shape: 'ellipse', accent: '#a3e635',
-        rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 115, baseAtk: 10, dropChance: 52.0,
+        unlockStage: 3, rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 115, baseAtk: 10, dropChance: 52.0,
         behavior: '鎖に張り付いて動きを重くし継続噛みつきを行う。急旋回・ダッシュで振り落とせる。'
       },
       {
         id: 'spark', name: '⚡ スパークドローン', sub: 'St.5〜 常時出現 / 電撃型', shape: 'star', accent: '#38bdf8',
-        rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 130, baseAtk: 14, dropChance: 56.0,
+        unlockStage: 5, rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 130, baseAtk: 14, dropChance: 56.0,
         behavior: 'ステージ5以降すべてのステージで出現。高速旋回しながら予告線付きの帯電弾を放つ。'
       },
       {
         id: 'cryo', name: '❄️ フロストゴーレム', sub: 'St.12〜 常時出現 / 氷結型', shape: 'oct', accent: '#67e8f9',
-        rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 175, baseAtk: 16, dropChance: 58.0,
+        unlockStage: 12, rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 175, baseAtk: 16, dropChance: 58.0,
         behavior: 'ステージ12以降すべてのステージで出現。周囲に冷気減速フィールドを展開する重装型。'
       },
       {
         id: 'wraith', name: '⚔️ 斬鉄の処刑刃', sub: 'St.30〜 希少1% / 限定武器', shape: 'wraith', accent: '#e879f9',
-        rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 580, baseAtk: 19, dropChance: 100.0,
+        unlockStage: 30, rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 580, baseAtk: 19, dropChance: 100.0,
         behavior: 'ステージ30以降、通常敵スポーン時に1%で出現。連撃ダッシュと回転刃を操り「残像刃」を確定ドロップ。'
       },
       {
         id: 'midboss', name: '鎖の処刑人（中ボス）', sub: 'ステージ中盤の守護者', shape: 'boss_hex', accent: '#f97316',
-        rarities: [0, 1, 2, 3, 4, 5, 6], baseHp: 1280, baseAtk: 28, isBoss: true, dropChance: 100.0,
+        unlockStage: 2, rarities: [0, 1, 2, 3, 4, 5, 6], baseHp: 1280, baseAtk: 28, isBoss: true, dropChance: 100.0,
         behavior: '回転武器と突進・全方位弾を繰り出す中ボス。装備5個（召喚個体は3個）を確定ドロップ。'
       },
       {
         id: 'boss', name: '鉄鎖の巨人（ボス）', sub: '5ステージ毎の強敵', shape: 'boss_crown', accent: '#f43f5e',
-        rarities: [0, 1, 2, 3, 4, 5, 6], baseHp: 1580, baseAtk: 28, isBoss: true, dropChance: 100.0,
+        unlockStage: 5, rarities: [0, 1, 2, 3, 4, 5, 6], baseHp: 1580, baseAtk: 28, isBoss: true, dropChance: 100.0,
         behavior: '重力吸引・衝撃波・回転鉄球を備えるステージボス。装備3個を確定ドロップ。'
       },
       {
         id: 'ultraboss', name: '👑 断罪者（ウルトラボス）', sub: 'ウルトラ級超ボス', shape: 'boss_ultra', accent: '#e879f9',
-        rarities: [7], baseHp: 320000, baseAtk: 108, isBoss: true, dropChance: 100.0,
+        unlockStage: 50, rarities: [7], baseHp: 320000, baseAtk: 108, isBoss: true, dropChance: 100.0,
         behavior: '3本の星鎖腕と重力渦・ジグザグ突進を操る断罪者。極稀に「星鎖の審判砲」をドロップ。'
       },
       {
         id: 'uniqueboss', name: '👑 終焉の支配者（ユニークボス）', sub: 'ユニーク級超ボス', shape: 'boss_unique', accent: '#fef08a',
-        rarities: [8], baseHp: 780000, baseAtk: 216, isBoss: true, dropChance: 100.0,
+        unlockStage: 60, rarities: [8], baseHp: 780000, baseAtk: 216, isBoss: true, dropChance: 100.0,
         behavior: '4本の鎖腕と瞬間ワープ・時空縛撃を操る支配者。極稀に「終焉の空間鎖」をドロップ。'
       },
       {
         id: 'impossibleboss', name: '💀 死神（インポッシブル）', sub: 'Stage 100 決戦超ボス', shape: 'boss_reaper', accent: '#ef4444',
-        rarities: [9], baseHp: 2200000, baseAtk: 285, isBoss: true, dropChance: 100.0,
+        unlockStage: 100, requiresImpossibleEncounter: true, rarities: [9], baseHp: 2200000, baseAtk: 285, isBoss: true, dropChance: 100.0,
         behavior: '6本の鎖腕とオセロ盤面爆発を操る死神。撃破で「深淵のオセロ鎖」を確定ドロップ。'
       },
       {
         id: 'alpha_true_boss', name: '👁️ 真の支配者「アルファ」', sub: 'EX Stage 150 裏ボス', shape: 'boss_alpha', accent: '#a855f7',
-        rarities: [9], baseHp: 25000000, baseAtk: 560, isBoss: true, dropChance: 100.0,
+        unlockStage: 150, requiresAlphaEncounter: true, rarities: [9], baseHp: 25000000, baseAtk: 560, isBoss: true, dropChance: 100.0,
         behavior: 'EXステージ150に待ち受ける真の支配者。撃破報酬として「グレイプニル」を託される。'
       }
     ];
@@ -49862,6 +49954,50 @@
       if (game.bestiaryOpen) renderBestiaryModalGrid();
     }
 
+    // 259-4：指定の生物・ボスがプレイヤーの進行度で図鑑へ解禁済みか判定（未到達＆未討伐なら完全に隠す）
+    function isBestiarySpeciesUnlockedForView(species) {
+      if (!species) return false;
+      if (!bestiaryRuntime.loaded) loadBestiaryData();
+
+      // 1) すでに1体でも討伐実績があれば無条件で表示
+      for (let i = 0; i < species.rarities.length; i++) {
+        const k = `${species.id}|${species.rarities[i]}`;
+        if ((Number(bestiaryRuntime.kills[k]) || 0) > 0) {
+          return true;
+        }
+      }
+
+      // 2) プレイヤーの最高到達ステージを取得
+      const maxReachedStage = (typeof getCurrentMaxReachedStage === 'function')
+        ? Math.max(1, Math.floor(Number(getCurrentMaxReachedStage()) || 1))
+        : Math.max(1, Math.floor(Number(game.bestStage) || 1), Math.floor(Number(game.stage) || 1));
+
+      // 3) 特別隠しボス（インポッシブル／真の支配者「アルファ」）のネタバレ防止
+      if (species.requiresAlphaEncounter) {
+        return !!(
+          game.defeatedAlphaTrueBoss ||
+          game.stage150Cleared ||
+          (typeof hasDefeatedAlphaTrueBoss === 'function' && hasDefeatedAlphaTrueBoss()) ||
+          (typeof hasSeenAlphaTrueBoss === 'function' && hasSeenAlphaTrueBoss()) ||
+          maxReachedStage >= 150
+        );
+      }
+
+      if (species.requiresImpossibleEncounter) {
+        return !!(
+          game.defeatedImpossible ||
+          (typeof isForbiddenExchangeUnlocked === 'function' && isForbiddenExchangeUnlocked()) ||
+          (typeof hasSeenImpossibleBoss === 'function' && hasSeenImpossibleBoss()) ||
+          maxReachedStage >= 100
+        );
+      }
+
+      // 4) 通常敵・希少敵・中ボス・各ボス：出現ステージ到達で解禁
+      const reqStage = Math.max(1, Math.floor(Number(species.unlockStage) || 1));
+      return maxReachedStage >= reqStage;
+    }
+
+    // 259-4：進捗統計も「解禁済み（表示対象）の生物のみ」で集計（未到達ボスの総数からネタバレしない）
     function getBestiaryProgressStats() {
       if (!bestiaryRuntime.loaded) loadBestiaryData();
       let totalSlots = 0;
@@ -49870,6 +50006,7 @@
 
       for (let i = 0; i < BESTIARY_SPECIES_CATALOG.length; i++) {
         const sp = BESTIARY_SPECIES_CATALOG[i];
+        if (!isBestiarySpeciesUnlockedForView(sp)) continue;
         for (let r = 0; r < sp.rarities.length; r++) {
           totalSlots++;
           const k = `${sp.id}|${sp.rarities[r]}`;
@@ -49883,7 +50020,19 @@
       return { totalSlots, discovered, totalKills };
     }
 
+    // 262-1：図鑑ボタンを #hud-layer 内へ確実に収容し、z-index 4130 固定（設定8900・デバッグ9400より背面保証）
+    function enforceBestiaryHudButtonBackLayer() {
+      const hudBtn = document.getElementById('bestiary-hud-btn');
+      if (!hudBtn) return;
+      const hudLayer = document.getElementById('hud-layer');
+      if (hudLayer && hudBtn.parentElement !== hudLayer) {
+        hudLayer.appendChild(hudBtn);
+      }
+      hudBtn.style.setProperty('z-index', '4130', 'important');
+    }
+
     function updateBestiaryHudButtonUI() {
+      enforceBestiaryHudButtonBackLayer();
       const btn = document.getElementById('bestiary-hud-btn');
       const cntEl = document.getElementById('bestiary-hud-count');
       if (!btn) return;
@@ -49895,29 +50044,28 @@
       if (cntEl) cntEl.textContent = `${st.discovered}/${st.totalSlots}`;
     }
 
+    // 260-1 & 5：生物図鑑ドロップ表（XPオーブ行削除・エリクサー 0.1% 統一）
     function getBestiaryDropTableForEntry(species, rarityId) {
       const rCol = BESTIARY_RARITY_COLUMNS[rarityId] || BESTIARY_RARITY_COLUMNS[0];
       const drops = [];
 
-      drops.push({ icon: '✨', name: '経験値（XPオーブ）', color: '#38bdf8', rate: 100.0 });
-
       if (species.id === 'ultraboss') {
         drops.push({ icon: '🌠', name: '[BOSS] 星鎖の審判砲', color: '#e879f9', rate: 0.01 });
         drops.push({ icon: '⚔️', name: '[ミシック〜レジェンダリー] 各種装備', color: '#f43f5e', rate: 100.0 });
-        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: 16.3 });
+        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: ELIXIR_DROP_RATE_PERCENT });
         return drops;
       }
       if (species.id === 'uniqueboss') {
         drops.push({ icon: '🌌', name: '[BOSS] 終焉の空間鎖', color: '#fef08a', rate: 0.01 });
         drops.push({ icon: '⚡', name: '[ウルトラ] 稀少装備枠', color: '#e879f9', rate: 18.0 });
         drops.push({ icon: '⚔️', name: '[ミシック〜スーパー] 大量装備', color: '#f43f5e', rate: 100.0 });
-        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: 16.3 });
+        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: ELIXIR_DROP_RATE_PERCENT });
         return drops;
       }
       if (species.id === 'impossibleboss') {
         drops.push({ icon: '🏁', name: '[BOSS] 深淵のオセロ鎖', color: '#ef4444', rate: 100.0 });
         drops.push({ icon: '🟣', name: '[ウルトラ] 武器×50＋大量装備', color: '#e879f9', rate: 100.0 });
-        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: 25.0 });
+        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: ELIXIR_DROP_RATE_PERCENT });
         return drops;
       }
       if (species.id === 'alpha_true_boss') {
@@ -49927,13 +50075,13 @@
       if (species.id === 'wraith') {
         drops.push({ icon: '⚔️', name: '[限定] 残像刃（確定1個）', color: '#f0abfc', rate: 100.0 });
         drops.push({ icon: '⚙️', name: '高レア寄り通常装備（×2）', color: rCol.color, rate: 100.0 });
-        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: 0.5 });
+        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: ELIXIR_DROP_RATE_PERCENT });
         return drops;
       }
       if (species.id === 'midboss' || species.id === 'boss') {
         const cntLabel = species.id === 'midboss' ? '×5個' : '×3個';
         drops.push({ icon: '⚔️', name: `通常武器13種プール（${cntLabel}）`, color: rCol.color, rate: 100.0 });
-        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: species.id === 'boss' ? 8.8 : 4.5 });
+        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: ELIXIR_DROP_RATE_PERCENT });
         return drops;
       }
 
@@ -49953,18 +50101,19 @@
           rate: +(baseChance * (weights[i] / totalW)).toFixed(1)
         });
       }
-      drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: 0.5 });
+      drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: ELIXIR_DROP_RATE_PERCENT });
       return drops;
     }
 
-    function drawBestiaryMiniSprite(canvas, species, rarityCol) {
+    // ==================== 259-5. 生物図鑑ミニアイコン：実際の本編グラフィック（drawEnemy）と完全統一 ====================
+    function drawBestiaryMiniSprite(canvas, species, rarityCol, rarityId = 0) {
       const c = canvas.getContext('2d');
-      if (!c) return;
+      if (!c || !species) return;
       const w = canvas.width;
       const h = canvas.height;
       const cx = w * 0.5;
       const cy = h * 0.5;
-      const r = species.isBoss ? 17 : 13;
+      const r = species.isBoss ? 12.2 : 12.0;
 
       c.clearRect(0, 0, w, h);
       c.save();
@@ -49981,67 +50130,294 @@
         c.closePath();
       };
 
-      c.fillStyle = '#0f172a';
-      c.strokeStyle = rarityCol;
-      c.lineWidth = species.isBoss ? 2.8 : 2.2;
+      // 1) 高レアリティの背面オーラグロー（本編 drawEnemy の rarity>=1 オーラリング＆グロー再現）
+      if (rarityId >= 1 || species.isBoss) {
+        const auraGrad = c.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.65);
+        auraGrad.addColorStop(0, `${rarityCol}66`);
+        auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.fillStyle = auraGrad;
+        c.beginPath();
+        c.arc(0, 0, r * 1.65, 0, Math.PI * 2);
+        c.fill();
 
-      if (species.shape === 'triangle') {
-        drawPoly(3, r + 1, -Math.PI * 0.5);
-        c.fill(); c.stroke();
-      } else if (species.shape === 'hex' || species.shape === 'boss_hex') {
-        drawPoly(6, r + 1, 0);
-        c.fill(); c.stroke();
-      } else if (species.shape === 'diamond') {
-        drawPoly(4, r + 2, 0);
-        c.fill(); c.stroke();
-      } else if (species.shape === 'ellipse') {
-        c.beginPath();
-        c.ellipse(0, 0, r * 1.15, r * 0.78, 0, 0, Math.PI * 2);
-        c.fill(); c.stroke();
-      } else if (species.shape === 'oct') {
-        drawPoly(8, r + 1, Math.PI / 8);
-        c.fill(); c.stroke();
-      } else if (species.shape === 'star') {
-        c.beginPath();
-        for (let i = 0; i < 8; i++) {
-          const rad = (i % 2 === 0) ? (r + 2) : (r * 0.52);
-          const a = -Math.PI * 0.5 + (i / 8) * Math.PI * 2;
-          if (i === 0) c.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
-          else c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        if (!species.isBoss && rarityId >= 1) {
+          c.save();
+          c.strokeStyle = rarityCol;
+          c.globalAlpha = 0.58;
+          c.lineWidth = 1.4 + Math.min(1.4, rarityId * 0.18);
+          c.beginPath();
+          c.arc(0, 0, r + 4.2, 0, Math.PI * 2);
+          c.stroke();
+          c.restore();
         }
+      }
+
+      // 2) ボス系：鎖＆鉄球アーム（本編 drawEnemy の鎖・複数鎖腕を忠実に縮小描画）
+      const drawBossArms = (armCount, ballFill, armDist, ballRad, baseAngOff = -Math.PI * 0.35) => {
+        for (let k = 0; k < armCount; k++) {
+          const a = baseAngOff + (k / armCount) * Math.PI * 2;
+          const ax = Math.cos(a) * armDist;
+          const ay = Math.sin(a) * armDist;
+          c.strokeStyle = rarityCol;
+          c.lineWidth = 2.0;
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.lineTo(ax, ay);
+          c.stroke();
+
+          c.fillStyle = ballFill;
+          c.strokeStyle = rarityCol;
+          c.lineWidth = 1.5;
+          c.beginPath();
+          c.arc(ax, ay, ballRad, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+        }
+      };
+
+      const bodyStroke = (rarityId >= 1 || species.isBoss) ? rarityCol : '#0f172a';
+      const bodyFill = species.accent || '#fb7185';
+
+      if (species.id === 'swarm') {
+        // 本編 drawEnemy('swarm'): 鋭角トライアングル
+        c.save();
+        c.rotate(-Math.PI * 0.5);
+        c.fillStyle = bodyFill;
+        c.strokeStyle = bodyStroke;
+        c.lineWidth = rarityId >= 1 ? 2.2 : 1.8;
+        c.beginPath();
+        c.moveTo(r + 2.5, 0);
+        c.lineTo(-r * 0.85, -r * 0.85);
+        c.lineTo(-r * 0.4, 0);
+        c.lineTo(-r * 0.85, r * 0.85);
         c.closePath();
         c.fill(); c.stroke();
-      } else if (species.shape === 'wraith') {
+        c.restore();
+
+      } else if (species.id === 'shell') {
+        // 本編 drawEnemy('shell'): 六角形重装甲＋水色装甲リング
+        c.fillStyle = bodyFill;
+        c.strokeStyle = bodyStroke;
+        c.lineWidth = rarityId >= 1 ? 2.2 : 1.8;
+        drawPoly(6, r, 0);
+        c.fill(); c.stroke();
+        c.strokeStyle = '#e0f2fe';
+        c.lineWidth = 2.2;
         c.beginPath();
-        c.moveTo(r * 1.25, 0);
+        c.arc(0, 0, r + 2.4, 0, Math.PI * 2);
+        c.stroke();
+
+      } else if (species.id === 'sniper') {
+        // 本編 drawEnemy('sniper'): 砲台型ひし形（上向き）
+        c.save();
+        c.rotate(-Math.PI * 0.5);
+        c.fillStyle = bodyFill;
+        c.strokeStyle = bodyStroke;
+        c.lineWidth = rarityId >= 1 ? 2.2 : 1.8;
+        c.beginPath();
+        c.moveTo(r + 4.5, 0);
         c.lineTo(0, -r * 0.9);
-        c.lineTo(-r * 0.65, 0);
+        c.lineTo(-r, 0);
         c.lineTo(0, r * 0.9);
         c.closePath();
         c.fill(); c.stroke();
-      } else {
-        c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.restore();
+
+      } else if (species.id === 'leech') {
+        // 本編 drawEnemy('leech'): 楕円ボディ
+        c.fillStyle = bodyFill;
+        c.strokeStyle = bodyStroke;
+        c.lineWidth = rarityId >= 1 ? 2.2 : 1.8;
+        c.beginPath();
+        c.ellipse(0, 0, r * 1.15, r * 0.78, 0, 0, Math.PI * 2);
+        c.fill(); c.stroke();
+
+      } else if (species.id === 'spark') {
+        // 本編 drawEnemy('spark'): 8頂点電撃スター
+        c.fillStyle = bodyFill;
+        c.strokeStyle = bodyStroke;
+        c.lineWidth = rarityId >= 1 ? 2.2 : 1.8;
+        c.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = -Math.PI * 0.5 + (i / 8) * Math.PI * 2;
+          const rr = i % 2 === 0 ? r * 1.18 : r * 0.56;
+          if (i === 0) c.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+          else c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        c.closePath();
+        c.fill(); c.stroke();
+
+      } else if (species.id === 'cryo') {
+        // 本編 drawEnemy('cryo'): 6頂点氷晶ボディ＋内側白水色リング
+        c.fillStyle = bodyFill;
+        c.strokeStyle = bodyStroke;
+        c.lineWidth = rarityId >= 1 ? 2.2 : 1.8;
+        c.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const rr = r * (i % 2 === 0 ? 1.08 : 0.92);
+          if (i === 0) c.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+          else c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        c.closePath();
+        c.fill(); c.stroke();
+        c.strokeStyle = '#e0f2fe';
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.arc(0, 0, r * 0.55, 0, Math.PI * 2);
+        c.stroke();
+
+      } else if (species.id === 'wraith') {
+        // 本編 drawEnemy('wraith'): 斬鉄の処刑刃（鋭利な剣シルエット＋黄金コアリング＋衛星オーブ）
+        c.save();
+        c.rotate(-Math.PI * 0.35);
+        c.fillStyle = bodyFill;
+        c.strokeStyle = bodyStroke;
+        c.lineWidth = 2.0;
+        c.beginPath();
+        c.moveTo(r * 1.32, 0);
+        c.lineTo(0, -r * 0.92);
+        c.lineTo(-r * 0.65, 0);
+        c.lineTo(0, r * 0.92);
+        c.closePath();
+        c.fill(); c.stroke();
+        c.strokeStyle = '#fef08a';
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.arc(0, 0, r * 0.44, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+
+        // 回転刃オーブ2基
+        for (let k = 0; k < 2; k++) {
+          const oa = k * Math.PI + 0.6;
+          c.fillStyle = '#f0abfc';
+          c.strokeStyle = '#fef08a';
+          c.lineWidth = 1.2;
+          c.beginPath();
+          c.arc(Math.cos(oa) * (r + 5), Math.sin(oa) * (r + 5), 3.0, 0, Math.PI * 2);
+          c.fill(); c.stroke();
+        }
+
+      } else if (species.id === 'midboss' || species.id === 'boss') {
+        // 本編 drawEnemy('midboss' / 'boss'): 鎖＆鉄球1本＋八角形コア
+        drawBossArms(1, '#450a0a', r + 7.5, 4.2, -Math.PI * 0.25);
+        c.fillStyle = bodyFill;
+        c.strokeStyle = bodyStroke;
+        c.lineWidth = 2.4;
+        drawPoly(8, r, 0);
+        c.fill(); c.stroke();
+
+      } else if (species.id === 'ultraboss') {
+        // 本編 drawEnemy('ultraboss'): 3本の星鎖腕＋紫八角形コア
+        drawBossArms(3, '#3b0764', r + 7.5, 3.8, -Math.PI * 0.5);
+        c.fillStyle = '#a21caf';
+        c.strokeStyle = '#e879f9';
+        c.lineWidth = 2.6;
+        drawPoly(8, r, 0);
+        c.fill(); c.stroke();
+
+      } else if (species.id === 'uniqueboss') {
+        // 本編 drawEnemy('uniqueboss'): 4本の鎖腕＋黄金八角形コア
+        drawBossArms(4, '#451a03', r + 7.5, 3.6, Math.PI * 0.25);
+        c.fillStyle = '#ca8a04';
+        c.strokeStyle = '#fef08a';
+        c.lineWidth = 2.6;
+        drawPoly(8, r, 0);
+        c.fill(); c.stroke();
+
+      } else if (species.id === 'impossibleboss') {
+        // 本編 drawEnemy('impossibleboss'): 6本の深紅鎖腕＋漆黒八角形コア＋紅蓮の双眸
+        drawBossArms(6, '#1a0308', r + 7.8, 3.2, 0);
+        c.fillStyle = '#140308';
+        c.strokeStyle = '#ef4444';
+        c.lineWidth = 2.8;
+        drawPoly(8, r, 0);
+        c.fill(); c.stroke();
+        c.fillStyle = '#ef4444';
+        c.beginPath(); c.arc(-3.5, -1.2, 2.0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(3.5, -1.2, 2.0, 0, Math.PI * 2); c.fill();
+
+      } else if (species.id === 'alpha_true_boss') {
+        // 本編 drawAlphaTrueBossEntity: 漆黒＆紫光の多重幾何学外殻＋中央の覚醒単眼
+        c.strokeStyle = '#a855f7';
+        c.lineWidth = 1.6;
+        drawPoly(6, r + 5.5, 0); c.stroke();
+        c.strokeStyle = '#fef08a';
+        c.lineWidth = 1.3;
+        drawPoly(6, r + 5.5, Math.PI / 6); c.stroke();
+
+        c.fillStyle = '#09020f';
+        c.strokeStyle = '#c084fc';
+        c.lineWidth = 2.5;
+        c.beginPath(); c.arc(0, 0, r * 0.96, 0, Math.PI * 2); c.fill(); c.stroke();
+
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.ellipse(0, 0, r * 0.58, r * 0.35, 0, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#9333ea';
+        c.beginPath(); c.arc(0, 0, r * 0.25, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#020617';
+        c.beginPath(); c.arc(0, 0, r * 0.11, 0, Math.PI * 2); c.fill();
       }
 
-      if (species.isBoss || species.shape === 'wraith') {
-        c.strokeStyle = species.accent || rarityCol;
-        c.lineWidth = 1.4;
-        c.setLineDash([4, 3]);
-        c.beginPath(); c.arc(0, 0, r + 4, 0, Math.PI * 2); c.stroke();
-        c.setLineDash([]);
-      }
-
-      c.fillStyle = species.accent || rarityCol;
-      c.beginPath(); c.arc(0, 0, r * 0.36, 0, Math.PI * 2); c.fill();
       c.restore();
     }
 
+    // 260-6（前半）：生物図鑑用の実数値（HP・攻撃力）算出
+    function calcBestiaryActualEnemyStats(species, rarityId) {
+      const minUnlockSt = Math.max(1, Math.floor(Number(species && species.unlockStage) || 1));
+      const curSt = (game.mode === 'lab' || game.phase !== 'playing')
+        ? Math.max(1, Math.floor(Number(game.bestStage) || 1))
+        : Math.max(1, Math.floor(Number(game.stage) || 1));
+      const evalStage = Math.max(minUnlockSt, curSt);
+
+      const rarObj = (Array.isArray(RARITIES) && RARITIES[rarityId]) ? RARITIES[rarityId] : { enemyHp: 1, enemyDmg: 1 };
+      const stageScale = (typeof getStageEnemyStatMult === 'function')
+        ? getStageEnemyStatMult(evalStage)
+        : (1 + (evalStage - 1) * 0.16);
+      const coopHpMult = (typeof getCoopPlayerCountEnemyHpMult === 'function')
+        ? getCoopPlayerCountEnemyHpMult()
+        : 1.0;
+
+      let actualHp = Number(species.baseHp) || 78;
+      let actualAtk = Number(species.baseAtk) || 11;
+
+      if (species.isBoss) {
+        if (species.id === 'impossibleboss' || species.id === 'alpha_true_boss') {
+          actualHp = Math.round(actualHp * (species.id === 'impossibleboss' ? stageScale : 1.0) * coopHpMult);
+          actualAtk = Math.round(actualAtk * (species.id === 'impossibleboss' ? stageScale : 1.0));
+        } else if (species.id === 'ultraboss' || species.id === 'uniqueboss') {
+          actualHp = Math.round(actualHp * stageScale * coopHpMult);
+          actualAtk = Math.round(actualAtk * stageScale);
+        } else {
+          actualHp = Math.round(actualHp * (rarObj.enemyHp || 1) * stageScale * coopHpMult);
+          actualAtk = Math.round(actualAtk * (rarObj.enemyDmg || 1) * stageScale);
+        }
+      } else {
+        actualHp = actualHp * (rarObj.enemyHp || 1) * stageScale;
+        actualAtk = actualAtk * (rarObj.enemyDmg || 1) * stageScale;
+        if (rarityId >= 5 && species.id !== 'wraith') {
+          actualHp *= 5;
+          if (evalStage >= 50) {
+            actualHp *= 2;
+            actualAtk *= 2;
+          }
+        }
+        actualHp = Math.max(1, Math.round(actualHp * coopHpMult));
+        actualAtk = Math.max(1, Math.round(actualAtk));
+      }
+
+      return { hp: actualHp, atk: actualAtk, evalStage };
+    }
+
+    // 260-5 & 6：生物図鑑ホバー詳細ツールチップ（分類・XP削除 / 実数値「❤️ HP」「💥 攻撃力」表示）
     function showBestiaryTooltip(species, rarityId, killCount, clientX, clientY) {
       const tip = document.getElementById('bestiary-tooltip');
       if (!tip || !species) return;
 
       const rCol = BESTIARY_RARITY_COLUMNS[rarityId] || BESTIARY_RARITY_COLUMNS[0];
-      const rarObj = (Array.isArray(RARITIES) && RARITIES[rarityId]) ? RARITIES[rarityId] : { enemyHp: 1, enemyDmg: 1 };
 
       if (killCount <= 0) {
         tip.style.borderColor = '#64748b';
@@ -50050,11 +50426,10 @@
             <span class="btip-name" style="color:#94a3b8">？？？</span>
             <span class="btip-rar-badge" style="color:${rCol.color}">${rCol.jp}</span>
           </div>
-          <div class="btip-desc">未討伐の生物です。戦闘で撃破すると詳細ステータスとドロップ率が解放されます。</div>
+          <div class="btip-desc">未討伐の生物です。戦闘で撃破するとステータスとドロップ率が解放されます。</div>
         `;
       } else {
-        const estHp = Math.round(species.baseHp * (species.isBoss ? 1 : (rarObj.enemyHp || 1)));
-        const estAtk = Math.round(species.baseAtk * (species.isBoss ? 1 : (rarObj.enemyDmg || 1)));
+        const actual = calcBestiaryActualEnemyStats(species, rarityId);
         const drops = getBestiaryDropTableForEntry(species, rarityId);
 
         tip.style.borderColor = rCol.color;
@@ -50065,9 +50440,8 @@
           </div>
           <div class="btip-stats-grid">
             <span>⚔️ 累計討伐: <b style="color:#fef08a">x${killCount.toLocaleString()}</b></span>
-            <span>❤️ 基準HP: <b>${estHp.toLocaleString()}</b></span>
-            <span>💥 基準攻撃力: <b>${estAtk.toLocaleString()}</b></span>
-            <span>📌 分類: <b>${species.isBoss ? 'ボス' : (species.id === 'wraith' ? '希少強敵' : '通常敵')}</b></span>
+            <span>❤️ HP: <b>${actual.hp.toLocaleString()}</b></span>
+            <span>💥 攻撃力: <b>${actual.atk.toLocaleString()}</b></span>
           </div>
           <div class="btip-desc">${species.behavior}</div>
           <div class="btip-drops-title">🎁 ドロップアイテム ＆ 確率</div>
@@ -50131,6 +50505,8 @@
 
       for (let si = 0; si < BESTIARY_SPECIES_CATALOG.length; si++) {
         const sp = BESTIARY_SPECIES_CATALOG[si];
+        // 259-4：未到達＆未討伐の生物・ボスは図鑑の行自体を隠す（ネタバレ防止）
+        if (!isBestiarySpeciesUnlockedForView(sp)) continue;
         const allowedSet = new Set(sp.rarities);
 
         const cellsHtml = BESTIARY_RARITY_COLUMNS.map(rc => {
@@ -50174,7 +50550,7 @@
 
         const cvs = cell.querySelector('canvas');
         if (cvs && sp) {
-          drawBestiaryMiniSprite(cvs, sp, rCol.color);
+          drawBestiaryMiniSprite(cvs, sp, rCol.color, rarId);
         }
 
         cell.addEventListener('mouseenter', (e) => showBestiaryTooltip(sp, rarId, cnt, e.clientX, e.clientY));
@@ -50204,6 +50580,7 @@
     }
 
     function bindBestiaryUiEvents() {
+      enforceBestiaryHudButtonBackLayer();
       loadBestiaryData();
 
       const hudBtn = document.getElementById('bestiary-hud-btn');
@@ -52228,7 +52605,8 @@
 
         if (focusTargets.length > 0) {
           const spd = Math.round(680 * (b.magicSpeedRangeMult || 1.0));
-          const life = (660 * (b.magicSpeedRangeMult || 1.0)) / Math.max(100, spd);
+          // 260-3：浮遊オーブから発射される弾の生存時間を 2.0秒（2000ms）に統一
+          const life = MAGIC_ORB_BULLET_LIFETIME_SEC;
           const isCoopNow = (typeof isCoopActive === 'function' && isCoopActive());
           const orbShotClassMult = isNecroOrbMode ? NECRO_ORB_SHOT_DMG_MULT : 1.0;
           let syncedBoltsThisFrame = 0;
@@ -52261,7 +52639,10 @@
               vx: Math.cos(aimAng) * spd, vy: Math.sin(aimAng) * spd,
               radius: 7.5, dmg, color: col,
               pierce: false, isCharged: false, weapon: orb.weapon,
-              life, maxLife: life, hitEnemyIds: new Set(),
+              isOrbBullet: true,
+              life: MAGIC_ORB_BULLET_LIFETIME_SEC,
+              maxLife: MAGIC_ORB_BULLET_LIFETIME_SEC,
+              hitEnemyIds: new Set(),
               isNecroOrbHoming: isNecroOrbMode,
               homingTargetRef: isNecroOrbMode ? assignedTarget : null,
               homingTargetUid: targetSyncId,
@@ -52276,13 +52657,16 @@
               sendCoopPacket({
                 type: 'coop_witch_fx',
                 kind: 'bolt',
+                isOrbBullet: 1,
                 lightGuest: (typeof isCoopGuest === 'function' && isCoopGuest()) ? 1 : 0,
                 homing: isNecroOrbMode ? 1 : 0,
                 tid: targetSyncId,
                 x: Math.round(orb.x), y: Math.round(orb.y),
                 vx: Math.round(Math.cos(aimAng) * spd),
                 vy: Math.round(Math.sin(aimAng) * spd),
-                r: 7.5, col, life: Number(life.toFixed(2)), charged: false
+                r: 7.5, col,
+                life: MAGIC_ORB_BULLET_LIFETIME_SEC,
+                charged: false
               });
             }
           }
@@ -52689,6 +53073,175 @@
       }
     }
 
+
+    // ==================== 259-1. ウルトラ以上 装備武器パーツ＆浮遊オーブ：光のパーティクル演出 ====================
+    const ULTRA_GEAR_SPARKLE_MAX_COUNT = 140;
+    const ultraGearSparkleState = {
+      particles: [],
+      emitAccum: 0
+    };
+
+    function isUltraGearSparkleEnabled(lightMode = false) {
+      if (lightMode) return false;
+      if (typeof settings !== 'undefined' && settings && settings.gfxQuality === 'low') return false;
+      if (game.lightMode === true || game.lowSpecMode === true || game.hitboxOnlyMode === true) return false;
+      if (game.weaponGlow === false || game.weaponGlowEnabled === false) return false;
+      try {
+        const savedGlow = localStorage.getItem('tether_io_weapon_glow');
+        if (savedGlow === '0' || savedGlow === 'false') return false;
+      } catch (e) {}
+      return true;
+    }
+
+    function isUltraOrHigherSparkleGear(item) {
+      if (!item || typeof item !== 'object') return false;
+      if (item.isBossWeapon === true || item.isBossWpn === true || item.isGleipnir === true || item.isSpecial === true) return true;
+      if (typeof isGleipnirItem === 'function' && isGleipnirItem(item)) return true;
+      const t = String(item.type || item.partType || '').toLowerCase();
+      if (t === 'gleipnir' || t.startsWith('boss_')) return true;
+      return Math.floor(Number(item.rarity) || 0) >= 7;
+    }
+
+    // 260-2：ウルトラ以上パーティクルをすべて丸型（円形発光ドット）に統一
+    function getUltraGearSparklePalette(item) {
+      const t = String((item && (item.type || item.partType)) || '').toLowerCase();
+      const rar = Math.floor(Number(item && item.rarity) || 7);
+
+      if (t === 'gleipnir' || (item && item.isGleipnir) || (typeof isGleipnirItem === 'function' && isGleipnirItem(item))) {
+        return { main: '#fef9c3', sub: '#ffffff' };
+      }
+      if (t === 'boss_impossible' || rar >= 9) {
+        return { main: '#ef4444', sub: '#fef08a' };
+      }
+      if (rar === 8 || t === 'boss_end' || t === 'boss_unique') {
+        return { main: '#facc15', sub: '#fef9c3' };
+      }
+      return { main: '#e879f9', sub: '#f5d0fe' };
+    }
+
+    function emitSingleUltraGearSparkle(x, y, baseRadius, item) {
+      if (ultraGearSparkleState.particles.length >= ULTRA_GEAR_SPARKLE_MAX_COUNT) return;
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+
+      const pal = getUltraGearSparklePalette(item);
+      const ang = Math.random() * Math.PI * 2;
+      const dist = (Number(baseRadius) || 12) * (0.45 + Math.random() * 0.85);
+      const driftAng = ang + (Math.random() - 0.5) * 0.8;
+      const spd = 12 + Math.random() * 26;
+      const life = 0.42 + Math.random() * 0.36;
+
+      ultraGearSparkleState.particles.push({
+        x: x + Math.cos(ang) * dist,
+        y: y + Math.sin(ang) * dist,
+        vx: Math.cos(driftAng) * spd,
+        vy: Math.sin(driftAng) * spd - (14 + Math.random() * 22),
+        size: 2.0 + Math.random() * 2.2,
+        color: Math.random() < 0.65 ? pal.main : pal.sub,
+        life,
+        maxLife: life
+      });
+    }
+
+    function updateUltraGearSparkleParticles(dt) {
+      const safeDt = Math.min(0.05, Math.max(0, Number(dt) || 0.016));
+      const list = ultraGearSparkleState.particles;
+
+      for (let i = list.length - 1; i >= 0; i--) {
+        const pt = list[i];
+        pt.life -= safeDt;
+        if (pt.life <= 0) {
+          list.splice(i, 1);
+          continue;
+        }
+        pt.x += pt.vx * safeDt;
+        pt.y += pt.vy * safeDt;
+        pt.vx *= 0.96;
+        pt.vy *= 0.96;
+        pt.rot += safeDt * 2.4;
+      }
+
+      const p = game.player;
+      if (!p || game.phase !== 'playing' || p.isDowned || p.hp <= 0) return;
+      if (typeof isSpectatorIsolated === 'function' && isSpectatorIsolated()) return;
+      if (typeof shouldHidePlayerWeaponsForIntroOrEvent === 'function' && shouldHidePlayerWeaponsForIntroOrEvent()) return;
+      if (!isUltraGearSparkleEnabled(false)) return;
+
+      ultraGearSparkleState.emitAccum += safeDt;
+      if (ultraGearSparkleState.emitAccum < 0.065) return;
+      ultraGearSparkleState.emitAccum = 0;
+
+      const isMagic = (typeof isPlayerInWitchMagicMode === 'function')
+        ? isPlayerInWitchMagicMode(p)
+        : ((typeof isPlayerMagicClass === 'function') && isPlayerMagicClass(p));
+
+      // 1) 魔法職時：装備中の浮遊オーブ＆ボス武器（ensureWitchCombatState().orbs）
+      if (isMagic && typeof ensureWitchCombatState === 'function') {
+        const wc = ensureWitchCombatState();
+        const orbs = wc && Array.isArray(wc.orbs) ? wc.orbs : [];
+        for (let i = 0; i < orbs.length; i++) {
+          const orb = orbs[i];
+          if (!orb || !isUltraOrHigherSparkleGear(orb)) continue;
+          const chance = (Math.floor(Number(orb.rarity) || 7) >= 8 || orb.isBossWpn) ? 0.58 : 0.38;
+          if (Math.random() < chance) {
+            emitSingleUltraGearSparkle(orb.x, orb.y, orb.radius || 11, orb);
+          }
+        }
+        return;
+      }
+
+      // 2) 通常職時：鎖上の装備中ウルトラ以上パーツ＆先端武器（game.chains）
+      const chains = Array.isArray(game.chains) ? game.chains : [];
+      for (let ci = 0; ci < chains.length; ci++) {
+        const c = chains[ci];
+        if (!c || !Array.isArray(c.nodes)) continue;
+        const nodes = c.nodes;
+        for (let ni = 0; ni < nodes.length; ni++) {
+          const nd = nodes[ni];
+          if (!nd || nd.kind !== 'part' || !nd.part || !isUltraOrHigherSparkleGear(nd.part)) continue;
+          const isTip = (ni === nodes.length - 1);
+          const rar = Math.floor(Number(nd.part.rarity) || 7);
+          const chance = isTip ? 0.65 : (rar >= 8 ? 0.52 : 0.34);
+          if (Math.random() < chance) {
+            emitSingleUltraGearSparkle(nd.x, nd.y, nd.radius || (isTip ? 16 : 12), nd.part);
+          }
+        }
+      }
+    }
+
+    // 260-2：すべて丸型（ctx.arc の円形発光ドット）のみで描画
+    function drawUltraGearSparkleParticles(lightMode = false) {
+      if (!isUltraGearSparkleEnabled(lightMode)) return;
+      const list = ultraGearSparkleState.particles;
+      if (list.length === 0) return;
+
+      ctx.save();
+      for (let i = 0; i < list.length; i++) {
+        const pt = list[i];
+        const ratio = Math.max(0, Math.min(1, pt.life / Math.max(0.01, pt.maxLife)));
+        const alpha = Math.sin(ratio * Math.PI);
+        const r = Math.max(0.8, pt.size * (0.55 + ratio * 0.55));
+
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.36));
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r * 1.85, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.92));
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.96));
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     function drawWitchMagicCombatEffects(lightMode = false) {
       const wc = ensureWitchCombatState();
       const p = game.player;
@@ -52711,6 +53264,14 @@
 
         ctx.save();
         ctx.translate(mb.x, mb.y);
+        // 260-3：浮遊オーブ弾が消滅する前の 0.45秒間、不透明度を 1.0 → 0.0 へ滑らかにフェードアウト
+        if (mb.isOrbBullet || (Number(mb.maxLife) >= 1.5 && Number(mb.life) < MAGIC_ORB_BULLET_FADE_OUT_SEC)) {
+          const remLife = Math.max(0, Number(mb.life) || 0);
+          if (remLife < MAGIC_ORB_BULLET_FADE_OUT_SEC) {
+            const fadeAlpha = Math.max(0, Math.min(1, remLife / MAGIC_ORB_BULLET_FADE_OUT_SEC));
+            ctx.globalAlpha *= fadeAlpha;
+          }
+        }
         const skipGlow = lightMode || !!mb.isLightGuestFx;
         if (!skipGlow && typeof drawGlowCircle === 'function') {
           drawGlowCircle(0, 0, mb.radius * (mb.isCharged ? 2.4 : 1.9), mb.color || '#e879f9', mb.isCharged ? 0.52 : 0.36);
@@ -59246,7 +59807,10 @@
       rEl.style.display = rarBadgeText ? '' : 'none';
       rEl.style.background = rar.glow;
       rEl.style.color = '#060a14';
-      document.getElementById('tt-stats').textContent = `基礎威力: ${scaledDmg} (×${effMult.toFixed(2)}) ・ 重さ: ${def.weightLabel} ・ 質量: ${(def.mass * (1 + Math.min(8, part.rarity) * 0.14)).toFixed(1)}`;
+      const actualAtkVal = (typeof calcActualDisplayPowerForItem === 'function')
+        ? calcActualDisplayPowerForItem(part, game.player)
+        : scaledDmg;
+      document.getElementById('tt-stats').textContent = `⚔️ 攻撃力: ${actualAtkVal.toLocaleString()} ・ 重さ: ${def.weightLabel} ・ 質量: ${(def.mass * (1 + Math.min(8, part.rarity) * 0.14)).toFixed(1)}`;
       document.getElementById('tt-craft').textContent = craftText;
       document.getElementById('tt-craft').style.color = (isGleip || (nextRar && owned >= need)) ? '#fde047' : '#94a3b8';
       document.getElementById('tt-desc').textContent = def.desc;
@@ -59261,7 +59825,7 @@
         bagPanel.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
             <strong style="color:#fff;font-size:13.5px">${def.icon} ${prefixHtml}${nameSpan}</strong>
-            <span style="font-size:11px;color:#7dd3fc;font-weight:800">基礎威力 ${scaledDmg} / 重さ:${def.weightLabel} / ${craftText}</span>
+            <span style="font-size:11px;color:#7dd3fc;font-weight:800">⚔️ 攻撃力: ${actualAtkVal.toLocaleString()} / 重さ:${def.weightLabel} / ${craftText}</span>
           </div>
           <div style="font-size:11.5px;color:#cbd5e1;line-height:1.45">${def.desc}</div>
         `;
@@ -60693,6 +61257,7 @@
         drawSecretMagicCastAndBurstOverlays(false);
         drawHolyWizardHealAura(false);
         drawWitchMagicCombatEffects(false);
+        drawUltraGearSparkleParticles(false);
         if (typeof drawNecroSummonSystem === 'function') drawNecroSummonSystem(false);
         ctx.save();
         if (game.spectatorMode) {
@@ -67218,6 +67783,7 @@
               updatePlayerAndChains(stepDt);
               updateHolyWizardHealAura(stepDt);
               updateWitchMagicCombat(stepDt);
+              updateUltraGearSparkleParticles(stepDt);
               if (typeof updateSecretMagicRuntime === 'function') updateSecretMagicRuntime(stepDt);
               if (typeof updateNecroSummonSystem === 'function') updateNecroSummonSystem(stepDt);
               if (typeof updateRemoteImpossibleSummonCircleOnGuest === 'function') updateRemoteImpossibleSummonCircleOnGuest(stepDt);
@@ -75264,14 +75830,16 @@
       if (pkt.type === 'coop_witch_fx') {
         const wc = ensureWitchCombatState();
         if (pkt.kind === 'bolt') {
+          const syncedLife = Math.max(0.1, safeNum(pkt.life, MAGIC_ORB_BULLET_LIFETIME_SEC));
           wc.magicBullets.push({
             x: safeNum(pkt.x, 0), y: safeNum(pkt.y, 0),
             vx: safeNum(pkt.vx, 0), vy: safeNum(pkt.vy, 0),
             radius: Math.max(6, safeNum(pkt.r, 10)),
             dmg: 0, color: pkt.col || '#e879f9',
             pierce: !!pkt.charged, isCharged: !!pkt.charged,
-            life: Math.max(0.1, safeNum(pkt.life, 1.0)),
-            maxLife: Math.max(0.1, safeNum(pkt.life, 1.0)),
+            isOrbBullet: !!pkt.isOrbBullet,
+            life: syncedLife,
+            maxLife: syncedLife,
             isRemoteVisualOnly: true,
             isLightGuestFx: !!pkt.lightGuest,
             isNecroOrbHoming: !!pkt.homing,
@@ -76963,12 +77531,6 @@
 })();
 </script>
 
-
-  <!-- 258-6：左下「📖 図鑑」HUDボタン（インベントリHUDボタンのすぐ上） -->
-  <button id="bestiary-hud-btn" class="hidden" type="button" title="生物図鑑を開く（討伐数・ステータス・ドロップ率）">
-    <span>📖 図鑑</span>
-    <span id="bestiary-hud-count" class="bestiary-hud-count">0/0</span>
-  </button>
 
   <!-- 258-6：「📖 生物図鑑」モーダル（ヘッダー＆閉じるボタンは上部固定） -->
   <div id="bestiary-modal" class="hidden" role="dialog" aria-modal="true" aria-label="生物図鑑">
