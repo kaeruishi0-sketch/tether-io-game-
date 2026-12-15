@@ -11710,6 +11710,378 @@
       flex-shrink: 0 !important;
       pointer-events: auto !important;
     }
+
+    /* ==================== 258-5-①. 全モーダル・全パネル：固定ヘッダーの上飛び出し・見切れ完全修正 ==================== */
+    #bag-modal .bag-header,
+    #bag-modal .modal-header,
+    #magic-bag-modal .magic-bag-header,
+    #dev-panel .dev-head,
+    #settings-panel .dev-head,
+    #settings-modal .dev-head,
+    #settings-modal .modal-header,
+    #tree-modal .tree-header,
+    #tree-modal .modal-header,
+    #skill-tree-modal .tree-header,
+    #skill-tree-modal .modal-header,
+    #role-tree-modal .role-modal-header,
+    #role-tree-modal .modal-header,
+    #merchant-modal .merchant-modal-header,
+    #refinery-modal .merchant-modal-header,
+    #forbidden-exchange-modal .merchant-modal-header,
+    #ancient-archive-modal .merchant-modal-header,
+    #bestiary-modal .bestiary-header,
+    #coop-modal .modal-header,
+    #multi-modal .modal-header,
+    #coop-lobby-modal .modal-header,
+    .sticky-modal-header {
+      position: sticky !important;
+      top: 0 !important;
+      margin-top: 0 !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      z-index: 30 !important;
+      flex-shrink: 0 !important;
+      padding: 10px 14px !important;
+      border-radius: 10px !important;
+      background: rgba(10, 16, 32, 0.98) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid rgba(148, 163, 184, 0.34) !important;
+      box-shadow: 0 6px 16px rgba(2, 6, 23, 0.72) !important;
+      box-sizing: border-box !important;
+    }
+
+    /* ==================== 258-5-②. インベントリ右側：鎖スロット内のアイテム名文字潰れ修正 ==================== */
+    .bag-chain-slots .slot-card {
+      min-height: 78px !important;
+      height: auto !important;
+      padding: 22px 4px 6px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      overflow: visible !important;
+      box-sizing: border-box !important;
+    }
+    .bag-chain-slots .slot-card .slot-icon,
+    .bag-chain-slots .slot-card .part-icon {
+      font-size: 18px !important;
+      line-height: 1.1 !important;
+      flex-shrink: 0 !important;
+    }
+    .bag-chain-slots .slot-card .slot-name {
+      font-size: 10.5px !important;
+      line-height: 1.25 !important;
+      font-weight: 800 !important;
+      text-align: center !important;
+      white-space: normal !important;
+      word-break: keep-all !important;
+      overflow-wrap: anywhere !important;
+      max-width: 100% !important;
+      overflow: visible !important;
+    }
+
+    /* ==================== 258-6. 「📖 生物図鑑」HUDボタン・モーダル・グリッド・ホバーツールチップ ==================== */
+    #bestiary-hud-btn {
+      position: fixed;
+      left: 14px;
+      bottom: 161px;
+      min-width: 148px;
+      height: 40px;
+      z-index: 4125;
+      padding: 0 13px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(56, 189, 248, 0.78);
+      background: linear-gradient(90deg, rgba(14, 30, 62, 0.94), rgba(24, 20, 56, 0.94));
+      color: #e0f2fe;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-sizing: border-box;
+      box-shadow: 0 4px 14px rgba(2, 6, 23, 0.72);
+      transition: transform 0.12s ease, filter 0.14s ease;
+      pointer-events: auto;
+    }
+    #bestiary-hud-btn:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
+    #bestiary-hud-btn.hidden {
+      display: none !important;
+    }
+    .bestiary-hud-count {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(2, 132, 199, 0.35);
+      border: 1px solid rgba(125, 211, 252, 0.75);
+      color: #bae6fd;
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    body.alpha-cutscene-hud-hidden #bestiary-hud-btn,
+    body.st110-rescue-hud-hidden #bestiary-hud-btn,
+    body.mystery80-lab-event-active #bestiary-hud-btn {
+      display: none !important;
+    }
+
+    #bestiary-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 7650 !important;
+      background: rgba(5, 8, 22, 0.84);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: safe center;
+      justify-content: center;
+      padding: 12px;
+      box-sizing: border-box;
+      pointer-events: auto;
+    }
+    #bestiary-modal.hidden {
+      display: none !important;
+    }
+    .bestiary-modal-card {
+      width: min(1180px, calc(100vw - 24px));
+      max-height: 92vh;
+      overflow-y: auto;
+      overflow-x: clip;
+      padding: 14px 16px 18px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(12, 18, 36, 0.98), rgba(8, 12, 26, 0.98));
+      border: 2px solid rgba(56, 189, 248, 0.75);
+      box-shadow: 0 0 42px rgba(14, 165, 233, 0.28), 0 18px 46px rgba(0, 0, 0, 0.92);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-sizing: border-box;
+    }
+    .bestiary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .bestiary-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #e0f2fe;
+      letter-spacing: 0.04em;
+    }
+    .bestiary-progress-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(14, 116, 144, 0.35);
+      border: 1px solid rgba(56, 189, 248, 0.72);
+      color: #bae6fd;
+      font-size: 11px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .bestiary-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .bestiary-matrix {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 820px;
+    }
+    .bestiary-col-headers,
+    .bestiary-species-row {
+      display: grid;
+      grid-template-columns: 168px repeat(10, minmax(62px, 1fr));
+      gap: 5px;
+      align-items: stretch;
+    }
+    .bestiary-col-head-cell {
+      padding: 5px 4px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.30);
+      font-size: 10px;
+      font-weight: 900;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bestiary-species-label {
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+    }
+    .bestiary-species-name {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bestiary-species-sub {
+      font-size: 9.5px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bestiary-cell {
+      position: relative;
+      height: 66px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(148, 163, 184, 0.30);
+      background: rgba(15, 23, 42, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.12s ease, box-shadow 0.12s ease;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .bestiary-cell:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.16);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.42);
+      z-index: 2;
+    }
+    .bestiary-cell.is-na {
+      background: rgba(2, 6, 23, 0.42);
+      border-style: dashed;
+      border-color: rgba(71, 85, 105, 0.24);
+      cursor: default;
+      pointer-events: none;
+    }
+    .bestiary-cell.is-undiscovered {
+      background: rgba(9, 13, 28, 0.90) !important;
+      border-color: rgba(71, 85, 105, 0.45) !important;
+    }
+    .bestiary-cell.is-undiscovered canvas {
+      filter: brightness(0.14) contrast(1.4);
+      opacity: 0.55;
+    }
+    .bestiary-cell-qmark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: rgba(148, 163, 184, 0.72);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+    }
+    .bestiary-cell-count {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      padding: 0 4px;
+      border-radius: 5px;
+      background: rgba(2, 6, 23, 0.82);
+      color: #f8fafc;
+      font-size: 9.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
+      pointer-events: none;
+    }
+    #bestiary-tooltip {
+      position: fixed;
+      z-index: 9820;
+      width: min(330px, calc(100vw - 20px));
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(7, 11, 24, 0.97);
+      border: 1.5px solid rgba(56, 189, 248, 0.82);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.92), 0 0 20px rgba(56, 189, 248, 0.25);
+      color: #f8fafc;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-sizing: border-box;
+    }
+    #bestiary-tooltip.hidden {
+      display: none !important;
+    }
+    .btip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.26);
+      padding-bottom: 5px;
+    }
+    .btip-name {
+      font-size: 13.5px;
+      font-weight: 900;
+    }
+    .btip-rar-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid currentColor;
+      white-space: nowrap;
+    }
+    .btip-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+    .btip-desc {
+      font-size: 10.5px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+    .btip-drops-title {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #7dd3fc;
+      border-top: 1px solid rgba(148, 163, 184, 0.24);
+      padding-top: 5px;
+    }
+    .btip-drops-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .btip-drop-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .btip-drop-rate {
+      color: #fef08a;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
   </style>
   <!-- PeerJS (WebRTC P2P 2人協力プレイ用) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -14005,6 +14377,37 @@
         mass: 1.9, radius: 20, baseDmg: 14, knockback: 1.5, color: '#22d3ee', weightLabel: '重',
         desc: '敵の弾を高威力レーザーとして弾き返す防御シールド！根元〜中間に置くと弾幕戦が劇的に楽に。'
       },
+      tesla: {
+        id: 'tesla', name: 'テスラコイル', en: 'Tesla Coil', icon: '⚡',
+        mass: 1.05, radius: 16, baseDmg: 13, knockback: 0.70, color: '#38bdf8', weightLabel: '軽',
+        desc: '命中時に周囲の敵へ連鎖電撃を放つ集団戦パーツ。高レアほど連鎖数・範囲・威力UP（Ul〜Unで微感電スロウ付与）。'
+      },
+      anchor: {
+        id: 'anchor', name: 'ヘビーアンカー', en: 'Heavy Anchor', icon: '⚓',
+        mass: 3.10, radius: 21, baseDmg: 28, knockback: 2.30, color: '#64748b', weightLabel: '超重',
+        desc: '全パーツ中最重の重錨。低速時は威力低下するが、高速スイング・右クリック解放時は超火力＆甲羅破壊力UP！高レアで着弾重力パルス発生。'
+      },
+      hook: {
+        id: 'hook', name: 'グラップルフック', en: 'Grapple Hook', icon: '🪝',
+        mass: 1.15, radius: 16, baseDmg: 14, knockback: -1.35, color: '#f59e0b', weightLabel: '軽',
+        desc: '通常敵を軌道側へ引き寄せ、ボス命中時は自機が急速接近する間合い制御パーツ。高レアで被ダメ増加デバフ＆接近ガード付与。'
+      },
+      frost: {
+        id: 'frost', name: 'フロストコア', en: 'Frost Core', icon: '❄️',
+        mass: 1.35, radius: 17, baseDmg: 13, knockback: 0.90, color: '#67e8f9', weightLabel: '中',
+        desc: '命中した敵へ冷気（移動速度低下＆攻撃間隔延長）を付与。高レアほど効果強化＆冷気中の敵撃破で氷片飛散！'
+      },
+      fang: {
+        id: 'fang', name: 'リーチファング', en: 'Leech Fang', icon: '🩸',
+        mass: 1.25, radius: 16, baseDmg: 16, knockback: 0.85, color: '#f43f5e', weightLabel: '中',
+        desc: '命中時にHPを吸収する吸血牙。レアリティごとに基礎回復量（2〜70HP）＆割合回復が進化（1秒上限：最大HPの3%）。'
+      },
+      phantom_blade: {
+        id: 'phantom_blade', name: '残像刃', en: 'Phantom Blade', icon: '⚔️',
+        mass: 1.15, radius: 17, baseDmg: 17, knockback: 0.75, color: '#c084fc', weightLabel: '軽',
+        isWraithExclusive: true,
+        desc: '【斬鉄の処刑刃・限定ドロップ】高速命中時に光の残像が時間差で追撃斬撃！S〜M以上で2連撃、Ul〜Unで会心率バフ付与。'
+      },
       dev_onepunch: {
         id: 'dev_onepunch', name: 'デバッグ滅殺球', en: 'One-Punch Core', icon: '👊',
         mass: 1.6, radius: 22, baseDmg: 999999999, knockback: 2.5, color: '#fef08a', weightLabel: '特',
@@ -14061,7 +14464,49 @@
         desc: '魔法職の根元枠に装備。上級魔法を含む全魔法が使用可能になり、魔法攻撃力 +100%。'
       }
     };
-    const PART_KEYS = Object.keys(PART_TYPES).filter(k => !PART_TYPES[k].isBossWeapon && !PART_TYPES[k].isDevOnly && !PART_TYPES[k].isDevWeapon && !PART_TYPES[k].isGleipnir && !PART_TYPES[k].isMagicEquip);
+    const PART_KEYS = Object.keys(PART_TYPES).filter(k => !PART_TYPES[k].isBossWeapon && !PART_TYPES[k].isDevOnly && !PART_TYPES[k].isDevWeapon && !PART_TYPES[k].isGleipnir && !PART_TYPES[k].isMagicEquip && !PART_TYPES[k].isWraithExclusive);
+
+    // ==================== 257.2: モンスター別ドロップ紐付けテーブル ＆ 武器レアリティ進化ヘルパー ====================
+    const ENEMY_DROP_TABLE = {
+      swarm:  ['saw', 'spring', 'splitter'],
+      shell:  ['anchor', 'mace', 'shield'],
+      sniper: ['bomb', 'thruster', 'magnet'],
+      leech:  ['fang', 'hook'],
+      spark:  ['tesla', 'thruster', 'magnet'],
+      cryo:   ['frost', 'shield', 'anchor']
+    };
+
+    const FANG_BASE_HEAL_BY_RARITY = [2, 3, 5, 8, 12, 18, 28, 45, 70];
+    const FANG_PCT_HEAL_BY_RARITY  = [0.002, 0.0025, 0.003, 0.0035, 0.004, 0.0045, 0.005, 0.0055, 0.006];
+    const FANG_CD_BY_RARITY        = [0.75, 0.72, 0.68, 0.65, 0.60, 0.55, 0.50, 0.45, 0.40];
+    const WRAITH_MIN_UNLOCK_STAGE  = 30;
+
+    function getWeaponEvoTier(rarity) {
+      const r = Math.max(0, Math.min(8, Math.floor(Number(rarity) || 0)));
+      if (r >= 7) return 3; // Ul〜Un
+      if (r >= 5) return 2; // S〜M
+      if (r >= 3) return 1; // E〜L
+      return 0;             // C〜R
+    }
+
+    function pickWeaponTypeForEnemy(sourceEnemy) {
+      if (sourceEnemy && sourceEnemy.type && ENEMY_DROP_TABLE[sourceEnemy.type]) {
+        const pool = ENEMY_DROP_TABLE[sourceEnemy.type];
+        const picked = pickWeightedDropEntry(pool);
+        if (picked) return picked;
+      }
+      return pickWeightedDropEntry(PART_KEYS) || PART_KEYS[0];
+    }
+
+    function ensureDelayedWeaponFxArray() {
+      if (!Array.isArray(game.delayedWeaponFx)) game.delayedWeaponFx = [];
+      return game.delayedWeaponFx;
+    }
+
+    function ensureGroundZonesArray() {
+      if (!Array.isArray(game.groundZones)) game.groundZones = [];
+      return game.groundZones;
+    }
 
     // Diep.io風 7種基本スキル定義（キー1〜7）
     const SKILLS = [
@@ -15522,6 +15967,7 @@
       const lv = Math.max(1, Math.floor(Number(level) || 1));
       if (lv >= 10 && lv <= 50) return 2.0;
       if (lv >= 51 && lv <= 100) return 3.0;
+      if (lv >= 161) return 2.0; // 258-3：Lv.161以降は必要経験値数を2倍に引き上げ
       return 1.0;
     }
 
@@ -16308,7 +16754,9 @@
         localStorage.removeItem(SECRET_MAGIC_UNLOCKED_KEY);
         localStorage.removeItem(STAGE150_CLEARED_ARCHIVE_KEY);
         localStorage.removeItem(CHAIN_HITSTOP_SETTING_KEY);
+        localStorage.removeItem(BESTIARY_STORAGE_KEY);
       } catch (e) {}
+      if (typeof loadBestiaryData === 'function') loadBestiaryData();
       if (typeof setChainHitStopEnabled === 'function') setChainHitStopEnabled(true, true);
       if (typeof closeLabCoopIntroGuide === 'function') closeLabCoopIntroGuide();
       game.secretMagicUnlocked = false;
@@ -17582,13 +18030,20 @@
               isSpringSeg: isSpring,
               rotAngle: 0,
               bombCd: 0,
-              bombMaxCd: Math.max(1.2, 3.6 - part.rarity * 0.25),
+              bombMaxCd: Math.max(0.95, (3.6 - part.rarity * 0.25) * ([1.0, 0.90, 0.80, 0.70][getWeaponEvoTier(part.rarity)] || 1.0)),
+              teslaCd: 0,
+              hookCd: 0,
+              fangCd: 0,
+              reflectClearCd: 0,
               hitCds: new Map(),
               subBalls: null
             };
 
             if (part.type === 'splitter') {
-              partNode.subBalls = [-1, 1].map(side => {
+              const spTier = getWeaponEvoTier(part.rarity);
+              const sides = spTier >= 3 ? [-1, 0, 1] : [-1, 1];
+              const sbRadMult = spTier >= 2 ? 1.18 : 1.0;
+              partNode.subBalls = sides.map(side => {
                 const sa = baseAng + side * 0.85;
                 const sx = px + Math.cos(sa) * 44;
                 const sy = py + Math.sin(sa) * 44;
@@ -17596,7 +18051,7 @@
                   side,
                   x: sx, y: sy, oldX: sx, oldY: sy, prevX: sx, prevY: sy,
                   vx: 0, vy: 0, speed: 0,
-                  radius: 11 * rar.sizeMult,
+                  radius: 11 * rar.sizeMult * sbRadMult,
                   mass: 0.9 * (1 + part.rarity * 0.12),
                   restDist: 44,
                   rar, part,
@@ -19269,6 +19724,10 @@
 
           if (n.kind === 'part') {
             if (n.bombCd > 0) n.bombCd = Math.max(0, n.bombCd - dt);
+            if (n.teslaCd > 0) n.teslaCd = Math.max(0, n.teslaCd - dt);
+            if (n.hookCd > 0) n.hookCd = Math.max(0, n.hookCd - dt);
+            if (n.fangCd > 0) n.fangCd = Math.max(0, n.fangCd - dt);
+            if (n.reflectClearCd > 0) n.reflectClearCd = Math.max(0, n.reflectClearCd - dt);
             for (const [eid, cd] of n.hitCds.entries()) {
               if (cd - dt <= 0) n.hitCds.delete(eid);
               else n.hitCds.set(eid, cd - dt);
@@ -19277,8 +19736,10 @@
             if (n.part.type === 'thruster' || n.part.type === 'blaster') {
               const rx = n.x - p.x, ry = n.y - p.y, rd = Math.hypot(rx, ry) || 1;
               const tx = -ry / rd, ty = rx / rd;
-              // ブラスター／スラスターの鎖回転速度上昇効果を2倍に強化
-              const thrust = Math.min(4.0, 1.44 * (1 + n.part.rarity * 0.18)) * (isReeling ? 0.45 : 1.0);
+              const thTier = getWeaponEvoTier(n.part.rarity);
+              const thEvoMult = [1.0, 1.15, 1.30, 1.45][thTier] || 1.0;
+              const dashBoostMult = (thTier >= 3 && p.dashSnapTimer > 0) ? 1.25 : 1.0;
+              const thrust = Math.min(5.2, 1.44 * (1 + n.part.rarity * 0.18) * thEvoMult * dashBoostMult) * (isReeling ? 0.45 : 1.0);
               n.x += tx * thrust;
               n.y += ty * thrust;
               n.rotAngle = Math.atan2(ty, tx);
@@ -19298,7 +19759,7 @@
               !(typeof isPlayerMagicClass === 'function' && isPlayerMagicClass(p)) &&
               !(typeof isMysteryEquipSealedNow === 'function' && isMysteryEquipSealedNow())
             ) {
-              const r = 260 + n.part.rarity * 80;
+              const r = Math.round((260 + n.part.rarity * 80) * 1.3);
               const pw = 1 + n.part.rarity * 0.45;
               magnetEntries.push({ range: r, power: pw });
             }
@@ -19353,7 +19814,10 @@
 
             let diff;
             if (isSpring) {
-              const maxStretch = targetDist * (isReeling ? 1.12 : 1.52);
+              const spPart = (a.part && a.part.type === 'spring') ? a.part : (b.part && b.part.type === 'spring' ? b.part : null);
+              const spEvoTier = spPart ? getWeaponEvoTier(spPart.rarity) : 0;
+              const spExtra = [0, 0.12, 0.24, 0.35][spEvoTier] || 0;
+              const maxStretch = targetDist * (isReeling ? 1.12 : (1.52 + spExtra));
               if (d > maxStretch) {
                 diff = (d - maxStretch) / d;
               } else {
@@ -19959,6 +20423,8 @@
           pushBatch('shell', 1 + Math.floor(stage / 5), 1.4, false);
           pushBatch('sniper', 1 + Math.floor(stage / 5), 1.2, false);
           pushBatch('leech', 1 + Math.floor(stage / 6), 1.2, false);
+          if (stage >= 5) pushBatch('spark', 1 + Math.floor((stage - 5) / 8), 1.15, false);
+          if (stage >= 12) pushBatch('cryo', 1 + Math.floor((stage - 12) / 10), 1.35, false);
           if (w === 0) pushBatch('swarm', 3 + Math.min(4, Math.floor(stage / 4)), 1.0, false);
         }
 
@@ -20398,6 +20864,11 @@
           if (t && isNormalMobTypeForEx10x(t)) poolSet.add(t);
         }
       }
+
+      // 258-2：ステージ5以降はスパークドローン（spark）、ステージ12以降はフロストゴーレム（cryo）を
+      //        上限なしでEXステージ含む全高難易度帯の抽選候補へ確実に保持する
+      if (st >= 5) poolSet.add('spark');
+      if (st >= 12) poolSet.add('cryo');
 
       return Array.from(poolSet);
     }
@@ -22205,7 +22676,19 @@
 
       const stHp = (1 + (stage - 1) * 0.11) * rar.enemyHp;
       const stDmg = (1 + (stage - 1) * 0.07) * rar.enemyDmg;
-      const isNormalSpawn = (type === 'swarm' || type === 'shell' || type === 'sniper' || type === 'leech');
+      // 257.2：ステージ30以降、通常敵スポーン時に1%の確率で希少強敵「斬鉄の処刑刃（wraith）」へ置換
+      const isBaseNormalCandidate = (type === 'swarm' || type === 'shell' || type === 'sniper' || type === 'leech' || type === 'spark' || type === 'cryo');
+      if (
+        isBaseNormalCandidate &&
+        stage >= WRAITH_MIN_UNLOCK_STAGE &&
+        !opener &&
+        !(opts && opts.isSplitClone) &&
+        !(opts && opts.noWraithReplace) &&
+        Math.random() < 0.01
+      ) {
+        type = 'wraith';
+      }
+      const isNormalSpawn = (type === 'swarm' || type === 'shell' || type === 'sniper' || type === 'leech' || type === 'spark' || type === 'cryo');
       const rarXpMult = getEnemyRarityXpMult(rarity, isNormalSpawn);
       const stXp = (getStageXpMult(stage) * rarXpMult) / 1000;
       const sizeScale = rar.enemySize;
@@ -22297,6 +22780,67 @@
           spitCd: 2.6 + Math.random() * 1.5,
           dropChance: 0.52
         });
+      } else if (type === 'spark') {
+        Object.assign(base, {
+          name: 'スパークドローン',
+          radius: 17 * sizeScale,
+          hp: Math.round(130 * stHp),
+          maxHp: Math.round(130 * stHp),
+          dmg: Math.round(14 * stDmg),
+          speed: 192 + Math.min(72, stage * 4.2 + rarity * 5),
+          mass: 1.05 * sizeScale,
+          xpVal: +(30 * stXp).toFixed(4),
+          color: '#38bdf8',
+          orbitSign: Math.random() < 0.5 ? 1 : -1,
+          zapCd: 1.6 + Math.random() * 1.0,
+          zapTelegraph: 0,
+          zapAng: 0,
+          dropChance: 0.56
+        });
+      } else if (type === 'cryo') {
+        Object.assign(base, {
+          name: 'フロストゴーレム',
+          radius: 23 * sizeScale,
+          hp: Math.round(175 * stHp),
+          maxHp: Math.round(175 * stHp),
+          dmg: Math.round(16 * stDmg),
+          speed: 88 + Math.min(40, stage * 2.8),
+          mass: 2.6 * sizeScale,
+          xpVal: +(34 * stXp).toFixed(4),
+          color: '#67e8f9',
+          frostFieldCd: 2.8 + Math.random() * 1.4,
+          frostAuraRadius: 112 + Math.min(44, rarity * 6),
+          dropChance: 0.58
+        });
+      } else if (type === 'wraith') {
+        const wRad = 26 * Math.min(1.38, sizeScale);
+        const wOrbs = [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].map(a => ({
+          ang: a, dist: wRad + 44, radius: 11,
+          x: x + Math.cos(a) * (wRad + 44), y: y + Math.sin(a) * (wRad + 44)
+        }));
+        Object.assign(base, {
+          name: '斬鉄の処刑刃',
+          isRareWraith: true,
+          radius: wRad,
+          hp: Math.round(145 * stHp * 4.0),
+          maxHp: Math.round(145 * stHp * 4.0),
+          dmg: Math.round(19 * stDmg),
+          speed: 205 + Math.min(75, stage * 3.5),
+          mass: 2.8 * sizeScale,
+          xpVal: +(32 * stXp * 8.0).toFixed(4),
+          color: '#a855f7',
+          wraithState: 'stalk',
+          wraithTimer: 1.0,
+          wraithDashLeft: 0,
+          wraithDashDirX: 1,
+          wraithDashDirY: 0,
+          wraithSlashCd: 1.8,
+          wraithOrbs: wOrbs,
+          dropChance: 1.0
+        });
+        SFX.warnCharge();
+        spawnShockwave(x, y, 160, '#c084fc', 5.5);
+        addFloatText(x, y - wRad - 22, `⚔️ 【希少強敵】${rar.jp}斬鉄の処刑刃 出現!!`, '#e879f9', 18);
       } else if (type === 'midboss') {
         const isSummoned = !!opts.summonVariant;
         const variant = opts.summonVariant || 'standard';
@@ -22547,7 +23091,7 @@
       }
 
       // 通常モンスタースポーン時：1%の確率で「突然変異（MUTANT）」個体として出現
-      const isNormalMob = (type === 'swarm' || type === 'shell' || type === 'sniper' || type === 'leech');
+      const isNormalMob = (type === 'swarm' || type === 'shell' || type === 'sniper' || type === 'leech' || type === 'spark' || type === 'cryo');
       // ミシック(rarity >= 6)以上の遠距離通常敵は2体に1体（50%）で偏差撃ちAIを付与
       if ((type === 'sniper' || type === 'leech') && rarity >= 6) {
         base.useLeadShot = Math.random() < 0.5;
@@ -22959,7 +23503,9 @@
       const p = game.player;
       bombNode.bombCd = bombNode.bombMaxCd;
 
-      const blastR = 136 + bombNode.part.rarity * 14;
+      const bTier = getWeaponEvoTier(bombNode.part.rarity);
+      const bRangeMult = [1.0, 1.15, 1.30, 1.45][bTier] || 1.0;
+      const blastR = Math.round((136 + bombNode.part.rarity * 14) * bRangeMult);
       const blastDmg = Math.round(46 * getWeaponRarityAtkMult(bombNode.part.rarity) * p.torque);
 
       SFX.explosion();
@@ -23000,6 +23546,32 @@
           addFloatText(e.x, e.y - 20, `${armorRes.dmg}`, '#fb923c', 14);
           if (e.hp <= 0) killEnemy(e);
         }
+      }
+      // 257.2：爆弾 S〜M以上で1.5s燃焼床生成 / Ul〜Unで0.35s後に2段階連鎖爆発(40%)
+      if (bTier >= 2) {
+        ensureGroundZonesArray().push({
+          kind: 'burn_floor',
+          fromPlayer: true,
+          x: bombNode.x,
+          y: bombNode.y,
+          radius: Math.round(blastR * 0.72),
+          life: 1.5,
+          maxLife: 1.5,
+          tickCd: 0.25,
+          dmg: Math.max(1, Math.round(blastDmg * 0.14)),
+          rarity: bombNode.part.rarity
+        });
+      }
+      if (bTier >= 3) {
+        ensureDelayedWeaponFxArray().push({
+          kind: 'bomb_chain',
+          x: bombNode.x,
+          y: bombNode.y,
+          delay: 0.35,
+          radius: Math.round(blastR * 0.85),
+          dmg: Math.max(1, Math.round(blastDmg * 0.40)),
+          rarity: bombNode.part.rarity
+        });
       }
     }
 
@@ -23914,10 +24486,32 @@
       const effectiveRarMult = (part.rarity === BOSS_RARITY_ID || def.isBossWeapon)
         ? getWeaponRarityAtkMult(7)
         : getWeaponRarityAtkMult(part.rarity);
-      let rawDmg = (def.baseDmg * (isSubBall ? 0.58 : 0.92) + kinEnergy) * effectiveRarMult * p.torque;
+      const evoTier = getWeaponEvoTier(part.rarity);
+      let subBallMult = 0.58;
+      if (isSubBall) {
+        subBallMult = evoTier >= 2 ? 0.58 * 1.20 : (evoTier >= 1 ? 0.58 * 1.10 : 0.58);
+      }
+      let rawDmg = (def.baseDmg * (isSubBall ? subBallMult : 0.92) + kinEnergy) * effectiveRarMult * p.torque;
       if (isTip) rawDmg *= p.tipBonus;
       if (isDashSnap) rawDmg *= 1.32;
       if (isSaw) rawDmg *= 0.62;
+      // 257.2：ヘビーアンカー速度・解放倍率
+      if (!isSubBall && part.type === 'anchor') {
+        const isHighAnchor = speed > 9.5 || input.rightDown || input.shiftDown;
+        if (isHighAnchor) {
+          rawDmg *= ([1.25, 1.35, 1.45, 1.55][evoTier] || 1.25);
+        } else {
+          rawDmg *= (evoTier >= 3 ? 0.85 : 0.75);
+        }
+      }
+      // 257.2：スプリング最大伸長スナップ進化ボーナス
+      if (!isSubBall && part.type === 'spring' && evoTier >= 2 && (isSmash || isDashSnap)) {
+        rawDmg *= (evoTier >= 3 ? 1.25 : 1.15);
+      }
+      // 257.2：グラップルフック被ダメ増加デバフ適用
+      if (enemy._hookVulnTimer > 0 && enemy._hookVulnMult > 1.0) {
+        rawDmg *= enemy._hookVulnMult;
+      }
 
       const titanLv = p.skills.titan_breaker || 0;
       const isBossTarget = enemy.type === 'boss' || enemy.type === 'midboss' || enemy.type === 'ultraboss' || enemy.type === 'uniqueboss' || enemy.type === 'impossibleboss';
@@ -23928,12 +24522,15 @@
       const isMagicNoTipCrit = (typeof isPlayerMagicClass === 'function' && isPlayerMagicClass(p));
       const critLv = isMagicNoTipCrit ? 0 : (p.skills.crit_execution || 0);
       const apexLv = isMagicNoTipCrit ? 0 : (p.skills.apex_overlord || 0);
-      const critChance = critLv * 0.16 + apexLv * 0.06;
+      const critChance = critLv * 0.16 + apexLv * 0.06 + ((p && p._phantomCritTimer > 0) ? 0.08 : 0);
       const isExecCrit = isTip && (critLv > 0 || apexLv > 0) && Math.random() < critChance;
       if (isExecCrit) rawDmg *= (1.75 + apexLv * 0.25);
 
       if (enemy.type === 'shell' && enemy.armored) {
-        const breakThreshold = isDashSnap ? 9.5 : 11.8;
+        const isAnchorPart = !isSubBall && part.type === 'anchor';
+        const isMacePart = !isSubBall && part.type === 'mace';
+        const shellBonusMult = isAnchorPart ? (evoTier >= 1 ? 2.2 : 1.8) : (isMacePart && evoTier >= 1 ? 1.25 : 1.0);
+        const breakThreshold = (isDashSnap ? 9.5 : 11.8) / Math.sqrt(shellBonusMult);
         if (speed * Math.sqrt(mass) >= breakThreshold) {
           enemy.armored = false;
           enemy.stunTimer = 1.6;
@@ -24080,7 +24677,8 @@
         if (isOnePunch) game._bypassBossCap = false;
       }
       enemy.hitFlash = 0.14;
-      hitCds.set(enemy.uid, getEffectiveEnemyHitCooldown(isSaw ? 0.13 : 0.22, attackCtx));
+      const sawBaseCd = [0.13, 0.117, 0.106, 0.097][evoTier] || 0.13;
+      hitCds.set(enemy.uid, getEffectiveEnemyHitCooldown(isSaw ? sawBaseCd : 0.22, attackCtx));
 
       const dx = enemy.x - weaponNode.x, dy = enemy.y - weaponNode.y;
       const d = Math.hypot(dx, dy) || 1;
@@ -24096,6 +24694,154 @@
 
       if (!isSubBall && part.type === 'bomb' && weaponNode.bombCd <= 0 && speed > 5.8) {
         explodeBomb(weaponNode);
+      }
+
+      // 257.2：新武器6種 ＆ 既存武器レアリティ進化の命中時固有ギミック
+      if (!isSubBall && !enemy.isScarecrow) {
+        // 1) 鉄球（mace）S〜M以上：スマッシュ時周囲小衝撃波
+        if (part.type === 'mace' && isSmash && evoTier >= 2) {
+          const mRad = evoTier >= 3 ? 135 : 105;
+          const mPct = evoTier >= 3 ? 0.35 : 0.20;
+          const mDmg = Math.max(1, Math.round(dmg * mPct));
+          spawnShockwave(enemy.x, enemy.y, mRad, '#cbd5e1', 3.8, true);
+          for (const other of game.enemies) {
+            if (!other || other.dead || other.uid === enemy.uid) continue;
+            if (Math.hypot(other.x - enemy.x, other.y - enemy.y) < mRad + (other.radius || 18)) {
+              const aRes = applySuperBossArmor(other, mDmg, part.rarity, false);
+              if (!aRes.blocked && aRes.dmg > 0) {
+                other.hp -= aRes.dmg;
+                other.hitFlash = 0.1;
+                if (other.hp <= 0) killEnemy(other);
+              }
+            }
+          }
+        }
+
+        // 2) 丸ノコ（saw）S〜M以上：出血DoT（2秒で計15% / Ul〜Un 30%）
+        if (part.type === 'saw' && evoTier >= 2 && !enemy.dead) {
+          const bleedRatio = evoTier >= 3 ? 0.30 : 0.15;
+          enemy._bleedTimer = 2.0;
+          enemy._bleedDps = Math.max(enemy._bleedDps || 0, Math.max(1, (dmg * bleedRatio) / 2.0));
+          enemy._bleedTickCd = Math.min(enemy._bleedTickCd || 0.25, 0.25);
+          enemy._bleedRarity = part.rarity;
+        }
+
+        // 3) テスラコイル（tesla）：連鎖電撃
+        if (part.type === 'tesla' && (weaponNode.teslaCd || 0) <= 0) {
+          const maxLinks = [1, 2, 3, 4][evoTier] || 1;
+          const linkRange = [130, 155, 180, 210][evoTier] || 130;
+          const linkRatio = [0.40, 0.45, 0.50, 0.55][evoTier] || 0.40;
+          weaponNode.teslaCd = [0.50, 0.45, 0.40, 0.35][evoTier] || 0.50;
+          const candidates = [];
+          for (const other of game.enemies) {
+            if (!other || other.dead || other.uid === enemy.uid) continue;
+            const dd = Math.hypot(other.x - enemy.x, other.y - enemy.y);
+            if (dd <= linkRange + (other.radius || 16)) candidates.push({ e: other, d: dd });
+          }
+          candidates.sort((a, b) => a.d - b.d);
+          let prevX = enemy.x, prevY = enemy.y;
+          const linkDmg = Math.max(1, Math.round(dmg * linkRatio));
+          for (let li = 0; li < Math.min(maxLinks, candidates.length); li++) {
+            const tgt = candidates[li].e;
+            const aRes = applySuperBossArmor(tgt, linkDmg, part.rarity, false);
+            if (!aRes.blocked && aRes.dmg > 0) {
+              tgt.hp -= aRes.dmg;
+              tgt.hitFlash = 0.12;
+              if (evoTier >= 3) tgt._frostSlowTimer = Math.max(tgt._frostSlowTimer || 0, 0.3);
+              game.warpBeams.push({ x1: prevX, y1: prevY, x2: tgt.x, y2: tgt.y, color: '#38bdf8', subColor: '#e0f2fe', life: 0.16, maxLife: 0.16 });
+              addFloatText(tgt.x, tgt.y - (tgt.radius || 18) - 8, `⚡${aRes.dmg}`, '#7dd3fc', 12);
+              prevX = tgt.x; prevY = tgt.y;
+              if (tgt.hp <= 0) killEnemy(tgt);
+            }
+          }
+        }
+
+        // 4) ヘビーアンカー（anchor）S〜M以上：着弾小重力パルス
+        if (part.type === 'anchor' && evoTier >= 2 && (speed > 9.5 || input.rightDown || input.shiftDown)) {
+          const gRad = evoTier >= 3 ? 210 : 155;
+          spawnShockwave(enemy.x, enemy.y, gRad, '#94a3b8', 3.6, true);
+          for (const other of game.enemies) {
+            if (!other || other.dead || other.uid === enemy.uid || isBossEntity(other)) continue;
+            const gdx = enemy.x - other.x, gdy = enemy.y - other.y;
+            const gd = Math.hypot(gdx, gdy) || 1;
+            if (gd < gRad) {
+              other.vx += (gdx / gd) * 240;
+              other.vy += (gdy / gd) * 240;
+            }
+          }
+        }
+
+        // 5) グラップルフック（hook）：引き寄せ＆ボス接近＆被ダメ増加デバフ
+        if (part.type === 'hook' && (weaponNode.hookCd || 0) <= 0) {
+          weaponNode.hookCd = [1.50, 1.25, 1.00, 0.80][evoTier] || 1.50;
+          const pullStr = [290, 360, 410, 460][evoTier] || 290;
+          const hdx = p.x - enemy.x, hdy = p.y - enemy.y;
+          const hd = Math.hypot(hdx, hdy) || 1;
+          if (isBossEntity(enemy)) {
+            p.vx -= (hdx / hd) * Math.min(480, pullStr * 0.9);
+            p.vy -= (hdy / hd) * Math.min(480, pullStr * 0.9);
+            if (evoTier >= 3) p._hookGuardTimer = Math.max(p._hookGuardTimer || 0, 0.4);
+            addFloatText(p.x, p.y - 26, '🪝 急速接近!', '#fbbf24', 12);
+          } else {
+            enemy.vx += (hdx / hd) * (pullStr / Math.max(0.7, enemy.mass || 1));
+            enemy.vy += (hdy / hd) * (pullStr / Math.max(0.7, enemy.mass || 1));
+          }
+          if (evoTier >= 2 && !enemy.dead) {
+            enemy._hookVulnTimer = 1.5;
+            enemy._hookVulnMult = evoTier >= 3 ? 1.20 : 1.12;
+          }
+        }
+
+        // 6) フロストコア（frost）：冷気デバフ付与
+        if (part.type === 'frost' && !enemy.dead) {
+          const isB = isBossEntity(enemy);
+          const fDur = [1.8, 2.2, 2.6, 3.0][evoTier] || 1.8;
+          const fSlow = isB
+            ? ([0.08, 0.10, 0.12, 0.15][evoTier] || 0.08)
+            : ([0.20, 0.25, 0.30, 0.35][evoTier] || 0.20);
+          enemy._frostSlowTimer = Math.max(enemy._frostSlowTimer || 0, fDur);
+          enemy._frostSlowRatio = Math.max(enemy._frostSlowRatio || 0, fSlow);
+          enemy._frostRarity = Math.max(enemy._frostRarity || 0, part.rarity);
+        }
+
+        // 7) リーチファング（fang）：レアリティ進化吸血（1秒上限：最大HPの3%・回復半減デバフ連動）
+        if (part.type === 'fang' && (weaponNode.fangCd || 0) <= 0 && p && p.hp > 0 && p.hp < p.maxHp) {
+          const rIdx = Math.max(0, Math.min(8, Math.floor(Number(part.rarity) || 0)));
+          weaponNode.fangCd = FANG_CD_BY_RARITY[rIdx] || 0.65;
+          const rawHeal = (FANG_BASE_HEAL_BY_RARITY[rIdx] || 2) + p.maxHp * (FANG_PCT_HEAL_BY_RARITY[rIdx] || 0.002);
+          const debuffScale = (p.healDebuffTimer > 0) ? 0.5 : 1.0;
+          const secCap = Math.max(5, Math.round(p.maxHp * 0.03));
+          const usedSec = Number(p._fangHealSecAccum) || 0;
+          const allowed = Math.max(0, secCap - usedSec);
+          const finalHeal = Math.min(allowed, Math.max(1, Math.round(rawHeal * debuffScale)));
+          if (finalHeal > 0) {
+            p.hp = Math.min(p.maxHp, p.hp + finalHeal);
+            p._fangHealSecAccum = usedSec + finalHeal;
+            addFloatText(p.x, p.y - 28, `🩸+${finalHeal}`, '#fb7185', 12);
+          }
+        }
+
+        // 8) 残像刃（phantom_blade）：0.25秒後の時間差残像追撃斬撃
+        if (part.type === 'phantom_blade' && speed > 6.5) {
+          const strikes = evoTier >= 2 ? 2 : 1;
+          const pRatio = [0.35, 0.45, 0.35, 0.45][evoTier] || 0.35;
+          const pRad = evoTier >= 1 ? 66 : 56;
+          for (let si = 0; si < strikes; si++) {
+            ensureDelayedWeaponFxArray().push({
+              kind: 'phantom_slash',
+              x: enemy.x,
+              y: enemy.y,
+              delay: 0.25 + si * 0.16,
+              radius: pRad,
+              dmg: Math.max(1, Math.round(dmg * pRatio)),
+              rarity: part.rarity,
+              targetUid: enemy.uid
+            });
+          }
+          if (evoTier >= 3 && p) {
+            p._phantomCritTimer = 0.8;
+          }
+        }
       }
 
       const quakeLv = p.skills.quake_smash || 0;
@@ -33190,6 +33936,8 @@
         return;
       }
       if (enemy.dead) return;
+      // 258-6：生物図鑑へ討伐数を記録（localStorageへ永続保存）
+      if (typeof recordBestiaryKill === 'function') recordBestiaryKill(enemy);
       if (enemy && isAlphaTrueBoss(enemy)) {
         ensureGleipnirRewardOnAlphaDefeat(enemy);
       }
@@ -33450,8 +34198,44 @@
             rollDropRarityFromEnemy(er, 0.003)
           );
         }
+      } else if (enemy.type === 'wraith') {
+        // 257.2：希少強敵「斬鉄の処刑刃」撃破報酬（固有「残像刃」確定1個＋高レア寄り通常装備2個）
+        SFX.craft();
+        SFX.levelUp();
+        triggerShake(14);
+        spawnShockwave(enemy.x, enemy.y, 175, '#e879f9', 5.5);
+        spawnParticles(enemy.x, enemy.y, '#c084fc', 32, 90, 300, 4.4, 0.55);
+        spawnXpOrbs(enemy.x, enemy.y, enemy.xpVal);
+        const wraithDropRar = rollDropRarityFromEnemy(Math.min(MAX_DROP_RARITY, er + 1), 0.01);
+        spawnPartDrop(enemy.x, enemy.y - 18, wraithDropRar, 'phantom_blade');
+        addFloatText(enemy.x, enemy.y - 36, '⚔️ 【限定ドロップ】残像刃!!', '#f0abfc', 19);
+        for (let wi = 0; wi < 2; wi++) {
+          const wa = wi === 0 ? -0.6 : 0.6;
+          spawnPartDrop(
+            enemy.x + Math.cos(wa) * 34,
+            enemy.y + Math.sin(wa) * 34,
+            rollDropRarityFromEnemy(Math.min(MAX_DROP_RARITY, er + 1), 0.008)
+          );
+        }
       } else {
         spawnXpOrbs(enemy.x, enemy.y, enemy.xpVal);
+        // 257.2：フロストコア（S〜M以上）の冷気中の敵撃破で氷片飛散
+        if (enemy._frostSlowTimer > 0 && (enemy._frostRarity || 0) >= 5) {
+          const shardR = (enemy._frostRarity || 0) >= 7 ? 155 : 120;
+          const shardDmg = Math.max(12, Math.round((enemy.maxHp || 100) * ((enemy._frostRarity || 0) >= 7 ? 0.14 : 0.09)));
+          spawnShockwave(enemy.x, enemy.y, shardR, '#67e8f9', 3.4, true);
+          for (const other of game.enemies) {
+            if (!other || other.dead || other.uid === enemy.uid) continue;
+            if (Math.hypot(other.x - enemy.x, other.y - enemy.y) < shardR + (other.radius || 16)) {
+              const sRes = applySuperBossArmor(other, shardDmg, enemy._frostRarity || 5, false);
+              if (!sRes.blocked && sRes.dmg > 0) {
+                other.hp -= sRes.dmg;
+                other.hitFlash = 0.1;
+                if (other.hp <= 0) killEnemy(other);
+              }
+            }
+          }
+        }
         if (enemy.isMutant) {
           // 突然変異モンスター撃破：豪華エフェクト＆高レア寄り3個ドロップ
           SFX.craft();
@@ -34885,14 +35669,17 @@
       return Math.floor(Number(p.skills[SKILL_MAGNET_ID]) || 0) >= 1;
     }
 
-    // ウルトラマグネット（rarity: 7）1個装備時と完全に同じ吸引半径を算出
+    // 258-1：すべての「磁石（マグネット）」の吸引範囲を現在の 1.3倍 に拡大
+    const MAGNET_ALL_PICKUP_RANGE_MULT = 1.3;
+
+    // ウルトラマグネット（rarity: 7）1個装備時と完全に同じ吸引半径を算出（1.3倍適用）
     function getUltraMagnetEquivalentPickupRadius(basePickupRadius = DEFAULT_BASE_ITEM_PICKUP_RADIUS) {
       const baseR = Number.isFinite(Number(basePickupRadius)) && Number(basePickupRadius) > 0
         ? Number(basePickupRadius)
         : DEFAULT_BASE_ITEM_PICKUP_RADIUS;
       const scale = (typeof MAGNET_RANGE_SCALE === 'number') ? MAGNET_RANGE_SCALE : 0.5;
-      const ultraRange = 260 + 7 * 80; // rarity 7 (ウルトラ) = 820 → ×0.5 = 410
-      return Math.max(baseR, Math.round(ultraRange * scale));
+      const ultraRange = 260 + 7 * 80;
+      return Math.max(baseR, Math.round(ultraRange * scale * MAGNET_ALL_PICKUP_RANGE_MULT));
     }
 
     function isPlayerMagnetEquippedNow(p = game.player) {
@@ -34917,7 +35704,7 @@
             const r = Math.max(0, Math.min(8, Math.floor(Number(equippedMagnets[i].rarity) || 0)));
             sumR += (260 + r * 80);
           }
-          equipRadius = Math.max(baseR, Math.round(sumR * scale));
+          equipRadius = Math.max(baseR, Math.round(sumR * scale * MAGNET_ALL_PICKUP_RANGE_MULT));
         } else {
           let bestR = 0;
           for (let i = 0; i < equippedMagnets.length; i++) {
@@ -34925,7 +35712,7 @@
             const rng = 260 + r * 80;
             if (rng > bestR) bestR = rng;
           }
-          equipRadius = Math.max(baseR, Math.round(bestR * scale));
+          equipRadius = Math.max(baseR, Math.round(bestR * scale * MAGNET_ALL_PICKUP_RANGE_MULT));
         }
       }
 
@@ -44940,8 +45727,11 @@
       for (let i = 0; i < capturedEnemies.length; i++) {
         const ref = capturedEnemies[i];
         const e = ref && ref.enemy;
-        if (!e || e.hp <= 0) continue;
+        if (!e || e._wormKillProcessed || e.dead) continue;
+        if (e.hp <= 0) continue;
         if (!isEnemyDevourableByDimensionWorm(e)) continue;
+
+        e._wormKillProcessed = true;
 
         const prevBypassCap = !!game._bypassBossCap;
         game._bypassBossCap = true;
@@ -44949,18 +45739,23 @@
           e._gutsUsed = true;
           e._devouredByWorm = false;
           e.hp = 0;
+
+          // 258-4：splice より先に共通撃破処理 killEnemy(e) を確実に1回だけ実行し、
+          //        XPオーブ・武器／パーツ・エリクサーのドロップ判定、撃破数、図鑑討伐数を漏れなく発生させる
+          if (typeof killEnemy === 'function') {
+            killEnemy(e);
+          } else if (typeof recordBestiaryKill === 'function') {
+            recordBestiaryKill(e);
+          }
         } finally {
           game._bypassBossCap = prevBypassCap;
         }
 
-        const idx = Array.isArray(game.enemies) ? game.enemies.indexOf(e) : -1;
-        if (idx >= 0) {
-          game.enemies.splice(idx, 1);
+        const remainIdx = Array.isArray(game.enemies) ? game.enemies.indexOf(e) : -1;
+        if (remainIdx >= 0) {
+          game.enemies.splice(remainIdx, 1);
         }
 
-        if (typeof killEnemy === 'function') {
-          killEnemy(e);
-        }
         killedCount++;
       }
       return killedCount;
@@ -48904,6 +49699,546 @@
     }
 
     window.addEventListener('load', bindAncientArchiveAndSecretEvents);
+
+    // ==================== 258-6. 「📖 生物図鑑」システム（討伐記録永続保存・マトリクス描画・ドロップ率ツールチップ） ====================
+    const BESTIARY_STORAGE_KEY = 'tether_io_bestiary_kills_v1';
+
+    const BESTIARY_RARITY_COLUMNS = [
+      { id: 0, jp: 'コモン',         color: '#cbd5e1', bg: 'rgba(148, 163, 184, 0.16)' },
+      { id: 1, jp: 'アンコモン',     color: '#4ade80', bg: 'rgba(74, 222, 128, 0.16)' },
+      { id: 2, jp: 'レア',           color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.18)' },
+      { id: 3, jp: 'エピック',       color: '#c084fc', bg: 'rgba(192, 132, 252, 0.18)' },
+      { id: 4, jp: 'レジェンダリー', color: '#fbbf24', bg: 'rgba(251, 191, 36, 0.18)' },
+      { id: 5, jp: 'スーパー',       color: '#2dd4bf', bg: 'rgba(45, 212, 191, 0.20)' },
+      { id: 6, jp: 'ミシック',       color: '#f43f5e', bg: 'rgba(244, 63, 94, 0.20)' },
+      { id: 7, jp: 'ウルトラ',       color: '#e879f9', bg: 'rgba(232, 121, 249, 0.22)' },
+      { id: 8, jp: 'ユニーク',       color: '#fef08a', bg: 'rgba(254, 240, 138, 0.24)' },
+      { id: 9, jp: '特別 / 死神',    color: '#ef4444', bg: 'rgba(220, 38, 38, 0.26)' }
+    ];
+
+    const BESTIARY_SPECIES_CATALOG = [
+      {
+        id: 'swarm', name: 'スウォーム', sub: '高速突進・群れ型', shape: 'triangle', accent: '#fb7185',
+        rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 78, baseAtk: 11, dropChance: 42.0,
+        behavior: '高い機動力と短い予備動作からの跳躍突進で集団包囲を仕掛けてくる。'
+      },
+      {
+        id: 'shell', name: 'シェル', sub: '六角・重装甲型（HP3倍）', shape: 'hex', accent: '#38bdf8',
+        rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 585, baseAtk: 18, dropChance: 56.0,
+        behavior: '硬い甲羅を持つ六角形の重装生物。高速打撃で甲羅を粉砕すると確定ドロップ。'
+      },
+      {
+        id: 'sniper', name: 'スナイパー', sub: '遠距離精密射撃型', shape: 'diamond', accent: '#c084fc',
+        rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 135, baseAtk: 14, dropChance: 54.0,
+        behavior: '距離を保ちつつレーザー予告線から高速弾を発射。高レアは偏差撃ちを行う。'
+      },
+      {
+        id: 'leech', name: 'リーチ', sub: '鎖寄生・減速吐出型', shape: 'ellipse', accent: '#a3e635',
+        rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 115, baseAtk: 10, dropChance: 52.0,
+        behavior: '鎖に張り付いて動きを重くし継続噛みつきを行う。急旋回・ダッシュで振り落とせる。'
+      },
+      {
+        id: 'spark', name: '⚡ スパークドローン', sub: 'St.5〜 常時出現 / 電撃型', shape: 'star', accent: '#38bdf8',
+        rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 130, baseAtk: 14, dropChance: 56.0,
+        behavior: 'ステージ5以降すべてのステージで出現。高速旋回しながら予告線付きの帯電弾を放つ。'
+      },
+      {
+        id: 'cryo', name: '❄️ フロストゴーレム', sub: 'St.12〜 常時出現 / 氷結型', shape: 'oct', accent: '#67e8f9',
+        rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 175, baseAtk: 16, dropChance: 58.0,
+        behavior: 'ステージ12以降すべてのステージで出現。周囲に冷気減速フィールドを展開する重装型。'
+      },
+      {
+        id: 'wraith', name: '⚔️ 斬鉄の処刑刃', sub: 'St.30〜 希少1% / 限定武器', shape: 'wraith', accent: '#e879f9',
+        rarities: [0, 1, 2, 3, 4, 5, 6, 7, 8], baseHp: 580, baseAtk: 19, dropChance: 100.0,
+        behavior: 'ステージ30以降、通常敵スポーン時に1%で出現。連撃ダッシュと回転刃を操り「残像刃」を確定ドロップ。'
+      },
+      {
+        id: 'midboss', name: '鎖の処刑人（中ボス）', sub: 'ステージ中盤の守護者', shape: 'boss_hex', accent: '#f97316',
+        rarities: [0, 1, 2, 3, 4, 5, 6], baseHp: 1280, baseAtk: 28, isBoss: true, dropChance: 100.0,
+        behavior: '回転武器と突進・全方位弾を繰り出す中ボス。装備5個（召喚個体は3個）を確定ドロップ。'
+      },
+      {
+        id: 'boss', name: '鉄鎖の巨人（ボス）', sub: '5ステージ毎の強敵', shape: 'boss_crown', accent: '#f43f5e',
+        rarities: [0, 1, 2, 3, 4, 5, 6], baseHp: 1580, baseAtk: 28, isBoss: true, dropChance: 100.0,
+        behavior: '重力吸引・衝撃波・回転鉄球を備えるステージボス。装備3個を確定ドロップ。'
+      },
+      {
+        id: 'ultraboss', name: '👑 断罪者（ウルトラボス）', sub: 'ウルトラ級超ボス', shape: 'boss_ultra', accent: '#e879f9',
+        rarities: [7], baseHp: 320000, baseAtk: 108, isBoss: true, dropChance: 100.0,
+        behavior: '3本の星鎖腕と重力渦・ジグザグ突進を操る断罪者。極稀に「星鎖の審判砲」をドロップ。'
+      },
+      {
+        id: 'uniqueboss', name: '👑 終焉の支配者（ユニークボス）', sub: 'ユニーク級超ボス', shape: 'boss_unique', accent: '#fef08a',
+        rarities: [8], baseHp: 780000, baseAtk: 216, isBoss: true, dropChance: 100.0,
+        behavior: '4本の鎖腕と瞬間ワープ・時空縛撃を操る支配者。極稀に「終焉の空間鎖」をドロップ。'
+      },
+      {
+        id: 'impossibleboss', name: '💀 死神（インポッシブル）', sub: 'Stage 100 決戦超ボス', shape: 'boss_reaper', accent: '#ef4444',
+        rarities: [9], baseHp: 2200000, baseAtk: 285, isBoss: true, dropChance: 100.0,
+        behavior: '6本の鎖腕とオセロ盤面爆発を操る死神。撃破で「深淵のオセロ鎖」を確定ドロップ。'
+      },
+      {
+        id: 'alpha_true_boss', name: '👁️ 真の支配者「アルファ」', sub: 'EX Stage 150 裏ボス', shape: 'boss_alpha', accent: '#a855f7',
+        rarities: [9], baseHp: 25000000, baseAtk: 560, isBoss: true, dropChance: 100.0,
+        behavior: 'EXステージ150に待ち受ける真の支配者。撃破報酬として「グレイプニル」を託される。'
+      }
+    ];
+
+    const bestiaryRuntime = {
+      kills: {},
+      loaded: false
+    };
+
+    function loadBestiaryData() {
+      bestiaryRuntime.kills = {};
+      try {
+        const raw = localStorage.getItem(BESTIARY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (const k of Object.keys(parsed)) {
+              const v = Math.floor(Number(parsed[k]) || 0);
+              if (v > 0) bestiaryRuntime.kills[k] = v;
+            }
+          }
+        }
+      } catch (e) {}
+      bestiaryRuntime.loaded = true;
+      updateBestiaryHudButtonUI();
+    }
+
+    function saveBestiaryData() {
+      try {
+        localStorage.setItem(BESTIARY_STORAGE_KEY, JSON.stringify(bestiaryRuntime.kills));
+      } catch (e) {}
+    }
+
+    function resolveBestiaryKeyForEnemy(enemy) {
+      if (!enemy || typeof enemy !== 'object') return null;
+      if (enemy.isScarecrow || enemy.isTutorialDummy) return null;
+
+      const rawType = String(enemy.type || '').toLowerCase();
+      let speciesId = 'swarm';
+      let rarityId = Math.max(0, Math.min(8, Math.floor(Number(enemy.rarity) || 0)));
+
+      if (rawType === 'alpha_true_boss' || (typeof isAlphaTrueBoss === 'function' && isAlphaTrueBoss(enemy))) {
+        speciesId = 'alpha_true_boss'; rarityId = 9;
+      } else if (rawType === 'impossibleboss') {
+        speciesId = 'impossibleboss'; rarityId = 9;
+      } else if (rawType === 'uniqueboss') {
+        speciesId = 'uniqueboss'; rarityId = 8;
+      } else if (rawType === 'ultraboss') {
+        speciesId = 'ultraboss'; rarityId = 7;
+      } else if (rawType === 'midboss') {
+        speciesId = 'midboss'; rarityId = Math.max(0, Math.min(6, rarityId));
+      } else if (rawType === 'boss') {
+        speciesId = 'boss'; rarityId = Math.max(0, Math.min(6, rarityId));
+      } else if (rawType === 'wraith' || enemy.isRareWraith) {
+        speciesId = 'wraith';
+      } else if (rawType === 'spark') {
+        speciesId = 'spark';
+      } else if (rawType === 'cryo') {
+        speciesId = 'cryo';
+      } else if (rawType === 'shell') {
+        speciesId = 'shell';
+      } else if (rawType === 'sniper') {
+        speciesId = 'sniper';
+      } else if (rawType === 'leech') {
+        speciesId = 'leech';
+      } else {
+        speciesId = 'swarm';
+      }
+
+      return `${speciesId}|${rarityId}`;
+    }
+
+    function recordBestiaryKill(enemy) {
+      if (!bestiaryRuntime.loaded) loadBestiaryData();
+      const key = resolveBestiaryKeyForEnemy(enemy);
+      if (!key) return;
+      bestiaryRuntime.kills[key] = (Number(bestiaryRuntime.kills[key]) || 0) + 1;
+      saveBestiaryData();
+      updateBestiaryHudButtonUI();
+      if (game.bestiaryOpen) renderBestiaryModalGrid();
+    }
+
+    function getBestiaryProgressStats() {
+      if (!bestiaryRuntime.loaded) loadBestiaryData();
+      let totalSlots = 0;
+      let discovered = 0;
+      let totalKills = 0;
+
+      for (let i = 0; i < BESTIARY_SPECIES_CATALOG.length; i++) {
+        const sp = BESTIARY_SPECIES_CATALOG[i];
+        for (let r = 0; r < sp.rarities.length; r++) {
+          totalSlots++;
+          const k = `${sp.id}|${sp.rarities[r]}`;
+          const cnt = Number(bestiaryRuntime.kills[k]) || 0;
+          if (cnt > 0) {
+            discovered++;
+            totalKills += cnt;
+          }
+        }
+      }
+      return { totalSlots, discovered, totalKills };
+    }
+
+    function updateBestiaryHudButtonUI() {
+      const btn = document.getElementById('bestiary-hud-btn');
+      const cntEl = document.getElementById('bestiary-hud-count');
+      if (!btn) return;
+
+      const show = (game.phase === 'playing');
+      btn.classList.toggle('hidden', !show);
+
+      const st = getBestiaryProgressStats();
+      if (cntEl) cntEl.textContent = `${st.discovered}/${st.totalSlots}`;
+    }
+
+    function getBestiaryDropTableForEntry(species, rarityId) {
+      const rCol = BESTIARY_RARITY_COLUMNS[rarityId] || BESTIARY_RARITY_COLUMNS[0];
+      const drops = [];
+
+      drops.push({ icon: '✨', name: '経験値（XPオーブ）', color: '#38bdf8', rate: 100.0 });
+
+      if (species.id === 'ultraboss') {
+        drops.push({ icon: '🌠', name: '[BOSS] 星鎖の審判砲', color: '#e879f9', rate: 0.01 });
+        drops.push({ icon: '⚔️', name: '[ミシック〜レジェンダリー] 各種装備', color: '#f43f5e', rate: 100.0 });
+        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: 16.3 });
+        return drops;
+      }
+      if (species.id === 'uniqueboss') {
+        drops.push({ icon: '🌌', name: '[BOSS] 終焉の空間鎖', color: '#fef08a', rate: 0.01 });
+        drops.push({ icon: '⚡', name: '[ウルトラ] 稀少装備枠', color: '#e879f9', rate: 18.0 });
+        drops.push({ icon: '⚔️', name: '[ミシック〜スーパー] 大量装備', color: '#f43f5e', rate: 100.0 });
+        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: 16.3 });
+        return drops;
+      }
+      if (species.id === 'impossibleboss') {
+        drops.push({ icon: '🏁', name: '[BOSS] 深淵のオセロ鎖', color: '#ef4444', rate: 100.0 });
+        drops.push({ icon: '🟣', name: '[ウルトラ] 武器×50＋大量装備', color: '#e879f9', rate: 100.0 });
+        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: 25.0 });
+        return drops;
+      }
+      if (species.id === 'alpha_true_boss') {
+        drops.push({ icon: '✨', name: '[特別] グレイプニル（撃破報酬）', color: '#fef9c3', rate: 100.0 });
+        return drops;
+      }
+      if (species.id === 'wraith') {
+        drops.push({ icon: '⚔️', name: '[限定] 残像刃（確定1個）', color: '#f0abfc', rate: 100.0 });
+        drops.push({ icon: '⚙️', name: '高レア寄り通常装備（×2）', color: rCol.color, rate: 100.0 });
+        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: 0.5 });
+        return drops;
+      }
+      if (species.id === 'midboss' || species.id === 'boss') {
+        const cntLabel = species.id === 'midboss' ? '×5個' : '×3個';
+        drops.push({ icon: '⚔️', name: `通常武器13種プール（${cntLabel}）`, color: rCol.color, rate: 100.0 });
+        drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: species.id === 'boss' ? 8.8 : 4.5 });
+        return drops;
+      }
+
+      const pool = (typeof ENEMY_DROP_TABLE !== 'undefined' && ENEMY_DROP_TABLE[species.id])
+        ? ENEMY_DROP_TABLE[species.id]
+        : ['mace'];
+      const baseChance = Number(species.dropChance) || 50.0;
+      const weights = pool.map(id => (typeof isIronBallWeaponType === 'function' && isIronBallWeaponType(id)) ? 0.2 : 1.0);
+      const totalW = weights.reduce((a, b) => a + b, 0) || 1;
+      for (let i = 0; i < pool.length; i++) {
+        const pid = pool[i];
+        const def = (typeof PART_TYPES !== 'undefined' && PART_TYPES[pid]) ? PART_TYPES[pid] : { icon: '⚙️', name: pid };
+        drops.push({
+          icon: def.icon || '⚙️',
+          name: def.name || pid,
+          color: rCol.color,
+          rate: +(baseChance * (weights[i] / totalW)).toFixed(1)
+        });
+      }
+      drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: 0.5 });
+      return drops;
+    }
+
+    function drawBestiaryMiniSprite(canvas, species, rarityCol) {
+      const c = canvas.getContext('2d');
+      if (!c) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const r = species.isBoss ? 17 : 13;
+
+      c.clearRect(0, 0, w, h);
+      c.save();
+      c.translate(cx, cy);
+
+      const drawPoly = (sides, rad, rotOff = 0) => {
+        c.beginPath();
+        for (let i = 0; i < sides; i++) {
+          const a = rotOff + (i / sides) * Math.PI * 2;
+          const x = Math.cos(a) * rad;
+          const y = Math.sin(a) * rad;
+          if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+        }
+        c.closePath();
+      };
+
+      c.fillStyle = '#0f172a';
+      c.strokeStyle = rarityCol;
+      c.lineWidth = species.isBoss ? 2.8 : 2.2;
+
+      if (species.shape === 'triangle') {
+        drawPoly(3, r + 1, -Math.PI * 0.5);
+        c.fill(); c.stroke();
+      } else if (species.shape === 'hex' || species.shape === 'boss_hex') {
+        drawPoly(6, r + 1, 0);
+        c.fill(); c.stroke();
+      } else if (species.shape === 'diamond') {
+        drawPoly(4, r + 2, 0);
+        c.fill(); c.stroke();
+      } else if (species.shape === 'ellipse') {
+        c.beginPath();
+        c.ellipse(0, 0, r * 1.15, r * 0.78, 0, 0, Math.PI * 2);
+        c.fill(); c.stroke();
+      } else if (species.shape === 'oct') {
+        drawPoly(8, r + 1, Math.PI / 8);
+        c.fill(); c.stroke();
+      } else if (species.shape === 'star') {
+        c.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const rad = (i % 2 === 0) ? (r + 2) : (r * 0.52);
+          const a = -Math.PI * 0.5 + (i / 8) * Math.PI * 2;
+          if (i === 0) c.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        c.closePath();
+        c.fill(); c.stroke();
+      } else if (species.shape === 'wraith') {
+        c.beginPath();
+        c.moveTo(r * 1.25, 0);
+        c.lineTo(0, -r * 0.9);
+        c.lineTo(-r * 0.65, 0);
+        c.lineTo(0, r * 0.9);
+        c.closePath();
+        c.fill(); c.stroke();
+      } else {
+        c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); c.stroke();
+      }
+
+      if (species.isBoss || species.shape === 'wraith') {
+        c.strokeStyle = species.accent || rarityCol;
+        c.lineWidth = 1.4;
+        c.setLineDash([4, 3]);
+        c.beginPath(); c.arc(0, 0, r + 4, 0, Math.PI * 2); c.stroke();
+        c.setLineDash([]);
+      }
+
+      c.fillStyle = species.accent || rarityCol;
+      c.beginPath(); c.arc(0, 0, r * 0.36, 0, Math.PI * 2); c.fill();
+      c.restore();
+    }
+
+    function showBestiaryTooltip(species, rarityId, killCount, clientX, clientY) {
+      const tip = document.getElementById('bestiary-tooltip');
+      if (!tip || !species) return;
+
+      const rCol = BESTIARY_RARITY_COLUMNS[rarityId] || BESTIARY_RARITY_COLUMNS[0];
+      const rarObj = (Array.isArray(RARITIES) && RARITIES[rarityId]) ? RARITIES[rarityId] : { enemyHp: 1, enemyDmg: 1 };
+
+      if (killCount <= 0) {
+        tip.style.borderColor = '#64748b';
+        tip.innerHTML = `
+          <div class="btip-head">
+            <span class="btip-name" style="color:#94a3b8">？？？</span>
+            <span class="btip-rar-badge" style="color:${rCol.color}">${rCol.jp}</span>
+          </div>
+          <div class="btip-desc">未討伐の生物です。戦闘で撃破すると詳細ステータスとドロップ率が解放されます。</div>
+        `;
+      } else {
+        const estHp = Math.round(species.baseHp * (species.isBoss ? 1 : (rarObj.enemyHp || 1)));
+        const estAtk = Math.round(species.baseAtk * (species.isBoss ? 1 : (rarObj.enemyDmg || 1)));
+        const drops = getBestiaryDropTableForEntry(species, rarityId);
+
+        tip.style.borderColor = rCol.color;
+        tip.innerHTML = `
+          <div class="btip-head">
+            <span class="btip-name" style="color:${rCol.color}">${species.name}</span>
+            <span class="btip-rar-badge" style="color:${rCol.color}">${rCol.jp}</span>
+          </div>
+          <div class="btip-stats-grid">
+            <span>⚔️ 累計討伐: <b style="color:#fef08a">x${killCount.toLocaleString()}</b></span>
+            <span>❤️ 基準HP: <b>${estHp.toLocaleString()}</b></span>
+            <span>💥 基準攻撃力: <b>${estAtk.toLocaleString()}</b></span>
+            <span>📌 分類: <b>${species.isBoss ? 'ボス' : (species.id === 'wraith' ? '希少強敵' : '通常敵')}</b></span>
+          </div>
+          <div class="btip-desc">${species.behavior}</div>
+          <div class="btip-drops-title">🎁 ドロップアイテム ＆ 確率</div>
+          <div class="btip-drops-list">
+            ${drops.map(d => `
+              <div class="btip-drop-row">
+                <span style="color:${d.color};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.icon} ${d.name}</span>
+                <span class="btip-drop-rate">${d.rate.toFixed(d.rate < 0.1 ? 2 : 1)}%</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      tip.classList.remove('hidden');
+      positionBestiaryTooltip(clientX, clientY);
+    }
+
+    function positionBestiaryTooltip(clientX, clientY) {
+      const tip = document.getElementById('bestiary-tooltip');
+      if (!tip || tip.classList.contains('hidden')) return;
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 720;
+      const rect = tip.getBoundingClientRect();
+      const pad = 14;
+
+      let left = clientX + 16;
+      let top = clientY + 14;
+      if (left + rect.width + pad > vw) left = Math.max(pad, clientX - rect.width - 16);
+      if (top + rect.height + pad > vh) top = Math.max(pad, vh - rect.height - pad);
+
+      tip.style.left = `${Math.round(left)}px`;
+      tip.style.top = `${Math.round(top)}px`;
+    }
+
+    function hideBestiaryTooltip() {
+      const tip = document.getElementById('bestiary-tooltip');
+      if (tip) tip.classList.add('hidden');
+    }
+
+    function renderBestiaryModalGrid() {
+      if (!bestiaryRuntime.loaded) loadBestiaryData();
+      const matrix = document.getElementById('bestiary-matrix');
+      const pill = document.getElementById('bestiary-progress-pill');
+      if (!matrix) return;
+
+      const stats = getBestiaryProgressStats();
+      if (pill) {
+        const pct = stats.totalSlots > 0 ? Math.round((stats.discovered / stats.totalSlots) * 100) : 0;
+        pill.textContent = `発見 ${stats.discovered} / ${stats.totalSlots} (${pct}%) ｜ 累計討伐 ${stats.totalKills.toLocaleString()}体`;
+      }
+
+      let html = `
+        <div class="bestiary-col-headers">
+          <div class="bestiary-col-head-cell" style="color:#94a3b8">生物 / レアリティ</div>
+          ${BESTIARY_RARITY_COLUMNS.map(rc => `
+            <div class="bestiary-col-head-cell" style="color:${rc.color};border-color:${rc.color}66">${rc.jp}</div>
+          `).join('')}
+        </div>
+      `;
+
+      for (let si = 0; si < BESTIARY_SPECIES_CATALOG.length; si++) {
+        const sp = BESTIARY_SPECIES_CATALOG[si];
+        const allowedSet = new Set(sp.rarities);
+
+        const cellsHtml = BESTIARY_RARITY_COLUMNS.map(rc => {
+          if (!allowedSet.has(rc.id)) {
+            return '<div class="bestiary-cell is-na"></div>';
+          }
+          const key = `${sp.id}|${rc.id}`;
+          const cnt = Number(bestiaryRuntime.kills[key]) || 0;
+          const discovered = cnt > 0;
+          return `
+            <div class="bestiary-cell${discovered ? '' : ' is-undiscovered'}"
+                 data-bestiary-sp="${si}" data-bestiary-rar="${rc.id}" data-bestiary-cnt="${cnt}"
+                 style="background:${rc.bg};border-color:${rc.color}88">
+              <canvas width="48" height="48" data-bestiary-canvas="${si}_${rc.id}"></canvas>
+              ${discovered
+                ? `<span class="bestiary-cell-count">x${cnt.toLocaleString()}</span>`
+                : '<span class="bestiary-cell-qmark">?</span>'}
+            </div>
+          `;
+        }).join('');
+
+        html += `
+          <div class="bestiary-species-row">
+            <div class="bestiary-species-label">
+              <span class="bestiary-species-name">${sp.name}</span>
+              <span class="bestiary-species-sub">${sp.sub}</span>
+            </div>
+            ${cellsHtml}
+          </div>
+        `;
+      }
+
+      matrix.innerHTML = html;
+
+      matrix.querySelectorAll('.bestiary-cell[data-bestiary-sp]').forEach(cell => {
+        const si = parseInt(cell.dataset.bestiarySp, 10);
+        const rarId = parseInt(cell.dataset.bestiaryRar, 10);
+        const cnt = parseInt(cell.dataset.bestiaryCnt, 10) || 0;
+        const sp = BESTIARY_SPECIES_CATALOG[si];
+        const rCol = BESTIARY_RARITY_COLUMNS[rarId] || BESTIARY_RARITY_COLUMNS[0];
+
+        const cvs = cell.querySelector('canvas');
+        if (cvs && sp) {
+          drawBestiaryMiniSprite(cvs, sp, rCol.color);
+        }
+
+        cell.addEventListener('mouseenter', (e) => showBestiaryTooltip(sp, rarId, cnt, e.clientX, e.clientY));
+        cell.addEventListener('mousemove', (e) => positionBestiaryTooltip(e.clientX, e.clientY));
+        cell.addEventListener('mouseleave', hideBestiaryTooltip);
+      });
+    }
+
+    function openBestiaryModal() {
+      if (typeof closeAllOverlayMenus === 'function') closeAllOverlayMenus('bestiary');
+      renderBestiaryModalGrid();
+      const modal = document.getElementById('bestiary-modal');
+      if (modal) modal.classList.remove('hidden');
+      game.bestiaryOpen = true;
+    }
+
+    function closeBestiaryModal() {
+      game.bestiaryOpen = false;
+      hideBestiaryTooltip();
+      const modal = document.getElementById('bestiary-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function toggleBestiaryModal() {
+      if (game.bestiaryOpen) closeBestiaryModal();
+      else openBestiaryModal();
+    }
+
+    function bindBestiaryUiEvents() {
+      loadBestiaryData();
+
+      const hudBtn = document.getElementById('bestiary-hud-btn');
+      if (hudBtn && !hudBtn.dataset.bound) {
+        hudBtn.dataset.bound = '1';
+        hudBtn.addEventListener('click', toggleBestiaryModal);
+      }
+
+      const closeBtn = document.getElementById('btn-bestiary-close');
+      if (closeBtn && !closeBtn.dataset.bound) {
+        closeBtn.dataset.bound = '1';
+        closeBtn.addEventListener('click', closeBestiaryModal);
+      }
+
+      const bg = document.getElementById('bestiary-modal');
+      if (bg && !bg.dataset.bound) {
+        bg.dataset.bound = '1';
+        bg.addEventListener('click', (e) => {
+          if (e.target === bg) closeBestiaryModal();
+        });
+      }
+
+      if (!window._bestiaryEscBound) {
+        window._bestiaryEscBound = true;
+        window.addEventListener('keydown', (e) => {
+          if (e.code === 'Escape' && game.bestiaryOpen) {
+            e.preventDefault();
+            closeBestiaryModal();
+          }
+        }, true);
+      }
+    }
+
+    window.addEventListener('load', bindBestiaryUiEvents);
+
 
     function drawStage50RefineryFacility(lightMode = false) {
       const rNpc = game.refineryNpc;
@@ -54056,6 +55391,31 @@
         }
         if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
         if (e.stunTimer > 0) e.stunTimer = Math.max(0, e.stunTimer - dt);
+        // 257.2：冷気スロウ・被ダメ増加・丸ノコ出血DoTの更新
+        if (e._frostSlowTimer > 0) {
+          e._frostSlowTimer = Math.max(0, e._frostSlowTimer - dt);
+          if (e._frostSlowTimer <= 0) e._frostSlowRatio = 0;
+        }
+        if (e._hookVulnTimer > 0) {
+          e._hookVulnTimer = Math.max(0, e._hookVulnTimer - dt);
+          if (e._hookVulnTimer <= 0) e._hookVulnMult = 1.0;
+        }
+        if (!guestMode && e._bleedTimer > 0 && !e.dead && !e.isScarecrow) {
+          e._bleedTimer = Math.max(0, e._bleedTimer - dt);
+          e._bleedTickCd = (e._bleedTickCd || 0.25) - dt;
+          if (e._bleedTickCd <= 0) {
+            e._bleedTickCd = 0.25;
+            const bTickDmg = Math.max(1, Math.round((e._bleedDps || 1) * 0.25));
+            const bRes = applySuperBossArmor(e, bTickDmg, e._bleedRarity || 5, false);
+            if (!bRes.blocked && bRes.dmg > 0) {
+              e.hp -= bRes.dmg;
+              if (e.hp <= 0) {
+                killEnemy(e);
+                continue;
+              }
+            }
+          }
+        }
 
         if (guestMode) {
           if (game.phase === 'playing' && !p.isDowned) {
@@ -54377,6 +55737,119 @@
                 ? calcLeadAimAngle(e.x, e.y, target, 290)
                 : Math.atan2(dy, dx);
               fireEnemyBullet(e, spitAng, { speed: 290, radius: 7.5, color: '#a3e635', dmgMult: 0.7, isSlow: true });
+            }
+          }
+        } else if (e.type === 'spark') {
+          // 257.2：スパークドローン（高機動旋回＋予告線帯電弾）
+          const spdMult = e._frostSlowTimer > 0 ? Math.max(0.55, 1 - (e._frostSlowRatio || 0.2)) : 1.0;
+          const effSpd = e.speed * spdMult;
+          e.angle = Math.atan2(dy, dx);
+          if (e.zapTelegraph > 0) {
+            e.zapTelegraph -= dt;
+            e.vx *= Math.pow(0.12, dt);
+            e.vy *= Math.pow(0.12, dt);
+            if (e.zapTelegraph <= 0) {
+              fireEnemyBullet(e, e.zapAng, { speed: 460 + Math.min(120, game.stage * 4), radius: 7, color: '#38bdf8', dmgMult: 0.92 });
+              if (e.rarity >= 4) {
+                fireEnemyBullet(e, e.zapAng + 0.16, { speed: 430, radius: 6, color: '#7dd3fc', dmgMult: 0.72 });
+                fireEnemyBullet(e, e.zapAng - 0.16, { speed: 430, radius: 6, color: '#7dd3fc', dmgMult: 0.72 });
+              }
+              spawnShockwave(e.x, e.y, 48, '#38bdf8', 2.5);
+              e.zapCd = (2.1 + Math.random() * 0.9) * (e._frostSlowTimer > 0 ? 1.2 : 1.0);
+            }
+          } else {
+            const desiredDist = 215;
+            const radPush = dist < desiredDist - 35 ? -0.65 : (dist > desiredDist + 45 ? 0.65 : 0.08);
+            const orbX = -ny * e.orbitSign, orbY = nx * e.orbitSign;
+            const tvx = (nx * radPush + orbX * 0.95) * effSpd;
+            const tvy = (ny * radPush + orbY * 0.95) * effSpd;
+            e.vx += (tvx - e.vx) * Math.min(1, dt * 5.2);
+            e.vy += (tvy - e.vy) * Math.min(1, dt * 5.2);
+            e.zapCd -= dt;
+            if (e.zapCd <= 0 && dist < 440) {
+              e.zapTelegraph = 0.42;
+              e.zapAng = Math.atan2(dy, dx);
+            }
+          }
+        } else if (e.type === 'cryo') {
+          // 257.2：フロストゴーレム（鈍足高HP・冷気減速フィールド展開）
+          const spdMult = e._frostSlowTimer > 0 ? Math.max(0.6, 1 - (e._frostSlowRatio || 0.2)) : 1.0;
+          e.angle = Math.atan2(dy, dx);
+          e.vx += (nx * e.speed * spdMult - e.vx) * Math.min(1, dt * 3.2);
+          e.vy += (ny * e.speed * spdMult - e.vy) * Math.min(1, dt * 3.2);
+          e.frostFieldCd -= dt;
+          if (e.frostFieldCd <= 0 && dist < 380) {
+            e.frostFieldCd = (4.2 + Math.random() * 1.4) * (e._frostSlowTimer > 0 ? 1.2 : 1.0);
+            ensureGroundZonesArray().push({
+              kind: 'enemy_frost_field',
+              fromPlayer: false,
+              x: e.x,
+              y: e.y,
+              radius: e.frostAuraRadius || 118,
+              life: 3.4,
+              maxLife: 3.4,
+              tickCd: 0.2,
+              dmg: Math.max(1, Math.round(e.dmg * 0.28))
+            });
+            spawnShockwave(e.x, e.y, e.frostAuraRadius || 118, '#67e8f9', 3.5);
+          }
+        } else if (e.type === 'wraith') {
+          // 257.2：希少強敵「斬鉄の処刑刃」（高速連撃ダッシュ・扇状斬撃波・回転オービット刃）
+          const spdMult = e._frostSlowTimer > 0 ? Math.max(0.75, 1 - (e._frostSlowRatio || 0.1)) : 1.0;
+          e.angle = Math.atan2(dy, dx);
+          if (Array.isArray(e.wraithOrbs)) {
+            for (const orb of e.wraithOrbs) {
+              orb.ang += dt * 5.2 * spdMult;
+              orb.x = e.x + Math.cos(orb.ang) * orb.dist;
+              orb.y = e.y + Math.sin(orb.ang) * orb.dist;
+              if (p && !p.isDowned && Math.hypot(p.x - orb.x, p.y - orb.y) < p.radius + orb.radius) {
+                hurtPlayer(Math.max(5, Math.round(e.dmg * 0.72)), orb.x, orb.y);
+              }
+            }
+          }
+          e.wraithTimer -= dt;
+          e.wraithSlashCd -= dt;
+          if (e.wraithSlashCd <= 0 && dist < 520) {
+            e.wraithSlashCd = 2.1;
+            const baseA = Math.atan2(dy, dx);
+            const fanCnt = e.rarity >= 5 ? 5 : 3;
+            const half = Math.floor(fanCnt / 2);
+            for (let fi = -half; fi <= half; fi++) {
+              fireEnemyBullet(e, baseA + fi * 0.19, { speed: 480, radius: 7.5, color: '#e879f9', dmgMult: 0.78 });
+            }
+          }
+          if (e.wraithState === 'dash_telegraph') {
+            e.vx *= Math.pow(0.06, dt);
+            e.vy *= Math.pow(0.06, dt);
+            if (e.wraithTimer <= 0) {
+              e.wraithState = 'dash';
+              e.wraithTimer = 0.28;
+              e.vx = e.wraithDashDirX * 680 * spdMult;
+              e.vy = e.wraithDashDirY * 680 * spdMult;
+              spawnParticles(e.x, e.y, '#c084fc', 10, 60, 220, 3.2, 0.25);
+            }
+          } else if (e.wraithState === 'dash') {
+            if (e.wraithTimer <= 0) {
+              e.wraithDashLeft -= 1;
+              if (e.wraithDashLeft > 0) {
+                e.wraithState = 'dash_telegraph';
+                e.wraithTimer = 0.24;
+                e.wraithDashDirX = nx;
+                e.wraithDashDirY = ny;
+              } else {
+                e.wraithState = 'stalk';
+                e.wraithTimer = 1.45;
+              }
+            }
+          } else {
+            e.vx += (nx * e.speed * spdMult - e.vx) * Math.min(1, dt * 5.0);
+            e.vy += (ny * e.speed * spdMult - e.vy) * Math.min(1, dt * 5.0);
+            if (e.wraithTimer <= 0 && dist < 440) {
+              e.wraithState = 'dash_telegraph';
+              e.wraithTimer = 0.34;
+              e.wraithDashLeft = e.rarity >= 5 ? 3 : 2;
+              e.wraithDashDirX = nx;
+              e.wraithDashDirY = ny;
             }
           }
         } else if (e.type === 'midboss' || e.type === 'boss') {
@@ -56074,7 +57547,7 @@
         opts = forcedType;
         forcedType = null;
       }
-      const type = forcedType || pickWeightedDropEntry(PART_KEYS) || PART_KEYS[0];
+      const type = forcedType || pickWeaponTypeForEnemy(opts && opts.sourceEnemy) || PART_KEYS[0];
       const part = createPart(type, rarity);
 
       // ボス以外の雑魚敵からの「スーパー武器」ドロップのみ確率を0.5倍に制限
@@ -57256,6 +58729,7 @@
       if (typeof syncSenpaiBonusPointIntegrity === 'function') syncSenpaiBonusPointIntegrity(p);
       if (typeof updateRoleUI === 'function') updateRoleUI();
       if (typeof syncMagicInventoryIconVisibility === 'function') syncMagicInventoryIconVisibility();
+      if (typeof updateBestiaryHudButtonUI === 'function') updateBestiaryHudButtonUI();
       if (typeof syncChatBoxAboveElixirButtons === 'function') syncChatBoxAboveElixirButtons();
       if (typeof checkAndTriggerRoleFirstTutorial === 'function') checkAndTriggerRoleFirstTutorial();
       const activeAlphaHud = getFrameBossCache().alphaTrue;
@@ -57681,6 +59155,9 @@
       }
       if (exceptKey !== 'ancient_archive' && typeof closeAncientArchiveModal === 'function') {
         closeAncientArchiveModal();
+      }
+      if (exceptKey !== 'bestiary' && typeof closeBestiaryModal === 'function') {
+        closeBestiaryModal();
       }
       if (exceptKey !== 'merchant') {
         game.merchantOpen = false;
@@ -59301,6 +60778,9 @@
       if (game.st100Seq && game.st100Seq.active && game.st100Seq.phase === 4) {
         drawStage100SummonRitualWorld(game.st100Seq);
       }
+      if (typeof drawGroundZonesAndDelayedFx === 'function') {
+        drawGroundZonesAndDelayedFx(false);
+      }
       // 256-5（ゲスト側）：ホストと同期されたインポッシブル（死神）召喚魔法陣を描画
       if (typeof drawRemoteImpossibleSummonCircleOnGuest === 'function') {
         drawRemoteImpossibleSummonCircleOnGuest(false);
@@ -60260,6 +61740,45 @@
       ctx.save();
 
       // 予兆エフェクト
+      // 257.2：スパークドローン予告線 ＆ 斬鉄の処刑刃オービット刃・ダッシュ予告 ＆ 冷気リング
+      if (e.type === 'spark' && e.zapTelegraph > 0) {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.82)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(e.x, e.y);
+        ctx.lineTo(e.x + Math.cos(e.zapAng) * 420, e.y + Math.sin(e.zapAng) * 420);
+        ctx.stroke();
+      }
+      if (e.type === 'wraith') {
+        if (e.wraithState === 'dash_telegraph') {
+          ctx.strokeStyle = 'rgba(232, 121, 249, 0.88)';
+          ctx.lineWidth = 3.2;
+          ctx.setLineDash([8, 5]);
+          ctx.beginPath();
+          ctx.moveTo(e.x, e.y);
+          ctx.lineTo(e.x + e.wraithDashDirX * 260, e.y + e.wraithDashDirY * 260);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        if (Array.isArray(e.wraithOrbs)) {
+          for (const orb of e.wraithOrbs) {
+            ctx.fillStyle = '#f0abfc';
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(orb.x, orb.y, orb.radius || 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+      }
+      if (e._frostSlowTimer > 0) {
+        ctx.strokeStyle = 'rgba(103, 232, 249, 0.78)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.radius + 7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       if (e.type === 'swarm' && e.leapTelegraph > 0) {
         ctx.strokeStyle = 'rgba(251, 113, 133, 0.72)';
         ctx.lineWidth = 2.2;
@@ -60775,6 +62294,47 @@
         ctx.beginPath();
         ctx.ellipse(0, 0, e.radius * 1.15, e.radius * 0.78, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
+      } else if (e.type === 'spark') {
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const rr = i % 2 === 0 ? e.radius * 1.18 : e.radius * 0.56;
+          if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+          else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (e.type === 'cryo') {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const rr = e.radius * (i % 2 === 0 ? 1.08 : 0.92);
+          if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+          else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, e.radius * 0.55, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (e.type === 'wraith') {
+        ctx.beginPath();
+        ctx.moveTo(e.radius * 1.35, 0);
+        ctx.lineTo(0, -e.radius * 0.95);
+        ctx.lineTo(-e.radius * 0.65, 0);
+        ctx.lineTo(0, e.radius * 0.95);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, e.radius * 0.44, 0, Math.PI * 2);
         ctx.stroke();
       } else {
         // ボス・中ボス八角形コア
@@ -65274,7 +66834,8 @@
         game.roleFirstTutOpen ||
         game.magicBagOpen ||
         game.refineryOpen ||
-        game.ancientArchiveOpen
+        game.ancientArchiveOpen ||
+        game.bestiaryOpen
       );
     }
 
@@ -65660,6 +67221,7 @@
               if (typeof updateSecretMagicRuntime === 'function') updateSecretMagicRuntime(stepDt);
               if (typeof updateNecroSummonSystem === 'function') updateNecroSummonSystem(stepDt);
               if (typeof updateRemoteImpossibleSummonCircleOnGuest === 'function') updateRemoteImpossibleSummonCircleOnGuest(stepDt);
+              if (typeof updateWeaponEvoAndZonesRuntime === 'function') updateWeaponEvoAndZonesRuntime(stepDt);
               if (magicSlotState.castCd > 0) magicSlotState.castCd = Math.max(0, magicSlotState.castCd - stepDt);
               if (magicSlotState.meteorSpellCd > 0) magicSlotState.meteorSpellCd = Math.max(0, magicSlotState.meteorSpellCd - stepDt);
               updatePlayerManaAndHud(stepDt);
@@ -72513,6 +74075,135 @@
       sendCoopPacket({ type: 'coop_impossible_summon_circle', active: false });
     }
 
+    // ==================== 257.2: 武器進化ランタイム（残像刃・爆弾連鎖・燃焼床・冷気床・吸血秒間上限） ====================
+    function updateWeaponEvoAndZonesRuntime(dt) {
+      const safeDt = Math.min(0.1, Math.max(0, Number(dt) || 0.016));
+      const p = game.player;
+      if (p) {
+        p._fangHealSecTimer = (p._fangHealSecTimer || 0) + safeDt;
+        if (p._fangHealSecTimer >= 1.0) {
+          p._fangHealSecTimer = 0;
+          p._fangHealSecAccum = 0;
+        }
+        if (p._phantomCritTimer > 0) p._phantomCritTimer = Math.max(0, p._phantomCritTimer - safeDt);
+        if (p._hookGuardTimer > 0) p._hookGuardTimer = Math.max(0, p._hookGuardTimer - safeDt);
+        if (p._enemyFrostSlowTimer > 0) {
+          p._enemyFrostSlowTimer = Math.max(0, p._enemyFrostSlowTimer - safeDt);
+          // フロストゴーレムの冷気床減速（-20%）を安全に適用
+          p.vx *= Math.pow(0.80, safeDt * 6);
+          p.vy *= Math.pow(0.80, safeDt * 6);
+        }
+      }
+
+      const fxList = ensureDelayedWeaponFxArray();
+      for (let i = fxList.length - 1; i >= 0; i--) {
+        const fx = fxList[i];
+        fx.delay -= safeDt;
+        if (fx.delay > 0) continue;
+        fxList.splice(i, 1);
+
+        if (fx.kind === 'phantom_slash') {
+          spawnShockwave(fx.x, fx.y, fx.radius, '#e879f9', 3.5, true);
+          spawnParticles(fx.x, fx.y, '#f0abfc', 12, 60, 200, 3.0, 0.25);
+          if (!(typeof isCoopGuest === 'function' && isCoopGuest())) {
+            for (const e of game.enemies) {
+              if (!e || e.dead) continue;
+              if (Math.hypot(e.x - fx.x, e.y - fx.y) <= fx.radius + (e.radius || 18)) {
+                const aRes = applySuperBossArmor(e, fx.dmg, fx.rarity || 0, false);
+                if (!aRes.blocked && aRes.dmg > 0) {
+                  if (e.isScarecrow) {
+                    recordScarecrowDamage(e, aRes.dmg);
+                  } else {
+                    e.hp -= aRes.dmg;
+                    e.hitFlash = 0.1;
+                    addFloatText(e.x, e.y - (e.radius || 18) - 10, `⚔️${aRes.dmg}`, '#f0abfc', 13);
+                    if (e.hp <= 0) killEnemy(e);
+                  }
+                }
+              }
+            }
+          }
+        } else if (fx.kind === 'bomb_chain') {
+          SFX.explosion();
+          spawnShockwave(fx.x, fx.y, fx.radius, '#fb923c', 4.5, true);
+          spawnParticles(fx.x, fx.y, '#f97316', 18, 80, 260, 3.8, 0.35);
+          if (!(typeof isCoopGuest === 'function' && isCoopGuest())) {
+            for (const e of game.enemies) {
+              if (!e || e.dead) continue;
+              if (Math.hypot(e.x - fx.x, e.y - fx.y) <= fx.radius + (e.radius || 18)) {
+                const aRes = applySuperBossArmor(e, fx.dmg, fx.rarity || 7, false);
+                if (!aRes.blocked && aRes.dmg > 0) {
+                  if (e.isScarecrow) recordScarecrowDamage(e, aRes.dmg);
+                  else {
+                    e.hp -= aRes.dmg;
+                    e.hitFlash = 0.12;
+                    addFloatText(e.x, e.y - 18, `💥${aRes.dmg}`, '#fb923c', 13);
+                    if (e.hp <= 0) killEnemy(e);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      const zones = ensureGroundZonesArray();
+      for (let i = zones.length - 1; i >= 0; i--) {
+        const z = zones[i];
+        z.life -= safeDt;
+        if (z.life <= 0) {
+          zones.splice(i, 1);
+          continue;
+        }
+        z.tickCd -= safeDt;
+        if (z.tickCd > 0) continue;
+        z.tickCd = z.kind === 'burn_floor' ? 0.28 : 0.25;
+
+        if (z.kind === 'burn_floor' && !(typeof isCoopGuest === 'function' && isCoopGuest())) {
+          for (const e of game.enemies) {
+            if (!e || e.dead) continue;
+            if (Math.hypot(e.x - z.x, e.y - z.y) <= z.radius + (e.radius || 16)) {
+              const aRes = applySuperBossArmor(e, z.dmg, z.rarity || 5, false);
+              if (!aRes.blocked && aRes.dmg > 0) {
+                if (e.isScarecrow) recordScarecrowDamage(e, aRes.dmg);
+                else {
+                  e.hp -= aRes.dmg;
+                  if (e.hp <= 0) killEnemy(e);
+                }
+              }
+            }
+          }
+        } else if (z.kind === 'enemy_frost_field' && p && !p.isDowned) {
+          if (Math.hypot(p.x - z.x, p.y - z.y) <= z.radius + (p.radius || 18)) {
+            p._enemyFrostSlowTimer = Math.max(p._enemyFrostSlowTimer || 0, 1.5);
+          }
+        }
+      }
+    }
+
+    function drawGroundZonesAndDelayedFx(lightMode = false) {
+      const zones = game.groundZones;
+      if (!Array.isArray(zones) || zones.length === 0) return;
+      for (let i = 0; i < zones.length; i++) {
+        const z = zones[i];
+        const alpha = Math.max(0, Math.min(1, z.life / Math.max(0.2, z.maxLife)));
+        ctx.save();
+        if (z.kind === 'burn_floor') {
+          ctx.fillStyle = `rgba(249, 115, 22, ${(0.18 * alpha).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(251, 146, 60, ${(0.72 * alpha).toFixed(3)})`;
+        } else {
+          ctx.fillStyle = `rgba(103, 232, 249, ${(0.16 * alpha).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(125, 211, 252, ${(0.75 * alpha).toFixed(3)})`;
+        }
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     function updateRemoteImpossibleSummonCircleOnGuest(dt) {
       const st = game.remoteImpSummonCircle;
       if (!st || !st.active) return;
@@ -75271,6 +76962,35 @@
   });
 })();
 </script>
+
+
+  <!-- 258-6：左下「📖 図鑑」HUDボタン（インベントリHUDボタンのすぐ上） -->
+  <button id="bestiary-hud-btn" class="hidden" type="button" title="生物図鑑を開く（討伐数・ステータス・ドロップ率）">
+    <span>📖 図鑑</span>
+    <span id="bestiary-hud-count" class="bestiary-hud-count">0/0</span>
+  </button>
+
+  <!-- 258-6：「📖 生物図鑑」モーダル（ヘッダー＆閉じるボタンは上部固定） -->
+  <div id="bestiary-modal" class="hidden" role="dialog" aria-modal="true" aria-label="生物図鑑">
+    <div class="bestiary-modal-card">
+      <div class="bestiary-header sticky-modal-header">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="bestiary-title">📖 生物図鑑（敵・ボス 討伐記録 ＆ ドロップ率）</div>
+          <span id="bestiary-progress-pill" class="bestiary-progress-pill">発見 0 / 0（累計討伐 0体）</span>
+        </div>
+        <button id="btn-bestiary-close" class="dev-btn" type="button">✕ 閉じる</button>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;line-height:1.45">
+        各生物マスにカーソルを合わせると、ステータス・行動特徴・全ドロップアイテムのドロップ率を確認できます（未討伐の個体は「?」表示）。
+      </div>
+      <div class="bestiary-table-scroll">
+        <div id="bestiary-matrix" class="bestiary-matrix"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 258-6：生物図鑑ホバー詳細＆ドロップ率ツールチップ -->
+  <div id="bestiary-tooltip" class="hidden" role="tooltip"></div>
 
 </body>
 </html>
