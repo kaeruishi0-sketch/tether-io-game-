@@ -11441,6 +11441,94 @@
         bottom: var(--chat-above-elixir-bottom, 168px) !important;
       }
     }
+
+    /* ==================== 253-1: デバッグ画面「タイトルに戻る」3秒長押し進捗ゲージ ==================== */
+    #dev-return-title {
+      position: relative !important;
+      overflow: hidden !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      touch-action: none !important;
+      isolation: isolate;
+    }
+    #dev-return-title .dev-hold-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.72), rgba(249, 115, 22, 0.86));
+      pointer-events: none;
+      z-index: 0;
+      transition: none;
+    }
+    #dev-return-title .dev-hold-label {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+    #dev-return-title.is-holding-return {
+      border-color: #f87171 !important;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.55) !important;
+      color: #ffffff !important;
+    }
+
+    /* ==================== 253-2: ゲスト隔離データ管理：永続化ボタン ＆ 永続済みタグ ==================== */
+    .dev-btn.persist-items-btn {
+      width: 100%;
+      border-color: rgba(74, 222, 128, 0.88);
+      background: linear-gradient(90deg, rgba(21, 128, 61, 0.92), rgba(5, 150, 105, 0.88));
+      color: #ecfdf5;
+      font-size: 10.8px;
+      margin-top: 2px;
+    }
+    .dev-btn.persist-items-btn:hover:not(:disabled) {
+      filter: brightness(1.14);
+    }
+    .dev-sandbox-persisted-tag {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(21, 128, 61, 0.45);
+      border: 1px solid rgba(74, 222, 128, 0.85);
+      color: #bbf7d0;
+      font-size: 9px;
+      font-weight: 900;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    /* ==================== 253-3: ゲスト管理：エリクサー・ボス武器3種・グレイプニル直接付与UI ==================== */
+    .dev-guest-special-grant-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .dev-btn.guest-elixir-btn {
+      border-color: rgba(52, 211, 153, 0.85);
+      background: linear-gradient(90deg, rgba(6, 95, 70, 0.90), rgba(16, 185, 129, 0.82));
+      color: #ecfdf5;
+      font-size: 10.5px;
+    }
+    .dev-btn.guest-boss-wpn-btn {
+      border-color: rgba(251, 191, 36, 0.86);
+      background: linear-gradient(90deg, rgba(120, 53, 15, 0.92), rgba(180, 83, 9, 0.86));
+      color: #fef9c3;
+      font-size: 10.5px;
+    }
+    .dev-btn.guest-gleipnir-btn {
+      border-color: rgba(254, 240, 138, 0.94);
+      background: linear-gradient(90deg, rgba(147, 51, 234, 0.90), rgba(202, 138, 4, 0.90));
+      color: #ffffff;
+      font-size: 10.5px;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.32);
+    }
+    .dev-btn.guest-elixir-btn:hover:not(:disabled),
+    .dev-btn.guest-boss-wpn-btn:hover:not(:disabled),
+    .dev-btn.guest-gleipnir-btn:hover:not(:disabled) {
+      filter: brightness(1.14);
+    }
   </style>
   <!-- PeerJS (WebRTC P2P 2人協力プレイ用) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -13519,32 +13607,42 @@
       };
     }
 
-    // 226-1：魔法職（ウィッチ系統・ネクロマンサー／ロード系統）に就いている間はボス武器・グレイプニル固有技を完全無効化
+    // 253-4：魔法職中のボス武器＆グレイプニル使用制限を全面解除（常に false＝使用可能）
     function isBossWeaponAndGleipnirSkillBlockedByMagicClass(p = game.player) {
-      if (!p) return false;
-      if (typeof isPlayerMagicClass === 'function' && isPlayerMagicClass(p)) return true;
-      if (typeof isPlayerNecromancerLine === 'function' && isPlayerNecromancerLine(p)) return true;
       return false;
     }
 
-    function hasGleipnirEquipped() {
-      const p = game.player;
-      if (!p) return false;
-      if (isBossWeaponAndGleipnirSkillBlockedByMagicClass(p)) {
-        return false;
-      }
-
-      // 183-6：魔法職の円形スロット（第1〜第3階層）も走査
-      if (p.magicEquip && typeof p.magicEquip === 'object') {
-        const tier3Ok = (typeof isMagicOrbTier3Unlocked === 'function') ? isMagicOrbTier3Unlocked(p) : false;
-        const tiers = tier3Ok ? ['tier1', 'tier2', 'tier3'] : ['tier1', 'tier2'];
-        for (let t = 0; t < tiers.length; t++) {
-          const arr = p.magicEquip[tiers[t]];
-          if (!Array.isArray(arr)) continue;
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i] && isGleipnirItem(arr[i])) return true;
-          }
+    // 253-4：魔法職専用インベントリの解放済み円形スロット（tier1〜tier3）装着アイテムを列挙
+    function getMagicClassEquippedTierItems(p = game.player) {
+      const out = [];
+      if (!p || !p.magicEquip || typeof p.magicEquip !== 'object') return out;
+      const tier3Ok = (typeof isMagicOrbTier3Unlocked === 'function') ? isMagicOrbTier3Unlocked(p) : false;
+      const tiers = tier3Ok ? ['tier1', 'tier2', 'tier3'] : ['tier1', 'tier2'];
+      for (let t = 0; t < tiers.length; t++) {
+        const tk = tiers[t];
+        const arr = p.magicEquip[tk];
+        if (!Array.isArray(arr)) continue;
+        const limit = (typeof getMagicOrbTierUnlockedSlotCount === 'function')
+          ? Math.min(arr.length, getMagicOrbTierUnlockedSlotCount(tk, p))
+          : arr.length;
+        for (let i = 0; i < limit; i++) {
+          if (arr[i]) out.push(arr[i]);
         }
+      }
+      return out;
+    }
+
+    function hasGleipnirEquipped(p = game.player) {
+      if (!p) return false;
+      if (typeof isMysteryEquipSealedNow === 'function' && isMysteryEquipSealedNow()) return false;
+
+      const isMagic = (typeof isPlayerMagicClass === 'function') && isPlayerMagicClass(p);
+      if (isMagic) {
+        const eqItems = getMagicClassEquippedTierItems(p);
+        for (let i = 0; i < eqItems.length; i++) {
+          if (isGleipnirItem(eqItems[i])) return true;
+        }
+        return false;
       }
 
       if (Array.isArray(p.equippedChains)) {
@@ -13578,11 +13676,7 @@
     function updateGleipnirPowerPillUI() {
       const pill = document.getElementById('gleipnir-power-pill');
       if (!pill) return;
-      if (typeof isBossWeaponAndGleipnirSkillBlockedByMagicClass === 'function' && isBossWeaponAndGleipnirSkillBlockedByMagicClass(game.player)) {
-        pill.classList.add('hidden');
-        return;
-      }
-      const show = game.phase === 'playing' && hasGleipnirEquipped();
+      const show = game.phase === 'playing' && hasGleipnirEquipped(game.player);
       pill.classList.toggle('hidden', !show);
     }
 
@@ -14625,18 +14719,46 @@
 
       const isMulti = (typeof isCoopActive === 'function' && isCoopActive());
       let modeText = '👤 Solo / ソロプレイ';
-      const memberNames = [myName];
+      const partyMembers = [];
 
       if (isMulti && typeof coop !== 'undefined' && coop) {
         const total = (typeof getCoopTotalPlayerCount === 'function') ? getCoopTotalPlayerCount() : 2;
         modeText = `🌐 Co-op (${total}P) / マルチプレイ（${total}人）`;
-        if (coop.partners instanceof Map) {
-          coop.partners.forEach((pt) => {
-            if (pt && pt.name) memberNames.push(pt.name);
+
+        const myIsHost = coop.role === 'host';
+        partyMembers.push({
+          name: myName,
+          lv: curLv,
+          roleText,
+          isHost: myIsHost
+        });
+
+        const addPartnerEntry = (pt) => {
+          if (!pt) return;
+          if (coop.myPeerId && pt.peerId && String(pt.peerId) === String(coop.myPeerId)) return;
+          const ptName = (pt.name && String(pt.name).trim())
+            ? String(pt.name).trim()
+            : (pt.isHost ? 'Host' : 'Guest');
+          const ptLv = Math.max(1, Math.floor(Number(pt.lv) || 1));
+          const ptRole = (pt.roleName && String(pt.roleName).trim())
+            ? String(pt.roleName).trim()
+            : 'None / 役職なし';
+          partyMembers.push({
+            name: ptName,
+            lv: ptLv,
+            roleText: ptRole,
+            isHost: !!pt.isHost
           });
-        } else if (coop.partner && coop.partner.name) {
-          memberNames.push(coop.partner.name);
+        };
+
+        if (coop.partners instanceof Map && coop.partners.size > 0) {
+          coop.partners.forEach((pt) => addPartnerEntry(pt));
+        } else if (coop.partner && (coop.partner.name || coop.partner.peerId)) {
+          addPartnerEntry(coop.partner);
         }
+
+        // ホストを先頭に整列
+        partyMembers.sort((a, b) => (a.isHost === b.isHost ? 0 : (a.isHost ? -1 : 1)));
       }
 
       const fields = [
@@ -14653,10 +14775,13 @@
         }
       }
 
-      if (isMulti && memberNames.length > 1) {
+      if (isMulti && partyMembers.length > 1) {
+        const memberLines = partyMembers.map((m) =>
+          `• **${m.name}**${m.isHost ? ' (Host)' : ''} — Lv.${m.lv} / ${m.roleText}`
+        );
         fields.push({
           name: 'Party Members / 参加メンバー',
-          value: memberNames.join(' / '),
+          value: memberLines.join('\n'),
           inline: false
         });
       }
@@ -34235,7 +34360,8 @@
     }
 
     function isMagicTierSlotEquipableItem(item) {
-      return !!(isManaOrbEquip(item) || isBossWeaponEquipItem(item));
+      if (!item || typeof item !== 'object') return false;
+      return !!(isManaOrbEquip(item) || isBossWeaponEquipItem(item) || (typeof isGleipnirItem === 'function' && isGleipnirItem(item)));
     }
 
     function isUsableMagicInventoryItem(item) {
@@ -34583,10 +34709,22 @@
 
     function hasEquippedBossWeaponAnyMode(bossWeaponType, p = game.player) {
       if (!p) return false;
-      if (typeof isBossWeaponAndGleipnirSkillBlockedByMagicClass === 'function' && isBossWeaponAndGleipnirSkillBlockedByMagicClass(p)) {
+      if (typeof isMysteryEquipSealedNow === 'function' && isMysteryEquipSealedNow()) return false;
+      const target = String(bossWeaponType || '').toLowerCase();
+      const matchItem = (pt) => {
+        if (!pt || typeof pt !== 'object') return false;
+        const t = String(pt.type || pt.partType || pt.id || '').toLowerCase();
+        if (target && t === target) return true;
+        if (!target && typeof isBossWeaponEquipItem === 'function' && isBossWeaponEquipItem(pt)) return true;
+        return false;
+      };
+      if (typeof isPlayerMagicClass === 'function' && isPlayerMagicClass(p)) {
+        const eqItems = getMagicClassEquippedTierItems(p);
+        for (let i = 0; i < eqItems.length; i++) {
+          if (matchItem(eqItems[i])) return true;
+        }
         return false;
       }
-      const target = String(bossWeaponType || '');
       if (Array.isArray(p.equippedChains)) {
         const cLim = Math.min(p.chainCount || p.equippedChains.length, p.equippedChains.length);
         for (let ci = 0; ci < cLim; ci++) {
@@ -34594,19 +34732,21 @@
           if (!Array.isArray(row)) continue;
           const sLim = Math.min(p.maxSlots || row.length, row.length);
           for (let si = 0; si < sLim; si++) {
-            const pt = row[si];
-            if (pt && (pt.type || pt.partType) === target) return true;
+            if (matchItem(row[si])) return true;
           }
         }
       }
       return false;
     }
 
+    function getActiveEquippedBossWeaponForSkills(p = game.player) {
+      const eq = (typeof getEquippedBossWeapon === 'function') ? getEquippedBossWeapon(p) : null;
+      return eq ? eq.part : null;
+    }
+
     function updateMagicEquippedBossWeaponAttacks(p, wc, safeDt) {
-      if (typeof isBossWeaponAndGleipnirSkillBlockedByMagicClass === 'function' && isBossWeaponAndGleipnirSkillBlockedByMagicClass(p)) {
-        return;
-      }
       if (!p || !wc || !Array.isArray(wc.orbs) || wc.orbs.length === 0) return;
+      if (typeof isMysteryEquipSealedNow === 'function' && isMysteryEquipSealedNow()) return;
 
       for (let i = 0; i < wc.orbs.length; i++) {
         const orb = wc.orbs[i];
@@ -36555,7 +36695,9 @@
     // ==================== 215-2: ネクロマンサー「ユニークオーブ」発射弾の消費マナ半減（12 MP → 6 MP） ====================
     const NECRO_UNIQUE_ORB_SHOT_MP_SCALE = 0.5;
 
-    // ==================== 232-2: 浮遊オーブ弾1発あたりの消費マナ（秘伝中：ウィッチ 1/50・ネクロ 1/30 小数計算） ====================
+    // ==================== 255-2: ネクロマンサー系 浮遊オーブ弾の消費マナを半分（1/2）に軽減 ====================
+    const NECRO_ORB_SHOT_HALF_COST_SCALE = 0.5;
+
     function getOrbShotMpCostByRarity(orbWeapon, p = game.player) {
       const r = Math.floor(Number(orbWeapon && orbWeapon.rarity) || 0);
       let baseCost = 1;
@@ -36573,6 +36715,7 @@
           const uniqueScale = (typeof NECRO_UNIQUE_ORB_SHOT_MP_SCALE === 'number') ? NECRO_UNIQUE_ORB_SHOT_MP_SCALE : 0.5;
           normalCost = Math.max(1, Math.round(normalCost * uniqueScale));
         }
+        normalCost = normalCost * NECRO_ORB_SHOT_HALF_COST_SCALE;
       }
 
       if (typeof isWitchSecretActive === 'function' && isWitchSecretActive(p)) {
@@ -37709,8 +37852,9 @@
     const NECRO_LEGION_MP_COST_RATIO = 0.90;       // 202-4：不死の軍勢 発動時消費マナをMAXマナの90%へ変更
     const NECRO_LEGION_MP_PER_UNIT = 200;
     const NECRO_LEGION_RECOIL_STUN_SEC = 2.0;      // 199-3：発動反動 2秒間完全行動不能硬直
-    const NECRO_LEGION_UNIT_MIN_MP_COST = 200;     // 199-3：1体召喚ごとの最低保証マナ消費量（200 MP）
-    const NECRO_LEGION_UNIT_REGEN_RATIO = 0.90;    // 209-2C：1体召喚ごとのマナ消費係数を毎秒回復量の90%へ変更（最低保証200MP維持）
+    const NECRO_LEGION_UNIT_MIN_MP_COST = 150;     // 255-1：1体召喚ごとの最低消費マナ（150 MP）
+    const NECRO_LEGION_UNIT_MAX_MP_COST = 200;     // 255-1：1体召喚ごとの最高消費マナ（200 MP）
+    const NECRO_LEGION_UNIT_REGEN_RATIO = 0.50;    // 255-1：現在の毎秒マナ回復量の 50%
     const NECRO_LEGION_INTERVAL_SEC = 3.0;
     const NECRO_LEGION_MAX_SUMMONS_PER_CAST = 200; // 203-2：1回の発動につき累計200体召喚で自動終了
     const NECRO_LEGION_FIXED_CD_SEC = 60.0;        // 203-2：終了時のクールダウン：1分（60秒）
@@ -37728,14 +37872,25 @@
     }
 
     function getNecroLegionUnitSummonMpCost(p = game.player) {
-      const currentManaRegenPerSec = getCurrentPlayerManaRegenPerSec(p);
-      const baseCost = Math.max(
-        NECRO_LEGION_UNIT_MIN_MP_COST,
-        Math.ceil(currentManaRegenPerSec * NECRO_LEGION_UNIT_REGEN_RATIO)
+      const currentManaRegenPerSec = (typeof getCurrentPlayerManaRegenPerSec === 'function')
+        ? getCurrentPlayerManaRegenPerSec(p)
+        : Math.max(0, Number(p && p.mpRegen) || 10);
+
+      const baseCost = Math.min(
+        NECRO_LEGION_UNIT_MAX_MP_COST,
+        Math.max(
+          NECRO_LEGION_UNIT_MIN_MP_COST,
+          Math.floor(currentManaRegenPerSec * NECRO_LEGION_UNIT_REGEN_RATIO)
+        )
       );
-      return (typeof isNecroSecretActive === 'function' && isNecroSecretActive(p))
-        ? Math.max(1, Math.floor(baseCost / SECRET_NECRO_MP_DIVISOR))
-        : baseCost;
+
+      if (typeof isNecroSecretActive === 'function' && isNecroSecretActive(p)) {
+        const div = (typeof SECRET_NECRO_MP_DIVISOR === 'number' && SECRET_NECRO_MP_DIVISOR > 0)
+          ? SECRET_NECRO_MP_DIVISOR
+          : 30;
+        return Math.max(1, Math.floor(baseCost / div));
+      }
+      return baseCost;
     }
 
     function applyNecroLegionRecoilLock(p = game.player) {
@@ -37976,8 +38131,8 @@
         requiresFullHoldCharge: true,
         isSummonSpell: true, isLegionChannelSpell: true,
         requiresLordMax: true,
-        powerLabel: '10s長押し(ロードMAX短縮5s) / MAXマナ90%消費＆2s硬直 / 1体:回復量90%(最低200MP) / R解除 / CD60s',
-        desc: 'ロードLv.3 MAX＋禁断の交易所解放専用。10秒間の長押しチャージ（ロードMAXの召喚時間半減パッシブ適用時は5秒）完了で、現在のMAXマナの90%を消費し2秒間行動不能になる反動と引き換えに展開（現在MPが最大MPの90%未満時は発動不可）。展開中は毎秒マナ回復量の90%（最低200MP）を消費して1体ずつ不死モンスターを連続召喚（累計200体で自動終了・CD60秒）。'
+        powerLabel: '10s長押し(ロードMAX短縮5s) / MAXマナ90%消費＆2s硬直 / 1体:回復量50%(150〜200MP) / R解除 / CD60s',
+        desc: 'ロードLv.3 MAX＋禁断の交易所解放専用。10秒間の長押しチャージ（ロードMAXの召喚時間半減パッシブ適用時は5秒）完了で、現在のMAXマナの90%を消費し2秒間行動不能になる反動と引き換えに展開（現在MPが最大MPの90%未満時は発動不可）。展開中は毎秒マナ回復量の50%（最低150〜最高200MP）を消費して1体ずつ不死モンスターを連続召喚（累計200体で自動終了・CD60秒）。'
       }
     ];
 
@@ -41211,6 +41366,15 @@
       return Math.floor(Number(enemy.rarity) || 0) <= 9;
     }
 
+    // ==================== 255-5: ホスト＆ゲスト共通 召喚主の「秘伝発動中」統一判定 ====================
+    function isOwnerSecretMagicActiveForSummon(ownerPlayer = game.player) {
+      if (!ownerPlayer) return false;
+      if (ownerPlayer === game.player) {
+        return (typeof isAnySecretMagicActive === 'function') && isAnySecretMagicActive(ownerPlayer);
+      }
+      return !!(ownerPlayer.isSecretMagicActive === true || (typeof ownerPlayer.secretAura === 'string' && ownerPlayer.secretAura.length > 0));
+    }
+
     function isSummonImmovableAgainstEnemy(unit, enemy, ownerPlayer = game.player) {
       if (!unit || !enemy) return false;
       if (enemy.isScarecrow === true || enemy.isTutorialDummy === true) return false;
@@ -41220,8 +41384,8 @@
         return true;
       }
 
-      // 237-3：プレイヤー（召喚主）が「秘伝」発動中の間、全召喚モンスターはインポッシブル以下の全ボス・全通常敵に押されない
-      if (typeof isAnySecretMagicActive === 'function' && isAnySecretMagicActive(ownerPlayer)) {
+      // 255-5：召喚主（ホストまたはゲスト）が「秘伝」発動中の間、全召喚モンスターはインポッシブル以下の全ボス・全通常敵に押されない
+      if (isOwnerSecretMagicActiveForSummon(ownerPlayer)) {
         if (isImpossibleOrLowerBossOrAnyNormalMob(enemy)) {
           return true;
         }
@@ -41252,6 +41416,95 @@
         return false;
       }
       return !isUniqueOrHigherBossForSummonCollision(enemy);
+    }
+
+    // ==================== 255-5（ホスト側衝突ソルバー）：ゲストの全召喚モンスター vs マスター敵の押し戻し同期 ====================
+    function resolveRemoteGuestSummonsVsEnemiesOnHost() {
+      if (!(typeof isCoopHost === 'function' && isCoopHost())) return;
+      if (!Array.isArray(game.enemies) || game.enemies.length === 0) return;
+      if (typeof ensureCoopMultiMaps === 'function') ensureCoopMultiMaps();
+      if (!(coop.partners instanceof Map) || coop.partners.size === 0) return;
+
+      const worldMaxR = Math.max(200, (typeof WORLD_RADIUS === 'number' ? WORLD_RADIUS : 2200) - 24);
+      const enemies = game.enemies;
+      const eLen = enemies.length;
+
+      coop.partners.forEach((pt) => {
+        if (!pt || pt.downed || pt.isInvisible) return;
+        const units = pt.witchVis && Array.isArray(pt.witchVis.necroUnits) ? pt.witchVis.necroUnits : null;
+        if (!units || units.length === 0) return;
+
+        const guestSecretOn = isOwnerSecretMagicActiveForSummon(pt);
+
+        for (let pass = 0; pass < 2; pass++) {
+          let hadOverlap = false;
+
+          for (let ui = 0; ui < units.length; ui++) {
+            const ru = units[ui];
+            if (!ru || (Number(ru.hp) || 0) <= 0) continue;
+
+            const pseudoUnit = {
+              type: ru.t || 'skeleton_knight',
+              tier: (ru.t === 'golem' || ru.t === 'rotten_golem') ? 3 : (ru.t === 'wisp' ? 2 : 1),
+              isDevGolem: ru.ds === 'dev_golem',
+              hp: Number(ru.hp) || 1,
+              maxHp: Math.max(1, Number(ru.mhp) || 1)
+            };
+
+            const ux = Number(ru.x) || 0;
+            const uy = Number(ru.y) || 0;
+            const rU = Math.max(10, Number(ru.r) || 18);
+
+            for (let ei = 0; ei < eLen; ei++) {
+              const e = enemies[ei];
+              if (!e || e.hp <= 0 || e.dead || e.isScarecrow || e.isTutorialDummy) continue;
+
+              const immovable = guestSecretOn
+                ? (typeof isImpossibleOrLowerBossOrAnyNormalMob === 'function' ? isImpossibleOrLowerBossOrAnyNormalMob(e) : true)
+                : isSummonImmovableAgainstEnemy(pseudoUnit, e, pt);
+              if (!immovable) continue;
+
+              const rE = Math.max(10, Number(e.radius) || 20);
+              const minDist = rU + rE;
+              const dx = ux - e.x;
+              if (dx >= minDist || dx <= -minDist) continue;
+              const dy = uy - e.y;
+              if (dy >= minDist || dy <= -minDist) continue;
+
+              const distSq = dx * dx + dy * dy;
+              if (distSq >= minDist * minDist) continue;
+
+              hadOverlap = true;
+              let nx, ny, dist;
+              if (distSq > 1e-6) {
+                dist = Math.sqrt(distSq);
+                nx = dx / dist;
+                ny = dy / dist;
+              } else {
+                const ang = ((ui * 2.1 + ei * 1.3) % (Math.PI * 2));
+                nx = Math.cos(ang);
+                ny = Math.sin(ang);
+                dist = 0;
+              }
+
+              const overlap = minDist - dist;
+              e.x -= nx * overlap;
+              e.y -= ny * overlap;
+              if (typeof clampEntityInsideWorldBoundary === 'function') {
+                clampEntityInsideWorldBoundary(e, worldMaxR);
+              }
+
+              const towardSummon = (e.vx || 0) * nx + (e.vy || 0) * ny;
+              if (towardSummon > 0) {
+                e.vx = (e.vx || 0) - nx * towardSummon;
+                e.vy = (e.vy || 0) - ny * towardSummon;
+              }
+            }
+          }
+
+          if (!hadOverlap) break;
+        }
+      });
     }
 
     function isBossForSummonCollision(enemy) {
@@ -43452,6 +43705,56 @@
       };
     }
 
+    // ==================== 255-3: ウィスプ専用 偏差射撃（未来位置予測エイム・ランダムブレ0） ====================
+    const WISP_PROJECTILE_SPEED = 740;
+    const WISP_PROJECTILE_LIFE  = 1.15;
+
+    function calcLeadAimAngleForProjectile(sx, sy, target, projSpeed = WISP_PROJECTILE_SPEED, maxLeadSec = WISP_PROJECTILE_LIFE) {
+      if (!target) return 0;
+
+      const rx = (Number(target.x) || 0) - sx;
+      const ry = (Number(target.y) || 0) - sy;
+      const s = Math.max(60, Number(projSpeed) || WISP_PROJECTILE_SPEED);
+
+      const isStopped = (Number(target._absoluteZeroFreezeTimer) > 0) || (Number(target._lightningStunTimer) > 0);
+      const vx = isStopped ? 0 : (Number.isFinite(Number(target.vx)) ? Number(target.vx) : 0);
+      const vy = isStopped ? 0 : (Number.isFinite(Number(target.vy)) ? Number(target.vy) : 0);
+
+      if ((vx * vx + vy * vy) < 25) {
+        return Math.atan2(ry, rx);
+      }
+
+      const a = (vx * vx + vy * vy) - (s * s);
+      const b = 2 * (rx * vx + ry * vy);
+      const c = rx * rx + ry * ry;
+
+      let leadT = -1;
+      if (Math.abs(a) < 1e-5) {
+        if (Math.abs(b) > 1e-5) {
+          leadT = -c / b;
+        }
+      } else {
+        const disc = b * b - 4 * a * c;
+        if (disc >= 0) {
+          const sqrtD = Math.sqrt(disc);
+          const t1 = (-b - sqrtD) / (2 * a);
+          const t2 = (-b + sqrtD) / (2 * a);
+          if (t1 > 0 && t2 > 0) leadT = Math.min(t1, t2);
+          else if (t1 > 0) leadT = t1;
+          else if (t2 > 0) leadT = t2;
+        }
+      }
+
+      if (!(leadT > 0) || !Number.isFinite(leadT)) {
+        leadT = Math.hypot(rx, ry) / s;
+      }
+
+      const clampedT = Math.max(0, Math.min(maxLeadSec, leadT));
+      const aimX = rx + vx * clampedT;
+      const aimY = ry + vy * clampedT;
+      return Math.atan2(aimY, aimX);
+    }
+
     function updateNecroSummonSystem(dt) {
       const safeDt = Math.min(0.05, Math.max(0, Number(dt) || 0.016));
       const ns = ensureNecroRuntimeState();
@@ -43722,23 +44025,24 @@
             u.vy += (Math.sin(moveAng) * wanderSpd - u.vy) * Math.min(1, safeDt * 6.5);
           }
 
+          // 255-3：ウィスプ（自動生成ウィスプ含む）の偏差射撃（移動予測エイム・拡散ブレ0）
           const target = pickDistributedNecroTarget(u, p, u.range || 760, enemyTargetCounts, enemyGolemCounts);
           if (target && u.atkTimer <= 0) {
             u.atkTimer = u.atkCd || 0.50;
-            const dxT = target.x - u.x;
-            const dyT = target.y - u.y;
-            const distT = Math.hypot(dxT, dyT);
-            const ang = Math.atan2(dyT, dxT);
+            const distT = Math.hypot(target.x - u.x, target.y - u.y);
+            const ang = calcLeadAimAngleForProjectile(u.x, u.y, target, WISP_PROJECTILE_SPEED, WISP_PROJECTILE_LIFE);
             const distRatio = Math.max(0, Math.min(1, (distT - 120) / 600));
             const curDps = (u.minDps || 5000) + ((u.maxDps || 10000) - (u.minDps || 5000)) * distRatio;
             const shotDmg = Math.max(1, Math.round(curDps * (u.atkCd || 0.50)));
 
             wc.magicBullets.push({
               x: u.x, y: u.y,
-              vx: Math.cos(ang) * 740, vy: Math.sin(ang) * 740,
+              vx: Math.cos(ang) * WISP_PROJECTILE_SPEED,
+              vy: Math.sin(ang) * WISP_PROJECTILE_SPEED,
               radius: 8.5, dmg: shotDmg, color: u.color,
               pierce: false, isCharged: distRatio > 0.7, weapon: null,
-              life: 1.15, maxLife: 1.15, hitEnemyIds: new Set()
+              life: WISP_PROJECTILE_LIFE, maxLife: WISP_PROJECTILE_LIFE,
+              hitEnemyIds: new Set()
             });
           }
         } else if (u.isBodyguard) {
@@ -45570,6 +45874,222 @@
       return true;
     }
 
+    // ==================== 254-1 & 2: ウィッチ秘伝ライトニング全敵スタン ＆ マルチ凍結・スタン同期コア ====================
+    const LIGHTNING_NORMAL_STUN_SEC       = 0.50;
+    const WITCH_SECRET_LIGHTNING_STUN_SEC = 0.65;
+
+    function getEnemySyncIdSafe(enemy) {
+      if (!enemy || typeof enemy !== 'object') return null;
+      if (enemy.netId !== undefined && enemy.netId !== null) return enemy.netId;
+      if (enemy.id !== undefined && enemy.id !== null) return enemy.id;
+      if (enemy.uid !== undefined && enemy.uid !== null) return enemy.uid;
+      if (enemy._syncId !== undefined && enemy._syncId !== null) return enemy._syncId;
+      return null;
+    }
+
+    function resolveLightningStunSpecForHit(enemy, spellIdOrIsDragon, p = game.player) {
+      if (!enemy || enemy.hp <= 0 || enemy.dead) {
+        return { apply: false, duration: 0, bypassResist: false };
+      }
+      if (enemy.isScarecrow || enemy.isTutorialDummy) {
+        return { apply: false, duration: 0, bypassResist: false };
+      }
+
+      const secretOn = (typeof isWitchSecretActive === 'function') && isWitchSecretActive(p);
+      if (secretOn) {
+        return {
+          apply: true,
+          duration: WITCH_SECRET_LIGHTNING_STUN_SEC,
+          bypassResist: true
+        };
+      }
+
+      const isDragon = (spellIdOrIsDragon === true) ||
+        spellIdOrIsDragon === 'dragon_lightning' ||
+        spellIdOrIsDragon === 'chain_dragon_lightning';
+      if (!isDragon) {
+        return { apply: false, duration: 0, bypassResist: false };
+      }
+
+      const isUniqueOrHigher =
+        Math.floor(Number(enemy.rarity) || 0) >= 8 ||
+        enemy.type === 'uniqueboss' ||
+        enemy.type === 'impossibleboss' ||
+        enemy.type === 'alpha_true_boss' ||
+        enemy.type === 'unknown_despair_boss' ||
+        enemy.isAlphaTrueBoss === true ||
+        enemy.isUnknownDespairBoss === true ||
+        enemy.stunImmune === true;
+
+      if (isUniqueOrHigher) {
+        return { apply: false, duration: 0, bypassResist: false };
+      }
+      return { apply: true, duration: LIGHTNING_NORMAL_STUN_SEC, bypassResist: false };
+    }
+
+    function applyFreezeAndStunToEnemyEntity(enemy, opts = {}) {
+      if (!enemy || enemy.hp <= 0 || enemy.dead) return false;
+      if (enemy.isScarecrow || enemy.isTutorialDummy) return false;
+      if (enemy._inDefeatCutscene || enemy._inFinalOthello) return false;
+
+      let applied = false;
+
+      const reqFreeze = Number(opts.freezeSec) || 0;
+      if (reqFreeze > 0) {
+        const finalFreeze = (opts.alreadyAdjustedFreeze === true)
+          ? reqFreeze
+          : ((typeof isUniqueOrHigherBossForFreezeHalf === 'function' && isUniqueOrHigherBossForFreezeHalf(enemy))
+              ? (reqFreeze * 0.5)
+              : reqFreeze);
+
+        enemy._absoluteZeroFreezeTimer = Math.max(Number(enemy._absoluteZeroFreezeTimer) || 0, finalFreeze);
+        enemy._absoluteZeroFreezeMax = Math.max(Number(enemy._absoluteZeroFreezeMax) || 0, enemy._absoluteZeroFreezeTimer);
+        enemy.vx = 0;
+        enemy.vy = 0;
+        applied = true;
+      }
+
+      const reqStun = Number(opts.stunSec) || 0;
+      const bypassResist = !!(opts.bypassStunResist);
+      if (reqStun > 0) {
+        const blockedByResist = !bypassResist && (
+          enemy.stunImmune === true ||
+          enemy.ccImmune === true ||
+          enemy.isAlphaTrueBoss === true ||
+          enemy.isUnknownDespairBoss === true
+        );
+        if (!blockedByResist) {
+          enemy._lightningStunTimer = Math.max(Number(enemy._lightningStunTimer) || 0, reqStun);
+          enemy._lightningStunMax = Math.max(Number(enemy._lightningStunMax) || 0, enemy._lightningStunTimer);
+          if (bypassResist) {
+            enemy._secretBypassStunActive = true;
+          }
+          enemy.vx = 0;
+          enemy.vy = 0;
+          applied = true;
+        }
+      }
+
+      return applied;
+    }
+
+    function applyOrSyncEnemyStatusEffect(enemy, opts = {}) {
+      if (!enemy || enemy.hp <= 0 || enemy.dead) return false;
+
+      const freezeSec = Math.max(0, Number(opts.freezeSec) || 0);
+      const stunSec = Math.max(0, Number(opts.stunSec) || 0);
+      const bypassStunResist = !!(opts.bypassStunResist);
+      if (freezeSec <= 0 && stunSec <= 0) return false;
+
+      if (typeof isCoopGuest === 'function' && isCoopGuest()) {
+        applyFreezeAndStunToEnemyEntity(enemy, {
+          freezeSec,
+          stunSec,
+          bypassStunResist,
+          alreadyAdjustedFreeze: !!opts.alreadyAdjustedFreeze
+        });
+
+        const eId = getEnemySyncIdSafe(enemy);
+        sendCoopPacket({
+          type: 'coop_enemy_status_apply',
+          mode: 'single',
+          enemyId: eId,
+          ex: Math.round(Number(enemy.x) || 0),
+          ey: Math.round(Number(enemy.y) || 0),
+          freezeSec: Number(freezeSec.toFixed(2)),
+          stunSec: Number(stunSec.toFixed(2)),
+          bypassStunResist
+        });
+        return true;
+      }
+
+      return applyFreezeAndStunToEnemyEntity(enemy, {
+        freezeSec,
+        stunSec,
+        bypassStunResist,
+        alreadyAdjustedFreeze: !!opts.alreadyAdjustedFreeze
+      });
+    }
+
+    function sendGuestAreaFreezeToHost(originX, originY, radius, baseFreezeSec, hitEnemies = []) {
+      if (!(typeof isCoopGuest === 'function' && isCoopGuest())) return false;
+      const ids = [];
+      if (Array.isArray(hitEnemies)) {
+        for (let i = 0; i < hitEnemies.length; i++) {
+          const eid = getEnemySyncIdSafe(hitEnemies[i]);
+          if (eid !== null) ids.push(eid);
+        }
+      }
+      sendCoopPacket({
+        type: 'coop_enemy_status_apply',
+        mode: 'area_freeze',
+        x: Math.round(Number(originX) || 0),
+        y: Math.round(Number(originY) || 0),
+        r: Math.max(80, Math.round(Number(radius) || 720)),
+        freezeSec: Number(Math.max(0.5, Number(baseFreezeSec) || 4.5).toFixed(2)),
+        enemyIds: ids.slice(0, 120)
+      });
+      return true;
+    }
+
+    function applyGuestEnemyStatusOnHost(pkt) {
+      if (!pkt || !Array.isArray(game.enemies) || game.enemies.length === 0) return 0;
+
+      let affected = 0;
+
+      if (pkt.mode === 'area_freeze') {
+        const ox = safeNum(pkt.x, 0);
+        const oy = safeNum(pkt.y, 0);
+        const rad = Math.max(80, safeNum(pkt.r, 720));
+        const baseFreeze = Math.max(0.5, Math.min(15.0, safeNum(pkt.freezeSec, 4.5)));
+        const idSet = new Set(Array.isArray(pkt.enemyIds) ? pkt.enemyIds : []);
+
+        for (let i = 0; i < game.enemies.length; i++) {
+          const e = game.enemies[i];
+          if (!e || e.hp <= 0 || e.dead) continue;
+          const eid = getEnemySyncIdSafe(e);
+          const hitById = (eid !== null && idSet.has(eid));
+          const hitByDist = Math.hypot(e.x - ox, e.y - oy) <= rad + (Number(e.radius) || 20) + 28;
+          if (!hitById && !hitByDist) continue;
+
+          if (applyFreezeAndStunToEnemyEntity(e, { freezeSec: baseFreeze, alreadyAdjustedFreeze: false })) {
+            affected++;
+          }
+        }
+        return affected;
+      }
+
+      let target = null;
+      if (pkt.enemyId !== undefined && pkt.enemyId !== null) {
+        target = game.enemies.find(e => e && e.hp > 0 && getEnemySyncIdSafe(e) === pkt.enemyId) || null;
+      }
+      if (!target && Number.isFinite(Number(pkt.ex)) && Number.isFinite(Number(pkt.ey))) {
+        const px = Number(pkt.ex);
+        const py = Number(pkt.ey);
+        let bestDistSq = 180 * 180;
+        for (let i = 0; i < game.enemies.length; i++) {
+          const e = game.enemies[i];
+          if (!e || e.hp <= 0) continue;
+          const dSq = (e.x - px) ** 2 + (e.y - py) ** 2;
+          if (dSq < bestDistSq) {
+            bestDistSq = dSq;
+            target = e;
+          }
+        }
+      }
+
+      if (target) {
+        const ok = applyFreezeAndStunToEnemyEntity(target, {
+          freezeSec: Math.min(15.0, Math.max(0, safeNum(pkt.freezeSec, 0))),
+          stunSec: Math.min(5.0, Math.max(0, safeNum(pkt.stunSec, 0))),
+          bypassStunResist: !!pkt.bypassStunResist,
+          alreadyAdjustedFreeze: false
+        });
+        if (ok) affected = 1;
+      }
+      return affected;
+    }
+
     function castLightningChainSpell(p, tx, ty, dmg, maxChainTargets, isDragon = false, bestWeapon = null, chainRangeMult = 1.0, sourceSpellId = null) {
       const wc = ensureWitchCombatState();
       if (!Array.isArray(game.enemies) || game.enemies.length === 0) return false;
@@ -45599,8 +46119,22 @@
 
         const stepDmg = step === 0 ? dmg : Math.round(dmg * (isDragon ? 0.85 : 0.78));
         applyWitchMagicDamageToEnemy(curTarget, stepDmg, curTarget.x, curTarget.y, bestWeapon, isDragon);
-        if (isDragon && !curTarget.dead && curTarget.hp > 0) {
-          applyDragonLightningHalfSecStun(curTarget);
+        // 254-1 & 2：ライトニング系スタン判定（ウィッチ秘伝中は全ライトニング系で全敵・全ボス耐性貫通スタン／マルチ同期対応）
+        const stunSpec = resolveLightningStunSpecForHit(curTarget, sourceSpellId || !!isDragon, p);
+        if (stunSpec.apply && stunSpec.duration > 0 && !curTarget.dead && curTarget.hp > 0) {
+          applyOrSyncEnemyStatusEffect(curTarget, {
+            stunSec: stunSpec.duration,
+            bypassStunResist: stunSpec.bypassResist
+          });
+          if (typeof addFloatText === 'function') {
+            addFloatText(
+              curTarget.x,
+              curTarget.y - (Number(curTarget.radius) || 24) - 24,
+              stunSpec.bypassResist ? '⚡ 秘伝スタン!' : '⚡ スタン',
+              stunSpec.bypassResist ? '#fef08a' : '#7dd3fc',
+              stunSpec.bypassResist ? 14 : 12
+            );
+          }
         }
 
         const arcObj = {
@@ -46011,6 +46545,7 @@
           if (typeof SFX !== 'undefined' && SFX.explosion) SFX.explosion();
 
           let maxAppliedFreeze = 0;
+          const frozenTargets = [];
           if (Array.isArray(game.enemies)) {
             for (let i = game.enemies.length - 1; i >= 0; i--) {
               const e = game.enemies[i];
@@ -46025,15 +46560,19 @@
                   const freezeDur = isUniqueOrHigherBossForFreezeHalf(e)
                     ? (ABSOLUTE_ZERO_FREEZE_SEC * 0.5)
                     : ABSOLUTE_ZERO_FREEZE_SEC;
-                  e._absoluteZeroFreezeTimer = Math.max(e._absoluteZeroFreezeTimer || 0, freezeDur);
-                  // 233-1：頭上の「凍結残り時間ゲージ」の割合算出用に最大凍結時間を保持
-                  e._absoluteZeroFreezeMax = Math.max(Number(e._absoluteZeroFreezeMax) || 0, e._absoluteZeroFreezeTimer);
-                  e.vx = 0;
-                  e.vy = 0;
+                  applyFreezeAndStunToEnemyEntity(e, {
+                    freezeSec: freezeDur,
+                    alreadyAdjustedFreeze: true
+                  });
+                  frozenTargets.push(e);
                   if (freezeDur > maxAppliedFreeze) maxAppliedFreeze = freezeDur;
                 }
               }
             }
+          }
+          // 254-2（ゲスト側）：ホスト側の敵実体へ範囲凍結を一括同期適用
+          if (typeof isCoopGuest === 'function' && isCoopGuest()) {
+            sendGuestAreaFreezeToHost(p.x, p.y, rad, ABSOLUTE_ZERO_FREEZE_SEC, frozenTargets);
           }
           if (maxAppliedFreeze > 0) {
             magicSlotState.absZero.phase = 'freezing';
@@ -49682,6 +50221,71 @@
       }
     }
 
+    // ==================== 255-4: ネクロマンサー系 浮遊オーブ弾のホーミング追尾誘導 ====================
+    const NECRO_ORB_HOMING_RANGE     = 880;
+    const NECRO_ORB_HOMING_TURN_RATE = 8.5;
+
+    function updateNecroOrbBulletHoming(mb, safeDt) {
+      if (!mb || !mb.isNecroOrbHoming) return;
+      if (!Array.isArray(game.enemies) || game.enemies.length === 0) return;
+
+      let target = null;
+      if (mb.homingTargetRef && mb.homingTargetRef.hp > 0 && !mb.homingTargetRef.dead) {
+        if (Math.hypot(mb.homingTargetRef.x - mb.x, mb.homingTargetRef.y - mb.y) <= (mb.homingRange || NECRO_ORB_HOMING_RANGE)) {
+          target = mb.homingTargetRef;
+        }
+      }
+      if (!target && mb.homingTargetUid !== undefined && mb.homingTargetUid !== null) {
+        const matched = game.enemies.find(e =>
+          e && e.hp > 0 && !e.dead &&
+          (typeof getEnemySyncIdSafe === 'function' ? getEnemySyncIdSafe(e) === mb.homingTargetUid : e.id === mb.homingTargetUid)
+        );
+        if (matched && Math.hypot(matched.x - mb.x, matched.y - mb.y) <= (mb.homingRange || NECRO_ORB_HOMING_RANGE)) {
+          target = matched;
+          mb.homingTargetRef = matched;
+        }
+      }
+
+      if (!target) {
+        const range = Number(mb.homingRange) || NECRO_ORB_HOMING_RANGE;
+        const limitSq = range * range;
+        let best = null;
+        let bestDistSq = limitSq;
+        for (let i = 0; i < game.enemies.length; i++) {
+          const e = game.enemies[i];
+          if (!e || e.hp <= 0 || e.dead) continue;
+          const dx = e.x - mb.x;
+          const dy = e.y - mb.y;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < bestDistSq) {
+            bestDistSq = dSq;
+            best = e;
+          }
+        }
+        target = best;
+        mb.homingTargetRef = best;
+        if (best && typeof getEnemySyncIdSafe === 'function') {
+          mb.homingTargetUid = getEnemySyncIdSafe(best);
+        }
+      }
+
+      if (!target) return;
+
+      const curSpd = Math.max(120, Number(mb.homingSpeed) || Math.hypot(mb.vx || 0, mb.vy || 0) || 680);
+      const curAng = Math.atan2(mb.vy || 0, mb.vx || 1);
+      const wantAng = Math.atan2(target.y - mb.y, target.x - mb.x);
+
+      let diff = wantAng - curAng;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+
+      const maxStep = (Number(mb.homingTurnRate) || NECRO_ORB_HOMING_TURN_RATE) * safeDt;
+      const nextAng = curAng + Math.max(-maxStep, Math.min(maxStep, diff));
+
+      mb.vx = Math.cos(nextAng) * curSpd;
+      mb.vy = Math.sin(nextAng) * curSpd;
+    }
+
     function updateWitchMagicCombat(dt) {
       const safeDt = Math.min(0.05, Math.max(0, Number(dt) || 0.016));
       const wc = ensureWitchCombatState();
@@ -49735,6 +50339,10 @@
             mb.vx = Math.cos(nextAng) * curSpeed;
             mb.vy = Math.sin(nextAng) * curSpeed;
           }
+        }
+        // 255-4：ネクロマンサー浮遊オーブ弾の滑らかなホーミング追尾誘導
+        if (mb.isNecroOrbHoming) {
+          updateNecroOrbBulletHoming(mb, safeDt);
         }
         mb.x += mb.vx * safeDt;
         mb.y += mb.vy * safeDt;
@@ -49932,12 +50540,22 @@
             const isBossOrb = !!(orb.weapon && typeof isBossWeaponEquipItem === 'function' && isBossWeaponEquipItem(orb.weapon));
             const col = (isNecroOrbMode && !isBossOrb) ? '#34d399' : (orb.color || '#7dd3fc');
 
+            const targetSyncId = (isNecroOrbMode && assignedTarget && typeof getEnemySyncIdSafe === 'function')
+              ? getEnemySyncIdSafe(assignedTarget)
+              : null;
+
             wc.magicBullets.push({
               x: orb.x, y: orb.y,
               vx: Math.cos(aimAng) * spd, vy: Math.sin(aimAng) * spd,
               radius: 7.5, dmg, color: col,
               pierce: false, isCharged: false, weapon: orb.weapon,
-              life, maxLife: life, hitEnemyIds: new Set()
+              life, maxLife: life, hitEnemyIds: new Set(),
+              isNecroOrbHoming: isNecroOrbMode,
+              homingTargetRef: isNecroOrbMode ? assignedTarget : null,
+              homingTargetUid: targetSyncId,
+              homingSpeed: spd,
+              homingRange: NECRO_ORB_HOMING_RANGE,
+              homingTurnRate: NECRO_ORB_HOMING_TURN_RATE
             });
 
             const maxSyncBolts = (typeof isCoopGuest === 'function' && isCoopGuest()) ? 3 : 6;
@@ -49947,6 +50565,8 @@
                 type: 'coop_witch_fx',
                 kind: 'bolt',
                 lightGuest: (typeof isCoopGuest === 'function' && isCoopGuest()) ? 1 : 0,
+                homing: isNecroOrbMode ? 1 : 0,
+                tid: targetSyncId,
                 x: Math.round(orb.x), y: Math.round(orb.y),
                 vx: Math.round(Math.cos(aimAng) * spd),
                 vy: Math.round(Math.sin(aimAng) * spd),
@@ -50550,6 +51170,24 @@
 
           // 232-1：凍結中のボス敵の頭上HPバーを氷オーバーレイより手前（最前面）へ必ず描画
           drawFrozenBossOverheadHpBarOverlay(e);
+        }
+        // 254-1 & 2：ライトニング系スタン中の敵（秘伝貫通スタン含む）へ電撃停止リングを描画
+        const stunT = game.elapsed || 0;
+        for (let i = 0; i < game.enemies.length; i++) {
+          const e = game.enemies[i];
+          if (!e || e.dead || e.hp <= 0 || !(e._lightningStunTimer > 0)) continue;
+          const er = Math.max(18, Number(e.radius) || 22);
+          ctx.save();
+          ctx.translate(e.x, e.y);
+          ctx.rotate(stunT * 9.0);
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.8;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, er + 7, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
         }
       }
 
@@ -52998,6 +53636,18 @@
           e.vy = 0;
           continue;
         }
+        // 254-1 & 2：ライトニング系スタン中（ウィッチ秘伝中は全ボス耐性貫通）→ 移動・攻撃を完全停止
+        if (e._lightningStunTimer && e._lightningStunTimer > 0) {
+          e._lightningStunTimer = Math.max(0, e._lightningStunTimer - dt);
+          if (e._lightningStunTimer <= 0) {
+            e._lightningStunMax = 0;
+            e._secretBypassStunActive = false;
+          }
+          if (e.hitFlash && e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+          e.vx = 0;
+          e.vy = 0;
+          continue;
+        }
         if (isUnknownDespairBoss(e)) {
           if (game.st110Event && game.st110Event.phase === 'battle') {
             updateUnknownDespairBossAI(e, dt);
@@ -54685,6 +55335,10 @@
             enemiesOnly: true
           });
         }
+      }
+      // 255-5（ホスト側）：秘伝発動中ゲストの全召喚モンスターに対してもマスター敵側を確実に押し戻す
+      if (typeof resolveRemoteGuestSummonsVsEnemiesOnHost === 'function') {
+        resolveRemoteGuestSummonsVsEnemiesOnHost();
       }
       document.getElementById('leech-warning').classList.toggle('hidden', leechCount === 0);
 
@@ -68233,6 +68887,7 @@
         beastAura: (typeof isPlayerBeastAuraActive === 'function' && isPlayerBeastAuraActive(p)) ? 1 : 0,
         golemSA: (typeof isPlayerGolemSuperArmorActive === 'function' && isPlayerGolemSuperArmorActive(p)) ? 1 : 0,
         secretAura: (typeof secretMagicState === 'object' && secretMagicState && secretMagicState.active) ? (secretMagicState.mode === 'necro' ? (secretMagicState.godModeRemain > 0 ? 'necro_god' : 'necro') : 'witch') : '',
+        isSecretMagicActive: (typeof isAnySecretMagicActive === 'function' && isAnySecretMagicActive(p)) ? 1 : 0,
         color: coop.myColor,
         x: Math.round(p.x),
         y: Math.round(p.y),
@@ -68395,7 +69050,10 @@
           col: e.color || '#fb7185',
           ang: Number((e.angle || 0).toFixed(2)),
           p2: !!e.phase2,
-          wu: !!e.isWeakUltra
+          wu: !!e.isWeakUltra,
+          fz: (e._absoluteZeroFreezeTimer > 0) ? Number(e._absoluteZeroFreezeTimer.toFixed(2)) : 0,
+          fzm: (e._absoluteZeroFreezeMax > 0) ? Number(e._absoluteZeroFreezeMax.toFixed(2)) : 0,
+          st: (e._lightningStunTimer > 0) ? Number(e._lightningStunTimer.toFixed(2)) : 0
         };
         if (Array.isArray(e.arms) && e.arms.length > 0) {
           item.arms = e.arms.map(a => ({
@@ -69007,6 +69665,10 @@
               _isRemoteProxy: true
             };
           }
+          // 254-2（ゲスト受信）：ホスト側の確定した凍結・スタン残り時間をプロキシ敵へ同期
+          targetEnemyObj._absoluteZeroFreezeTimer = Math.max(0, safeNum(d.fz, 0));
+          targetEnemyObj._absoluteZeroFreezeMax = Math.max(targetEnemyObj._absoluteZeroFreezeTimer, safeNum(d.fzm, 0));
+          targetEnemyObj._lightningStunTimer = Math.max(0, safeNum(d.st, 0));
           if (d.t === 'unknown_despair_boss') {
             targetEnemyObj.isUnknownDespairBoss = true;
           }
@@ -70460,27 +71122,226 @@
       return eqSet;
     }
 
+    // ==================== 253-2 & 3: ゲスト隔離アイテム永続化（後からの削除維持）＆ 特別アイテム直接付与 ====================
+    function ensureSandboxPersistedRegistry() {
+      if (!Array.isArray(debugMultiplayerSandbox.persistedItems)) {
+        debugMultiplayerSandbox.persistedItems = [];
+      }
+      if (!(debugMultiplayerSandbox.persistedItemUids instanceof Set)) {
+        debugMultiplayerSandbox.persistedItemUids = new Set();
+      }
+    }
+
+    function isHostRevocableGrantedItem(item) {
+      if (!item || typeof item !== 'object') return false;
+      if (isDebugGrantedItem(item)) return true;
+      ensureSandboxPersistedRegistry();
+      if (item._persistedFromHostGrant === true) return true;
+      if (item.uid && debugMultiplayerSandbox.persistedItemUids.has(item.uid)) return true;
+      return false;
+    }
+
+    function persistDebugGrantedItemsOnGuest() {
+      const p = game.player;
+      if (!p) return { persistedCount: 0, persistedElixirs: 0 };
+      ensureSandboxPersistedRegistry();
+
+      let persistedCount = 0;
+      const toPersist = debugMultiplayerSandbox.items.slice();
+      for (let i = 0; i < toPersist.length; i++) {
+        const it = toPersist[i];
+        if (!it || typeof it !== 'object') continue;
+        it.isDebugGranted = false;
+        it._hostGranted = false;
+        it._persistedFromHostGrant = true;
+
+        if (it.uid) {
+          debugMultiplayerSandbox.itemUids.delete(it.uid);
+          if (!debugMultiplayerSandbox.persistedItemUids.has(it.uid)) {
+            debugMultiplayerSandbox.persistedItemUids.add(it.uid);
+            debugMultiplayerSandbox.persistedItems.push(it);
+          }
+        }
+        persistedCount++;
+      }
+      debugMultiplayerSandbox.items = [];
+      debugMultiplayerSandbox.itemUids.clear();
+
+      const persistedElixirs = Math.max(0, Math.floor(Number(debugMultiplayerSandbox.grantedElixirs) || 0));
+      if (persistedElixirs > 0) {
+        if (debugMultiplayerSandbox.baseProfile) {
+          debugMultiplayerSandbox.baseProfile.elixirs =
+            Math.max(0, Number(debugMultiplayerSandbox.baseProfile.elixirs) || 0) + persistedElixirs;
+        }
+        debugMultiplayerSandbox.grantedElixirs = 0;
+      }
+
+      if (
+        debugMultiplayerSandbox.items.length === 0 &&
+        !debugMultiplayerSandbox.hasLevelOrPointGrant &&
+        debugMultiplayerSandbox.grantedXp <= 0 &&
+        !debugMultiplayerSandbox.grantedGodMode
+      ) {
+        debugMultiplayerSandbox.active = false;
+        debugMultiplayerSandbox.baseProfile = null;
+      }
+
+      refreshGuestAfterSandboxMutation();
+      if (typeof saveGameData === 'function') {
+        saveGameData(false);
+      }
+      syncGuestSandboxSummaryToHost();
+
+      return { persistedCount, persistedElixirs };
+    }
+
+    function createSpecialBossOrGleipnirItemForGuest(kindKey) {
+      const k = String(kindKey || '');
+      if (k === 'gleipnir') {
+        if (typeof createGleipnirWeapon === 'function') return createGleipnirWeapon();
+        if (typeof createGleipnirPart === 'function') return createGleipnirPart();
+        if (typeof createPart === 'function' && typeof PART_TYPES !== 'undefined' && PART_TYPES.gleipnir) {
+          return createPart('gleipnir', 9);
+        }
+        return {
+          uid: `glp_${Date.now()}_${Math.floor(Math.random() * 100000)}`,
+          type: 'gleipnir',
+          partType: 'gleipnir',
+          jp: 'グレイプニル',
+          name: 'グレイプニル',
+          icon: '✨',
+          rarity: 9,
+          isWeapon: true,
+          isBossWeapon: true,
+          isGleipnir: true,
+          baseAtk: 180,
+          atk: 1800
+        };
+      }
+
+      const bossSpecMap = {
+        boss_punisher: {
+          candidates: ['boss_ultra', 'boss_punisher', 'boss_judger', 'punisher_weapon'],
+          fallbackName: '断罪者の武器',
+          fallbackRarity: 7
+        },
+        boss_end: {
+          candidates: ['boss_unique', 'boss_end', 'boss_ruler', 'end_ruler_weapon'],
+          fallbackName: '終焉の支配者の武器',
+          fallbackRarity: 8
+        },
+        boss_impossible: {
+          candidates: ['boss_impossible', 'boss_reaper', 'reaper_weapon'],
+          fallbackName: '死神の武器',
+          fallbackRarity: 9
+        }
+      };
+
+      const spec = bossSpecMap[k];
+      if (!spec) return null;
+
+      if (typeof PART_TYPES !== 'undefined' && PART_TYPES && typeof createPart === 'function') {
+        for (let i = 0; i < spec.candidates.length; i++) {
+          const cid = spec.candidates[i];
+          if (PART_TYPES[cid]) {
+            const def = PART_TYPES[cid];
+            const rar = Number.isFinite(Number(def.fixedRarity))
+              ? Number(def.fixedRarity)
+              : (Number.isFinite(Number(def.rarity)) ? Number(def.rarity) : spec.fallbackRarity);
+            return createPart(cid, rar);
+          }
+        }
+        const keys = Object.keys(PART_TYPES);
+        for (let i = 0; i < keys.length; i++) {
+          const def = PART_TYPES[keys[i]];
+          if (def && String(def.jp || def.name || '').includes(spec.fallbackName)) {
+            const rar = Number.isFinite(Number(def.fixedRarity))
+              ? Number(def.fixedRarity)
+              : (Number.isFinite(Number(def.rarity)) ? Number(def.rarity) : spec.fallbackRarity);
+            return createPart(keys[i], rar);
+          }
+        }
+      }
+
+      return {
+        uid: `bwpn_${k}_${Date.now()}_${Math.floor(Math.random() * 100000)}`,
+        type: spec.candidates[0],
+        partType: spec.candidates[0],
+        jp: spec.fallbackName,
+        name: spec.fallbackName,
+        icon: k === 'boss_impossible' ? '💀' : '👑',
+        rarity: spec.fallbackRarity,
+        isWeapon: true,
+        isBossWeapon: true,
+        baseAtk: 140,
+        atk: 1200
+      };
+    }
+
     function syncGuestSandboxSummaryToHost() {
       if (typeof isCoopGuest !== 'function' || !isCoopGuest()) return;
+      ensureSandboxPersistedRegistry();
       const p = game.player;
       const eqUids = getEquippedDebugGrantedUidSet(p);
-      const itemSummaries = debugMultiplayerSandbox.items
-        .filter(it => it && it.uid && debugMultiplayerSandbox.itemUids.has(it.uid))
-        .map(it => {
-          const rObj = (Array.isArray(RARITIES) && RARITIES[it.rarity]) ? RARITIES[it.rarity] : { jp: '' };
-          const ptDef = PART_TYPES[it.type];
-          const dispName = it.jp || (ptDef && ptDef.name) || it.name || it.type;
-          return {
-            uid: it.uid,
-            name: `${rObj.jp ? `[${rObj.jp}] ` : ''}${dispName}`,
-            rarity: Number(it.rarity) || 0,
-            equipped: eqUids.has(it.uid)
-          };
-        });
+
+      const liveOwnedUidSet = new Set();
+      const inv = (typeof syncPlayerBagAndInventoryRef === 'function')
+        ? syncPlayerBagAndInventoryRef(p)
+        : (Array.isArray(p && p.inventory) ? p.inventory : []);
+      for (let i = 0; i < inv.length; i++) {
+        if (inv[i] && inv[i].uid) liveOwnedUidSet.add(inv[i].uid);
+      }
+      const addEqRef = (it) => {
+        if (it && it.uid) {
+          liveOwnedUidSet.add(it.uid);
+          eqUids.add(it.uid);
+        }
+      };
+      if (p && Array.isArray(p.equippedChains)) {
+        for (let ci = 0; ci < p.equippedChains.length; ci++) {
+          const row = p.equippedChains[ci];
+          if (Array.isArray(row)) row.forEach(addEqRef);
+        }
+      }
+      if (p && p.magicEquip) {
+        addEqRef(p.magicEquip.book);
+        for (const k of ['accessories', 'tier1', 'tier2', 'tier3']) {
+          if (Array.isArray(p.magicEquip[k])) p.magicEquip[k].forEach(addEqRef);
+        }
+      }
+
+      debugMultiplayerSandbox.persistedItems = debugMultiplayerSandbox.persistedItems.filter(it => {
+        const keep = !!(it && it.uid && liveOwnedUidSet.has(it.uid));
+        if (!keep && it && it.uid) debugMultiplayerSandbox.persistedItemUids.delete(it.uid);
+        return keep;
+      });
+
+      const toSummary = (it, persistedFlag) => {
+        const rObj = (Array.isArray(RARITIES) && RARITIES[it.rarity]) ? RARITIES[it.rarity] : { jp: '' };
+        const ptDef = PART_TYPES[it.type];
+        const dispName = it.jp || (ptDef && ptDef.name) || it.name || it.type;
+        return {
+          uid: it.uid,
+          name: `${rObj.jp ? `[${rObj.jp}] ` : ''}${dispName}`,
+          rarity: Number(it.rarity) || 0,
+          equipped: eqUids.has(it.uid),
+          persisted: !!persistedFlag
+        };
+      };
+
+      const itemSummaries = [
+        ...debugMultiplayerSandbox.items
+          .filter(it => it && it.uid && debugMultiplayerSandbox.itemUids.has(it.uid))
+          .map(it => toSummary(it, false)),
+        ...debugMultiplayerSandbox.persistedItems
+          .filter(it => it && it.uid && debugMultiplayerSandbox.persistedItemUids.has(it.uid))
+          .map(it => toSummary(it, true))
+      ];
 
       sendCoopPacket({
         type: 'host_guest_sandbox_sync',
         items: itemSummaries,
+        grantedElixirs: Math.max(0, Math.floor(Number(debugMultiplayerSandbox.grantedElixirs) || 0)),
         grantedXp: Math.round(debugMultiplayerSandbox.grantedXp || 0),
         hasLevelOrPointGrant: !!debugMultiplayerSandbox.hasLevelOrPointGrant,
         baseLv: debugMultiplayerSandbox.baseProfile ? debugMultiplayerSandbox.baseProfile.lv : (p ? p.lv : 1),
@@ -70573,36 +71434,62 @@
 
     function confiscateSingleDebugGrantedItemOnGuest(targetUid) {
       if (!targetUid) return false;
-      const removed = purgeDebugGrantedItemsByPredicate(it => isDebugGrantedItem(it) && it.uid === targetUid);
+      ensureSandboxPersistedRegistry();
+
+      const wasPersisted = debugMultiplayerSandbox.persistedItemUids.has(targetUid);
+      const removed = purgeDebugGrantedItemsByPredicate(it => isHostRevocableGrantedItem(it) && it.uid === targetUid);
+
       debugMultiplayerSandbox.itemUids.delete(targetUid);
       debugMultiplayerSandbox.items = debugMultiplayerSandbox.items.filter(it => it && it.uid !== targetUid);
+      debugMultiplayerSandbox.persistedItemUids.delete(targetUid);
+      debugMultiplayerSandbox.persistedItems = debugMultiplayerSandbox.persistedItems.filter(it => it && it.uid !== targetUid);
 
-      if (debugMultiplayerSandbox.items.length === 0 && !debugMultiplayerSandbox.hasLevelOrPointGrant && debugMultiplayerSandbox.grantedXp <= 0 && !debugMultiplayerSandbox.grantedGodMode) {
+      if (
+        debugMultiplayerSandbox.items.length === 0 &&
+        !debugMultiplayerSandbox.hasLevelOrPointGrant &&
+        debugMultiplayerSandbox.grantedXp <= 0 &&
+        !debugMultiplayerSandbox.grantedGodMode
+      ) {
         debugMultiplayerSandbox.active = false;
         debugMultiplayerSandbox.baseProfile = null;
       }
 
       refreshGuestAfterSandboxMutation();
+      if (wasPersisted && typeof saveGameData === 'function') {
+        saveGameData(false);
+      }
       syncGuestSandboxSummaryToHost();
       return removed > 0;
     }
 
     function confiscateAllDebugGrantedItemsOnGuest() {
-      const removed = purgeDebugGrantedItemsByPredicate(it => isDebugGrantedItem(it));
+      ensureSandboxPersistedRegistry();
+      const hadPersisted = debugMultiplayerSandbox.persistedItems.length > 0;
+
+      const removed = purgeDebugGrantedItemsByPredicate(it => isHostRevocableGrantedItem(it));
       debugMultiplayerSandbox.items = [];
       debugMultiplayerSandbox.itemUids.clear();
+      debugMultiplayerSandbox.persistedItems = [];
+      debugMultiplayerSandbox.persistedItemUids.clear();
 
       if (debugMultiplayerSandbox.grantedElixirs > 0 && game.player) {
         game.player.elixirs = Math.max(0, (Number(game.player.elixirs) || 0) - debugMultiplayerSandbox.grantedElixirs);
         debugMultiplayerSandbox.grantedElixirs = 0;
       }
 
-      if (!debugMultiplayerSandbox.hasLevelOrPointGrant && debugMultiplayerSandbox.grantedXp <= 0 && !debugMultiplayerSandbox.grantedGodMode) {
+      if (
+        !debugMultiplayerSandbox.hasLevelOrPointGrant &&
+        debugMultiplayerSandbox.grantedXp <= 0 &&
+        !debugMultiplayerSandbox.grantedGodMode
+      ) {
         debugMultiplayerSandbox.active = false;
         debugMultiplayerSandbox.baseProfile = null;
       }
 
       refreshGuestAfterSandboxMutation();
+      if (hadPersisted && typeof saveGameData === 'function') {
+        saveGameData(false);
+      }
       syncGuestSandboxSummaryToHost();
       return removed;
     }
@@ -70757,10 +71644,11 @@
           const it = items[k];
           const rObj = (Array.isArray(RARITIES) && RARITIES[it.rarity]) ? RARITIES[it.rarity] : { color: '#e2e8f0' };
           const eqMark = it.equipped ? ' <span style="color:#fde047">[装備中]</span>' : '';
+          const persistMark = it.persisted ? '<span class="dev-sandbox-persisted-tag">永続済</span>' : '';
           const ownerTag = (targetId === DEV_GUEST_TARGET_ALL) ? `<span style="color:#7dd3fc">[${ownerName}]</span> ` : '';
           rowHtmlList.push(`
             <div class="dev-sandbox-item-row">
-              <span class="dev-sandbox-item-name" style="color:${rObj.color}">${ownerTag}${it.name}${eqMark}</span>
+              <span class="dev-sandbox-item-name" style="color:${rObj.color}">${ownerTag}${it.name}${eqMark}${persistMark}</span>
               <button type="button" class="dev-sandbox-del-one" data-revoke-peer="${peerId}" data-revoke-guest-uid="${it.uid}">削除</button>
             </div>
           `);
@@ -70955,6 +71843,29 @@
       } else if (action === 'revoke_xp_level') {
         confiscateDebugGrantedXpAndLevelOnGuest();
         ackMsg = '📉 ホストによりデバッグ付与経験値・レベルが没収され、正規データへ戻りました';
+      } else if (action === 'persist_granted_items') {
+        const res = persistDebugGrantedItemsOnGuest();
+        const parts = [];
+        if (res.persistedCount > 0) parts.push(`アイテム ${res.persistedCount}個`);
+        if (res.persistedElixirs > 0) parts.push(`エリクサー ${res.persistedElixirs}個`);
+        ackMsg = parts.length > 0
+          ? `💾 ホストにより付与データ（${parts.join('・')}）が永続セーブへ正式反映されました！`
+          : '💾 永続化対象の隔離アイテムはありません';
+      } else if (action === 'grant_elixir') {
+        captureSandboxBaseProfileIfNeeded(p);
+        const addAmt = Math.max(1, Math.min(999, Math.floor(Number(pl.amount) || 1)));
+        p.elixirs = Math.max(0, Math.floor(Number(p.elixirs) || 0)) + addAmt;
+        debugMultiplayerSandbox.grantedElixirs = Math.max(0, Math.floor(Number(debugMultiplayerSandbox.grantedElixirs) || 0)) + addAmt;
+        refreshGuestAfterSandboxMutation();
+        ackMsg = `🧪 ホストからエリクサー +${addAmt}個（隔離枠）が付与されました`;
+      } else if (action === 'grant_special_weapon') {
+        const kind = String(pl.kind || '');
+        const created = createSpecialBossOrGleipnirItemForGuest(kind);
+        if (created) {
+          addDebugGrantedItemToGuestSandbox(created);
+          refreshGuestAfterSandboxMutation();
+          ackMsg = `👑 ホストから「${created.jp || created.name}」（マルチ限定）が付与されました`;
+        }
       } else if (action === 'clear_granted') {
         const res = guestClearAllHostGrantedData();
         ackMsg = `🧹 ホスト付与分をすべて消去しました（武器${res.removedItems}個削除・元データ復元）`;
@@ -71066,6 +71977,30 @@
         hostSendGuestAdminCommand('clear_granted');
       });
 
+      // 253-2：隔離付与アイテムをゲストの通常インベントリ（永続セーブ）へ移行・保存
+      bindClick('dev-guest-persist-items', () => {
+        hostSendGuestAdminCommand('persist_granted_items');
+      });
+
+      // 253-3：ゲストへエリクサー・ボス武器3種・グレイプニル直接付与
+      bindClick('dev-guest-grant-elixir', () => {
+        const inp = document.getElementById('dev-guest-elixir-input');
+        const amount = Math.max(1, Math.min(999, Math.floor(Number(inp ? inp.value : 5) || 5)));
+        hostSendGuestAdminCommand('grant_elixir', { amount });
+      });
+      bindClick('dev-guest-grant-boss-punisher', () => {
+        hostSendGuestAdminCommand('grant_special_weapon', { kind: 'boss_punisher' });
+      });
+      bindClick('dev-guest-grant-boss-end', () => {
+        hostSendGuestAdminCommand('grant_special_weapon', { kind: 'boss_end' });
+      });
+      bindClick('dev-guest-grant-boss-reaper', () => {
+        hostSendGuestAdminCommand('grant_special_weapon', { kind: 'boss_impossible' });
+      });
+      bindClick('dev-guest-grant-gleipnir', () => {
+        hostSendGuestAdminCommand('grant_special_weapon', { kind: 'gleipnir' });
+      });
+
       renderHostGuestSandboxPanelUI();
       updateDevCoopGuestAdminUI();
     }
@@ -71094,6 +72029,7 @@
         roleColor: '#f5d0fe',
         beastAura: false,
         secretAura: '',
+        isSecretMagicActive: false,
         golemSA: false,
         chains: [],
         witchVis: null,
@@ -71198,6 +72134,7 @@
         }
         pt.roleName = typeof pkt.roleName === 'string' ? pkt.roleName : '';
         pt.roleColor = typeof pkt.roleColor === 'string' ? pkt.roleColor : '#f5d0fe';
+        pt.isSecretMagicActive = Boolean(pkt.isSecretMagicActive) || Boolean(pkt.secretAura);
         pt.color = pkt.color || pt.color;
         pt.tx = pkt.x;
         pt.ty = pkt.y;
@@ -71862,6 +72799,14 @@
         return;
       }
 
+      // 254-2（ホスト受信）：ゲスト側が発動したアブソリュートゼロ凍結／ライトニング系スタンをマスター敵へ適用
+      if (pkt.type === 'coop_enemy_status_apply') {
+        if (typeof isCoopHost === 'function' && isCoopHost()) {
+          applyGuestEnemyStatusOnHost(pkt);
+        }
+        return;
+      }
+
       // 177-3: すべての魔法エフェクトをホスト・ゲスト双方の画面へリアルタイム同期描画
       if (pkt.type === 'coop_witch_fx') {
         const wc = ensureWitchCombatState();
@@ -71875,7 +72820,12 @@
             life: Math.max(0.1, safeNum(pkt.life, 1.0)),
             maxLife: Math.max(0.1, safeNum(pkt.life, 1.0)),
             isRemoteVisualOnly: true,
-            isLightGuestFx: !!pkt.lightGuest
+            isLightGuestFx: !!pkt.lightGuest,
+            isNecroOrbHoming: !!pkt.homing,
+            homingTargetUid: (pkt.tid !== undefined && pkt.tid !== null) ? pkt.tid : null,
+            homingSpeed: Math.hypot(safeNum(pkt.vx, 0), safeNum(pkt.vy, 0)) || 680,
+            homingRange: NECRO_ORB_HOMING_RANGE,
+            homingTurnRate: NECRO_ORB_HOMING_TURN_RATE
           });
         } else if (pkt.kind === 'warp_fx') {
           const x1 = safeNum(pkt.x1, 0), y1 = safeNum(pkt.y1, 0);
