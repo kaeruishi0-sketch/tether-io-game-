@@ -14322,9 +14322,9 @@
     // ============================================================================
     // 1. マップ・9段階レアリティ・パーツ・スキル定義
     // ============================================================================
-    const WORLD_RADIUS = 1380;
-    const ZONE_SAFE_R = 480;
-    const ZONE_MID_R = 940;
+    const WORLD_RADIUS = 2070;
+    const ZONE_SAFE_R = 720;
+    const ZONE_MID_R = 1410;
     const MAX_DROP_RARITY = 5; // 敵から落ちる最高レアリティは「スーパー(5)」
     const MAX_SLOTS_PER_CHAIN = 8; // 1本あたりの最大枠数上限
     const SAVE_KEY = 'tether_io_save_v2';
@@ -20322,7 +20322,7 @@
 
       // 多段ダッシュの1チャージずつのリチャージ管理
       if (p.dashCharges < p.dashMaxCharges) {
-        p.dashCdTimer -= dt;
+        p.dashCdTimer -= dt * (game._inManaSpringBuff ? 2.0 : 1.0);
         if (p.dashCdTimer <= 0) {
           p.dashCharges += 1;
           p.dashCdTimer = p.dashCharges < p.dashMaxCharges ? p.dashCooldown : 0;
@@ -20692,11 +20692,12 @@
           }
 
           if (n.kind === 'part') {
-            if (n.bombCd > 0) n.bombCd = Math.max(0, n.bombCd - dt);
-            if (n.teslaCd > 0) n.teslaCd = Math.max(0, n.teslaCd - dt);
-            if (n.hookCd > 0) n.hookCd = Math.max(0, n.hookCd - dt);
-            if (n.fangCd > 0) n.fangCd = Math.max(0, n.fangCd - dt);
-            if (n.reflectClearCd > 0) n.reflectClearCd = Math.max(0, n.reflectClearCd - dt);
+            const partCdMult = game._inManaSpringBuff ? 1.5 : 1.0;
+            if (n.bombCd > 0) n.bombCd = Math.max(0, n.bombCd - dt * partCdMult);
+            if (n.teslaCd > 0) n.teslaCd = Math.max(0, n.teslaCd - dt * partCdMult);
+            if (n.hookCd > 0) n.hookCd = Math.max(0, n.hookCd - dt * partCdMult);
+            if (n.fangCd > 0) n.fangCd = Math.max(0, n.fangCd - dt * partCdMult);
+            if (n.reflectClearCd > 0) n.reflectClearCd = Math.max(0, n.reflectClearCd - dt * partCdMult);
             for (const [eid, cd] of n.hitCds.entries()) {
               if (cd - dt <= 0) n.hitCds.delete(eid);
               else n.hitCds.set(eid, cd - dt);
@@ -21285,8 +21286,10 @@
       // A) 特別決戦ボス（インポッシブル / 裏ボスアルファ）
       if (speciesId === 'impossibleboss') {
         return [
-          { rarity: 7, prob: 0.80 },
-          { rarity: 8, prob: 0.20 }
+          { rarity: 5, prob: 0.3300 }, // スーパー 33.0%（一般ドロップ 500個枠）
+          { rarity: 6, prob: 0.6599 }, // ミシック 65.99%（一般ドロップ 1,000個枠）
+          { rarity: 7, prob: 0.0100 }, // ウルトラ  1.0%（グリモア）
+          { rarity: 8, prob: 0.0001 }  // ユニーク  0.01%（アビスグリモア）
         ];
       }
       if (speciesId === 'alpha_true_boss') {
@@ -21295,17 +21298,19 @@
         ];
       }
 
-      // B) 267-1：ウルトラ等級のボス敵（断罪者・ウルトラ中ボス／ステージボス）→ ウルトラ(7)およびミシック(6)を完全除外
+      // B) ウルトラ等級のボス敵（断罪者・ウルトラ中ボス／ステージボス）→ ミシック(6)を 1%（0.01）でドロップ
       if (speciesId === 'ultraboss' || (isBoss && er === 7)) {
         if (speciesId === 'ultraboss') {
           return [
             { rarity: 4, prob: 0.30 },
-            { rarity: 5, prob: 0.70 }
+            { rarity: 5, prob: 0.69 },
+            { rarity: 6, prob: 0.01 }
           ];
         }
         return [
           { rarity: 4, prob: 0.35 },
-          { rarity: 5, prob: 0.65 }
+          { rarity: 5, prob: 0.64 },
+          { rarity: 6, prob: 0.01 }
         ];
       }
 
@@ -21364,11 +21369,12 @@
         ];
       }
 
-      // ウルトラ(7)の通常敵：最高レアリティをスーパー(5)に固定（ミシック以上は落ちない）
+      // ウルトラ(7)の通常敵：ミシック(6)を 0.1%（0.001）でドロップ
       if (er === 7) {
         return [
-          { rarity: 4, prob: 0.70 },
-          { rarity: 5, prob: 0.30 }
+          { rarity: 4, prob: 0.700 },
+          { rarity: 5, prob: 0.299 },
+          { rarity: 6, prob: 0.001 }
         ];
       }
 
@@ -21466,6 +21472,11 @@
       const isStage90Unique = isStage90UniqueBossStage(stage);
       const isUniqueStage = !isImpossibleStage && (isStage90Unique || stage === 60 || stage === 70 || (stage >= 60 && stage % 20 === 0));
       const isUltraStage = !isImpossibleStage && !isUniqueStage && (stage === 50 || (stage >= 50 && stage % 20 === 10));
+
+      // ステージ150は真の支配者「アルファ」専用戦のため、通常敵・EXユニークボスを一切生成しない
+      if (isStage150FinalBattleStage(stage)) {
+        return [];
+      }
 
       // ステージ101以降：EXステージ（通常敵120〜200体の滑らかな増加＋5ステージ毎強化ユニーク／それ以外強化断罪者）
       if (isExStage(stage)) {
@@ -21588,6 +21599,7 @@
     }
 
     function isBossPrepStage(stageNum) {
+      if (isStage150FinalBattleStage(stageNum)) return false; // St.150は専用イベント処理へ委譲（ユニーク重複防止）
       if (stageNum >= 100 && stageNum % 100 === 0) return true; // インポッシブル超ボス
       if (isStage90UniqueBossStage(stageNum) || stageNum === 70 || (stageNum >= 60 && stageNum % 20 === 0)) return true; // ユニーク超ボス
       if (stageNum >= 50 && stageNum % 20 === 10) return true; // ウルトラ超ボス
@@ -22518,6 +22530,8 @@
       expandExStageQueueNormalEnemies10x(stageNum);
       // 239-1：新ステージ開始時に1/100（1%）の確率でラッシュ（同時湧き3倍・総敵数5倍）を抽選＆適用
       rollAndApplyRushEventOnStageStart(stageNum);
+      // ステージギミック20%抽選（除外ステージ自動ガード付き）
+      if (typeof rollStageGimmickOnStageStart === 'function') rollStageGimmickOnStageStart(stageNum);
       // 236-2：通常ステージ・EXステージ共通で、出現可能な全通常敵タイプを満遍なく均等スポーンさせる
       rebalanceStageQueueNormalEnemyTypes(stageNum);
       // 245_2-1：ステージボスを待機キューへ分離し、通常敵の残敵が 0 になるまで出現させない
@@ -22609,10 +22623,20 @@
       }
       // 209-3C：ステージ進行時に精錬所解放状態を更新
       if (typeof updateRefineryAccessButtonsUI === 'function') updateRefineryAccessButtonsUI();
-      // 210-3：EXステージ150：マルチモード時はセリフ・特殊演出をスキップして通常のステージ進行・戦闘のみ開始
+      // 210-3：EXステージ150：マルチモード時はシナリオ無し戦闘、2回目以降は確認モーダル＆会話をスキップし魔法陣演出から即戦闘開始
       if (stageNum === ALPHA_TRUE_BOSS_STAGE && game.mode !== 'lab' && game.mode !== 'demo' && !game.inLab && !game.isLab && !game.inBossDemo && !game.isArena) {
         if (!isStoryScenarioAllowed()) {
           startStage150NoScenarioBattle();
+          return;
+        }
+        if (typeof hasTriggeredStage150FinalEvent === 'function' && hasTriggeredStage150FinalEvent()) {
+          game.st150PrepModalOpen = false;
+          game.enemies = [];
+          game.projectiles = [];
+          game.hazards = [];
+          game.stageQueue = [];
+          if (Array.isArray(game.bossSummons)) game.bossSummons = [];
+          startCoopStage150MagicCircleSpawn(false);
           return;
         }
         openStage150FinalPrepModal();
@@ -23494,7 +23518,7 @@
     // ==================== 269-1, 2, 3. 新レアリティ「スペシャル（Special / レアリティ9）」コア定義 ====================
     const SPECIAL_RARITY_ID = 9;
     const SPECIAL_PROMOTE_FROM_UNIQUE_CHANCE = 0.005; // ユニーク通常敵スポーン時の昇格確率 0.5%
-    const SPECIAL_VS_UNIQUE_HP_MULT     = 3.0;        // 最大HP ＝ ユニーク通常敵の 3倍
+    const SPECIAL_VS_UNIQUE_HP_MULT     = 6.0;        // 最大HP ＝ ユニーク通常敵の 6倍（従来3倍の2倍）
     const SPECIAL_VS_UNIQUE_ATK_MULT    = 3.0;        // 攻撃力 ＝ ユニーク通常敵の 3倍
     const SPECIAL_VS_UNIQUE_SIZE_MULT   = 1.5;        // 大きさ ＝ ユニーク通常敵の 1.5倍
     const SPECIAL_VS_UNIQUE_REWARD_MULT = 20;         // ドロップ報酬・XP ＝ ユニーク通常敵の 20倍
@@ -24007,6 +24031,30 @@
     }
 
     // ==================== 245_2-6: 六角形（ヘキサゴン）の通常敵：最大体力を 3倍 に引き上げ ====================
+    const NORMAL_MOB_RARITY_ATK_MULT = {
+      5: 1.3, // Super
+      6: 1.5, // Mythic
+      7: 2.0, // Ultra
+      8: 2.5  // Unique
+    };
+    function getNormalMobRarityAtkMult(rarityId) {
+      const rar = Math.floor(Number(rarityId) || 0);
+      return NORMAL_MOB_RARITY_ATK_MULT[rar] || 1.0;
+    }
+    function applyNormalEnemyRarityAtkBoost(enemy) {
+      if (!enemy || enemy._normalRarityAtkBoostApplied) return;
+      if (!isNormalMobEligibleForSingleHitCap(enemy)) return;
+      const mult = getNormalMobRarityAtkMult(enemy.rarity);
+      if (mult === 1.0) return;
+      enemy._normalRarityAtkBoostApplied = true;
+      if (Number.isFinite(Number(enemy.dmg))) {
+        enemy.dmg = Math.max(1, Math.round(Number(enemy.dmg) * mult));
+      }
+      if (Number.isFinite(Number(enemy.atk))) {
+        enemy.atk = Math.max(1, Math.round(Number(enemy.atk) * mult));
+      }
+    }
+
     const HEXAGON_NORMAL_MOB_HP_MULT = 3.0;
 
     function isHexagonNormalEnemy(enemy) {
@@ -24734,6 +24782,7 @@
       applyNormalEnemyRaritySizeScale(base);
       // 235-3：ウルトラ以上（rarity >= 7）の通常敵の最大HP・初期HPを 2倍 に引き上げ（ボス敵は対象外）
       applyUltraPlusNormalEnemyHp2x(base);
+      applyNormalEnemyRarityAtkBoost(base);
       // 245_2-6：六角形（ヘキサゴン：shell等）の通常敵の最大HP・初期HPを既存計算後に 3倍 へ引き上げ（ボス敵は対象外）
       applyHexagonNormalEnemyHp3x(base);
       // 249-5：協力プレイ時の参加人数に応じた敵最大HPスケーリング（1人1.0x / 2人1.3x / 3人1.6x / 4人2.0x）
@@ -27087,9 +27136,11 @@
     function devResetAlphaEncounterEvent() {
       try {
         localStorage.removeItem(SEEN_ALPHA_KEY);
+        localStorage.removeItem(ST150_FINAL_EVENT_SEEN_KEY);
       } catch (e) {}
 
       game.seenAlpha = false;
+      game.st150FinalEventTriggered = false;
       game.alphaCoopActive = false;
       game.alphaAlly = null;
       game.alphaMagicStrikes = [];
@@ -32233,6 +32284,24 @@
     }
 
 
+    const ST150_FINAL_EVENT_SEEN_KEY = 'tether_st150_final_event_seen_v1';
+    function hasTriggeredStage150FinalEvent() {
+      if (game && game.st150FinalEventTriggered) return true;
+      try {
+        if (localStorage.getItem(ST150_FINAL_EVENT_SEEN_KEY) === '1') {
+          if (game) game.st150FinalEventTriggered = true;
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+    function markStage150FinalEventTriggered() {
+      if (game) game.st150FinalEventTriggered = true;
+      try {
+        localStorage.setItem(ST150_FINAL_EVENT_SEEN_KEY, '1');
+      } catch (e) {}
+    }
+
     // ==================== 167-3: マルチプレイ専用：敵「アルファ」巨大禍々しい魔法陣出現 ＆ チャット投稿 ====================
     const ST150_COOP_MAGIC_SPAWN_DUR = 1.65;
     const ST150_COOP_ALPHA_CHAT_LINE = '私が真の支配者だ……！';
@@ -32331,7 +32400,7 @@
       if (!ms.spawned && ms.timer >= ms.dur) {
         ms.spawned = true;
 
-        if (typeof isCoopHost === 'function' && isCoopHost()) {
+        if (!(typeof isCoopGuest === 'function' && isCoopGuest())) {
           game.enemies = [];
           game.projectiles = [];
           game.hazards = [];
@@ -32447,6 +32516,7 @@
         return startCoopStage150MagicCircleSpawn(false);
       }
 
+      markStage150FinalEventTriggered();
       markAlphaTrueBossSeen();
 
       // 134-3：アルファ登場セリフ開始時、開いているポーズ・インベントリ・設定等をすべて閉じて入力クリア
@@ -35446,11 +35516,17 @@
       };
     }
 
-    // インポッシブル撃破専用：指定レアリティのパーツ・装備を大量付与（演出用フィールド散布＋残数直接獲得）
-    function grantMassiveBossPartDrops(cx, cy, rarityId, totalCount, visualDropCap = 24, ringRadius = 110) {
+    const IMPOSSIBLE_GENERAL_DROP_POOL = ['fang', 'frost', 'tesla', 'anchor', 'hook'];
+
+    // インポッシブル撃破専用：指定レアリティのパーツ・装備を厳選5種プールから大量付与（演出用フィールド散布＋残数直接獲得）
+    function grantMassiveBossPartDrops(cx, cy, rarityId, totalCount, visualDropCap = 24, ringRadius = 110, customPool = null) {
       const p = game.player;
       if (!p || totalCount <= 0) return 0;
       if (!Array.isArray(p.inventory)) p.inventory = [];
+
+      const activePool = (Array.isArray(customPool) && customPool.length > 0)
+        ? customPool
+        : IMPOSSIBLE_GENERAL_DROP_POOL;
 
       const visualCount = Math.min(totalCount, visualDropCap);
       const directCount = Math.max(0, totalCount - visualCount);
@@ -35458,13 +35534,14 @@
       for (let i = 0; i < visualCount; i++) {
         const a = (i / Math.max(1, visualCount)) * Math.PI * 2;
         const rad = ringRadius + (i % 3) * 26;
+        const pickedVisualId = activePool[Math.floor(Math.random() * activePool.length)] || 'fang';
         if (typeof spawnPartDrop === 'function') {
-          spawnPartDrop(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, rarityId);
+          spawnPartDrop(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, rarityId, pickedVisualId);
         }
       }
 
       for (let i = 0; i < directCount; i++) {
-        const typeId = pickWeightedDropEntry(PART_KEYS) || PART_KEYS[0];
+        const typeId = activePool[Math.floor(Math.random() * activePool.length)] || 'fang';
         p.inventory.push(createPart(typeId, rarityId));
       }
 
@@ -35489,12 +35566,9 @@
       let granted = 0;
 
       for (let i = 0; i < count; i++) {
-        if (typeof grantRandomWeaponOfRarity === 'function') {
-          if (grantRandomWeaponOfRarity(ULTRA_RARITY_ID)) granted++;
-        } else if (game.player) {
+        if (game.player) {
           if (!Array.isArray(game.player.inventory)) game.player.inventory = [];
-          const pool = ['mace', 'saw', 'bomb', 'splitter'];
-          const picked = pickWeightedDropEntry(pool) || 'saw';
+          const picked = IMPOSSIBLE_GENERAL_DROP_POOL[Math.floor(Math.random() * IMPOSSIBLE_GENERAL_DROP_POOL.length)] || 'fang';
           game.player.inventory.push(createPart(picked, ULTRA_RARITY_ID));
           granted++;
         }
@@ -35683,6 +35757,15 @@
         // インポッシブル専用ボス武器を確定ドロップ
         spawnPartDrop(enemy.x, enemy.y - 36, BOSS_RARITY_ID, 'boss_impossible');
         addFloatText(enemy.x, enemy.y - 118, '🏁 【確定ドロップ】アポカリプス!!', '#ef4444', 22);
+        // 死神（インポッシブル）限定例外：グリモア（ウルトラ） 1% / アビスグリモア（ユニーク） 0.01%
+        if (Math.random() < 0.01) {
+          spawnPartDrop(enemy.x - 28, enemy.y - 24, 7, 'grimoire');
+          addFloatText(enemy.x - 28, enemy.y - 82, '📖 稀少ドロップ!! グリモア出現!!', '#e879f9', 19);
+        }
+        if (Math.random() < 0.0001) {
+          spawnPartDrop(enemy.x + 28, enemy.y - 24, 8, 'abyss_grimoire');
+          addFloatText(enemy.x + 28, enemy.y - 96, '📕 【超希少】アビスグリモアドロップ!!', '#a855f7', 21);
+        }
         // 最後の足掻き終了後の豪華な撃破演出＋余韻タイム（カウントダウンピルは非表示）
         spawnShockwave(enemy.x, enemy.y, 560, '#ef4444', 12);
         spawnShockwave(enemy.x, enemy.y, 420, '#fef08a', 8);
@@ -35747,16 +35830,20 @@
         enemy.xpVal = ultraBossXp;
         spawnXpOrbs(enemy.x, enemy.y, ultraBossXp);
         addFloatText(enemy.x, enemy.y - 68, `✨ +${formatXp(ultraBossXp)} XP (通常敵100倍)`, '#e879f9', 17);
-        // 264-4：ウルトラボスからミシック(rarity: 6)をドロップしないよう完全除外（スーパー＋レジェンダリーへ統合）
+        // ウルトラボス（断罪者）から 1%（0.01）の確率でミシック(rarity: 6)をドロップ
+        if (Math.random() < 0.01) {
+          spawnPartDrop(enemy.x, enemy.y - 18, 6, rollItemIdFromEnemySpeciesTable(enemy));
+          addFloatText(enemy.x, enemy.y - 54, '✨ 稀少ドロップ!! ミシック装備出現!!', '#f43f5e', 19);
+        }
         const superCount = enemy.isWeakUltra ? 4 : 6;
         const legCount = enemy.isWeakUltra ? 1 : 2;
         for (let i = 0; i < superCount; i++) {
           const a = (i / superCount) * Math.PI * 2;
-          spawnPartDrop(enemy.x + Math.cos(a) * 58, enemy.y + Math.sin(a) * 58, MAX_DROP_RARITY);
+          spawnPartDrop(enemy.x + Math.cos(a) * 58, enemy.y + Math.sin(a) * 58, MAX_DROP_RARITY, rollItemIdFromEnemySpeciesTable(enemy));
         }
         for (let i = 0; i < legCount; i++) {
           const a = (i / legCount) * Math.PI * 2 + 0.5;
-          spawnPartDrop(enemy.x + Math.cos(a) * 78, enemy.y + Math.sin(a) * 78, 4);
+          spawnPartDrop(enemy.x + Math.cos(a) * 78, enemy.y + Math.sin(a) * 78, 4, rollItemIdFromEnemySpeciesTable(enemy));
         }
         // ごく稀にウルトラ専用武器をドロップ (0.01%)
         if (Math.random() < 0.0001) {
@@ -39877,7 +39964,8 @@
       const safeDt = Math.min(0.1, Math.max(0, Number(dt) || 0.016));
 
       const penaltyActive = isOrbOutputMpPenaltyActive();
-      const effectiveMpRegen = Number(((p.mpRegen || 10) * (penaltyActive ? MAGIC_ORB_OUTPUT_ON_MP_REGEN_MULT : 1.0)).toFixed(1));
+      const springMpMult = game._inManaSpringBuff ? 2.5 : 1.0;
+      const effectiveMpRegen = Number(((p.mpRegen || 10) * (penaltyActive ? MAGIC_ORB_OUTPUT_ON_MP_REGEN_MULT : 1.0) * springMpMult).toFixed(1));
 
       if (!p.isDowned && p.hp > 0 && p.mp < p.maxMp) {
         p.mp = Math.min(p.maxMp, p.mp + effectiveMpRegen * safeDt);
@@ -49460,7 +49548,22 @@
       const wc = ensureWitchCombatState();
       const eq = evaluatePlayerMagicEquipment(p);
       const bestWeapon = eq.bestSlotWeapon || (wc.orbs.length > 0 ? wc.orbs[0].weapon : null);
-      const baseDmg = calcWitchMagicDamage(p, bestWeapon, (spell.dmgScale || 1.0) * mod.powerMult);
+      const isWitchLine = (typeof isPlayerWitchLine === 'function')
+        ? isPlayerWitchLine(p)
+        : !((typeof isPlayerNecromancerLine === 'function') && isPlayerNecromancerLine(p));
+      const spellIdLower = String((spell && spell.id) || '').toLowerCase();
+      const spellNameStr = String((spell && spell.name) || '');
+      const isExcludedWitchBuffSpell = (
+        spellIdLower === 'dragon_lightning' ||
+        spellIdLower === 'chain_dragon_lightning' ||
+        spellIdLower.includes('dragon_lightning') ||
+        spellNameStr.includes('ドラゴンライトニング') ||
+        spellIdLower === 'abyss_meteor' ||
+        spellIdLower.includes('meteor') ||
+        spellNameStr.includes('メテオ')
+      );
+      const witchSpellBuffMult = (isWitchLine && !isExcludedWitchBuffSpell) ? 3.0 : 1.0;
+      const baseDmg = Math.max(1, Math.round(calcWitchMagicDamage(p, bestWeapon, (spell.dmgScale || 1.0) * mod.powerMult) * witchSpellBuffMult));
 
       if (spell.isSummonSpell) {
         castNecroSummonSpell(p, spell, chargeSec);
@@ -49495,7 +49598,7 @@
         }
         case 'mana_missile': {
           const dragonBaseDmg = calcWitchMagicDamage(p, bestWeapon, 6.8 * mod.powerMult);
-          const missileNormalDmg = Math.max(1, Math.round(dragonBaseDmg * MANA_MISSILE_NORMAL_DMG_RATIO));
+          const missileNormalDmg = Math.max(1, Math.round(dragonBaseDmg * MANA_MISSILE_NORMAL_DMG_RATIO * witchSpellBuffMult));
           const spd = 820;
           const bx = p.x + Math.cos(aimAng) * ((p.radius || 22) + 14);
           const by = p.y + Math.sin(aimAng) * ((p.radius || 22) + 14);
@@ -52387,6 +52490,9 @@
         if (rarityId >= 7 && species.id !== 'wraith') {
           actualHp *= (typeof ULTRA_PLUS_NORMAL_MOB_HP_MULT === 'number' ? ULTRA_PLUS_NORMAL_MOB_HP_MULT : 4.0);
         }
+        if (species.id !== 'wraith') {
+          actualAtk *= (typeof getNormalMobRarityAtkMult === 'function' ? getNormalMobRarityAtkMult(rarityId) : 1.0);
+        }
         actualHp = Math.max(1, Math.round(actualHp * coopHpMult));
         actualAtk = Math.max(1, Math.round(actualAtk));
       }
@@ -52528,40 +52634,41 @@
         { id: 'splitter',      weight: 45 }
       ],
       midboss: [
-        { id: 'mace',          weight: 22 },
-        { id: 'saw',           weight: 22 },
-        { id: 'shield',        weight: 20 },
-        { id: 'splitter',      weight: 18 },
-        { id: 'mana_orb',      weight: 18 }
+        { id: 'mace',          weight: 28 },
+        { id: 'saw',           weight: 27 },
+        { id: 'shield',        weight: 24 },
+        { id: 'splitter',      weight: 21 }
       ],
       boss: [
-        { id: 'saw',           weight: 22 },
-        { id: 'thruster',      weight: 20 },
-        { id: 'bomb',          weight: 20 },
-        { id: 'splitter',      weight: 19 },
-        { id: 'mana_orb',      weight: 19 }
+        { id: 'saw',           weight: 27 },
+        { id: 'thruster',      weight: 25 },
+        { id: 'bomb',          weight: 25 },
+        { id: 'splitter',      weight: 23 }
       ],
       ultraboss: [
-        { id: 'saw',           weight: 26 },
-        { id: 'shield',        weight: 24 },
-        { id: 'anchor',        weight: 24 },
-        { id: 'mana_orb',      weight: 26 }
+        { id: 'boss_ultra',    weight: 1,  fixedRatePct: 0.01 },
+        { id: 'saw',           weight: 35 },
+        { id: 'shield',        weight: 33 },
+        { id: 'anchor',        weight: 32 }
       ],
       uniqueboss: [
-        { id: 'splitter',      weight: 26 },
-        { id: 'shield',        weight: 24 },
-        { id: 'tesla',         weight: 24 },
-        { id: 'mana_orb',      weight: 26 }
+        { id: 'boss_unique',   weight: 1,  fixedRatePct: 0.01 },
+        { id: 'splitter',      weight: 35 },
+        { id: 'shield',        weight: 33 },
+        { id: 'tesla',         weight: 32 }
       ],
       impossibleboss: [
-        { id: 'gleipnir',       weight: 10, fixedRatePct: 10.0 },
-        { id: 'mana_orb',       weight: 50 },
-        { id: 'abyss_grimoire', weight: 50 }
+        { id: 'boss_impossible', weight: 100, fixedRatePct: 100.0 },
+        { id: 'grimoire',        weight: 1,   fixedRatePct: 1.0 },
+        { id: 'abyss_grimoire',  weight: 1,   fixedRatePct: 0.01 },
+        { id: 'fang',            weight: 20 },
+        { id: 'frost',           weight: 20 },
+        { id: 'tesla',           weight: 20 },
+        { id: 'anchor',          weight: 20 },
+        { id: 'hook',            weight: 20 }
       ],
       alpha_true_boss: [
-        { id: 'gleipnir',       weight: 100, fixedRatePct: 100.0 },
-        { id: 'mana_orb',       weight: 50 },
-        { id: 'abyss_grimoire', weight: 50 }
+        { id: 'gleipnir',        weight: 100, fixedRatePct: 100.0 }
       ]
     };
 
@@ -52614,14 +52721,9 @@
 
     function rollItemIdFromEnemySpeciesTable(enemyOrSpeciesId) {
       const sid = normalizeEnemyDropSpeciesId(enemyOrSpeciesId);
-      const isBossSpecies = (
-        sid === 'midboss' || sid === 'boss' || sid === 'ultraboss' ||
-        sid === 'uniqueboss' || sid === 'impossibleboss' || sid === 'alpha_true_boss'
-      );
       const table = getDropTableForEnemySpecies(sid).filter(e => {
         if (e.fixedRatePct !== null) return false;
-        if (e.id === 'magic_book') return false;
-        if (!isBossSpecies && e.id === 'mana_orb') return false;
+        if (e.id === 'magic_book' || e.id === 'mana_orb' || e.id === 'grimoire' || e.id === 'abyss_grimoire') return false;
         if (e.id === 'phantom_blade') return false;
         return true;
       });
@@ -52674,11 +52776,27 @@
       const baseEquipDropPct = getBaseEquipDropChancePctForSpecies(sid, rarityId);
       const speciesTable = getDropTableForEnemySpecies(sid);
 
+      const bossWeaponFallbackNames = {
+        boss_ultra: 'ランス',
+        boss_unique: 'オーバードライブ',
+        boss_impossible: 'アポカリプス',
+        grimoire: 'グリモア',
+        abyss_grimoire: 'アビスグリモア',
+        gleipnir: 'グレイプニル'
+      };
+      const resolveDropDisplayName = (entry) => {
+        if (bossWeaponFallbackNames[entry.id]) return bossWeaponFallbackNames[entry.id];
+        if (entry.name && entry.name !== entry.id) return entry.name;
+        return (typeof getCleanItemDisplayNameById === 'function')
+          ? getCleanItemDisplayNameById(entry.id)
+          : entry.id;
+      };
+
       const weightedEntries = [];
       for (let i = 0; i < speciesTable.length; i++) {
         const entry = speciesTable[i];
         if (entry.fixedRatePct !== null) {
-          drops.push({ id: entry.id, name: entry.name, rate: +entry.fixedRatePct.toFixed(4) });
+          drops.push({ id: entry.id, name: resolveDropDisplayName(entry), rate: +entry.fixedRatePct.toFixed(4) });
         } else {
           weightedEntries.push(entry);
         }
@@ -52688,13 +52806,13 @@
       for (let i = 0; i < weightedEntries.length; i++) {
         const entry = weightedEntries[i];
         const indivPct = baseEquipDropPct * (entry.weight / Math.max(0.0001, totalWeight));
-        drops.push({ id: entry.id, name: entry.name, rate: +indivPct.toFixed(4) });
+        drops.push({ id: entry.id, name: resolveDropDisplayName(entry), rate: +indivPct.toFixed(4) });
       }
 
-      drops.push({ id: 'elixir', name: getCleanItemDisplayNameById('elixir'), rate: elixirRatePct });
+      // 死神（インポッシブル）の一般ドロップは ENEMY_SPECIES_DROP_TABLES.impossibleboss の厳選5種から自動生成
 
-      if (!isBoss && rarityId === SPECIAL_RARITY_ID) {
-        drops.push({ id: 'special_bonus', name: 'ドロップ抽選20倍 / XP20倍', rate: 100.0 });
+      if (sid !== 'alpha_true_boss') {
+        drops.push({ id: 'elixir', name: getCleanItemDisplayNameById('elixir'), rate: elixirRatePct });
       }
 
       let maxDropRarity = 0;
@@ -55144,21 +55262,22 @@
       if (Array.isArray(orbs)) {
         for (let i = 0; i < orbs.length; i++) {
           const orb = orbs[i];
-          const rarityCol = orb.color || '#38bdf8';
+          const rarIdx = Math.max(0, Math.floor(Number(orb.rarity) || 0));
+          const tableRarCol = (Array.isArray(RARITIES) && RARITIES[rarIdx] && RARITIES[rarIdx].color) ? RARITIES[rarIdx].color : '';
+          const rarityCol = tableRarCol || orb.color || '#38bdf8';
           const r = orb.radius || 10;
-          const useNecroGreen = !!(orb.isNecroGreen && !orb.isBossWpn);
 
           ctx.save();
           ctx.translate(orb.x, orb.y);
-          const orbEquipItem = orb.weapon || { type: orb.isBossWpn ? (orb.weaponType || 'boss_punisher') : 'mana_orb', rarity: orb.rarity, color: rarityCol };
+          const orbEquipItem = orb.weapon || { type: orb.isBossWpn ? (orb.weaponType || 'boss_punisher') : 'mana_orb', rarity: rarIdx, color: rarityCol };
           drawThemedOrbCircle(
             ctx,
             0,
             0,
             r,
-            useNecroGreen ? '#10b981' : rarityCol,
-            useNecroGreen ? '#6ee7b7' : '#ffffff',
-            orb.rarity,
+            rarityCol,
+            '#ffffff',
+            rarIdx,
             lightMode,
             orbEquipItem
           );
@@ -65078,9 +65197,13 @@
 
       if (settings.lightGraphics) {
         renderLightHitboxWorld();
+        if (typeof drawStageGimmicks === 'function') drawStageGimmicks(ctx);
       } else {
         // 1) アリーナ背景・同心円ゾーン・グリッド
         drawArenaBackground();
+
+        // 1.2) ステージギミック（属性起爆オブジェクト / マナ泉 / 共鳴パイロン）
+        if (typeof drawStageGimmicks === 'function') drawStageGimmicks(ctx);
 
         // 1.5) インポッシブル（死神）撃破時：最後の足掻きオセロ盤
         drawImpossibleFinalOthello(false);
@@ -69162,8 +69285,8 @@
     }
 
     // ==================== 278-6 & 7. マナオーブ発射弾 威力倍率上方修正（ネクロ系 3倍 / ウィッチ系 2倍） ====================
-    const NECRO_ORB_SHOT_POWER_BUFF_MULT = 10.0;
-    const WITCH_ORB_SHOT_POWER_BUFF_MULT = 16.0;
+    const NECRO_ORB_SHOT_POWER_BUFF_MULT = 100.0; // 10.0 × 10.0
+    const WITCH_ORB_SHOT_POWER_BUFF_MULT = 96.0;  // 16.0 × 6.0
 
     function getClassManaOrbShotDamageMultiplier(p = game.player) {
       const isNecro = (typeof isPlayerNecromancerLine === 'function') && isPlayerNecromancerLine(p);
@@ -72449,9 +72572,18 @@
               if (typeof updateNecroSummonSystem === 'function') updateNecroSummonSystem(stepDt);
               if (typeof updateRemoteImpossibleSummonCircleOnGuest === 'function') updateRemoteImpossibleSummonCircleOnGuest(stepDt);
               if (typeof updateWeaponEvoAndZonesRuntime === 'function') updateWeaponEvoAndZonesRuntime(stepDt);
-              if (magicSlotState.castCd > 0) magicSlotState.castCd = Math.max(0, magicSlotState.castCd - stepDt);
-              if (magicSlotState.meteorSpellCd > 0) magicSlotState.meteorSpellCd = Math.max(0, magicSlotState.meteorSpellCd - stepDt);
+              const springMagicCdMult = game._inManaSpringBuff ? 1.5 : 1.0;
+              if (magicSlotState.castCd > 0) magicSlotState.castCd = Math.max(0, magicSlotState.castCd - stepDt * springMagicCdMult);
+              if (magicSlotState.meteorSpellCd > 0) magicSlotState.meteorSpellCd = Math.max(0, magicSlotState.meteorSpellCd - stepDt * springMagicCdMult);
+              if (game._inManaSpringBuff && magicSlotState && magicSlotState.spellCds) {
+                for (const sk of Object.keys(magicSlotState.spellCds)) {
+                  if (magicSlotState.spellCds[sk] > 0) {
+                    magicSlotState.spellCds[sk] = Math.max(0, magicSlotState.spellCds[sk] - stepDt * 0.5);
+                  }
+                }
+              }
               updatePlayerManaAndHud(stepDt);
+              if (typeof updateStageGimmickSystem === 'function') updateStageGimmickSystem(stepDt);
               updatePlayerAegisBarrierVfx(stepDt);
               updateBossWeaponSkills(stepDt);
               updateStageDirector(stepDt);
@@ -79713,6 +79845,990 @@
       return pt;
     }
 
+    // ==================== ステージギミックシステム（属性起爆 / マナ泉 / 共鳴パイロン） ====================
+    const STAGE_GIMMICK_SPAWN_CHANCE = 0.20;
+    const STAGE_GIMMICK_TYPES = ['crystal', 'mana_spring', 'pylon'];
+    const STAGE_GIMMICK_EXCLUDED_STAGES = new Set([30, 50, 90, 100, 110, 150]);
+    const STAGE_GIMMICK_GENERAL_WEAPON_POOL = [
+      'mace', 'saw', 'thruster', 'bomb', 'magnet', 'spring',
+      'splitter', 'shield', 'phantom_blade', 'fang', 'frost',
+      'tesla', 'anchor', 'hook'
+    ];
+    const CRYSTAL_ATTR_SPECS = {
+      fire:    { name: '炎晶', fill: '#fb7185', stroke: '#881337', inner: '#ffe4e6', radius: 26, blastR: 320 },
+      ice:     { name: '氷晶', fill: '#bae6fd', stroke: '#0284c7', inner: '#f0f9ff', radius: 26, blastR: 340 },
+      thunder: { name: '雷晶', fill: '#fde047', stroke: '#b45309', inner: '#fefce8', radius: 26, blastR: 340 }
+    };
+    const CRYSTAL_ATTR_KEYS = ['fire', 'ice', 'thunder'];
+
+    function ensureStageGimmickState() {
+      if (!game.stageGimmick) {
+        game.stageGimmick = {
+          type: null,
+          stage: 0,
+          crystals: [],
+          springs: [],
+          pylons: [],
+          pylonState: {
+            firstIdx: -1,
+            timer: 0,
+            maxTimer: 6.0,
+            cooldown: 0,
+            maxCooldown: 25.0,
+            usesLeft: 3,
+            maxUses: 3
+          },
+          vfxList: [],
+          bannerTimer: 0,
+          syncCd: 0
+        };
+      }
+      return game.stageGimmick;
+    }
+
+    function isStageGimmickAllowedForStage(stageNum) {
+      if (!game) return false;
+      if (game.mode === 'lab' || game.mode === 'demo' || game.inLab || game.isLab || game.inBossDemo || game.isArena) return false;
+      if (game.inAncientLibrary || game.ancientLibraryOpen) return false;
+      const st = Math.floor(Number(stageNum) || 0);
+      if (st <= 0 || STAGE_GIMMICK_EXCLUDED_STAGES.has(st)) return false;
+      if (st >= 100 && st % 100 === 0) return false;
+      return true;
+    }
+
+    function showStageGimmickBanner(titleText, descText) {
+      let banner = document.getElementById('stage-gimmick-banner');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'stage-gimmick-banner';
+        banner.style.cssText = [
+          'position:fixed',
+          'top:88px',
+          'left:50%',
+          'transform:translateX(-50%)',
+          'z-index:5200',
+          'pointer-events:none',
+          'padding:10px 22px',
+          'border-radius:10px',
+          'background:rgba(15,23,42,0.92)',
+          'border:2px solid rgba(148,163,184,0.85)',
+          'color:#f8fafc',
+          'text-align:center',
+          'font-family:system-ui,-apple-system,sans-serif',
+          'box-shadow:0 8px 24px rgba(0,0,0,0.4)',
+          'transition:opacity 0.35s ease',
+          'opacity:0',
+          'display:none'
+        ].join(';');
+        document.body.appendChild(banner);
+      }
+      banner.innerHTML = `<div style="font-size:15px;font-weight:900;letter-spacing:0.06em;margin-bottom:2px;">${titleText}</div>` +
+        `<div style="font-size:12px;font-weight:700;color:#cbd5e1;">${descText}</div>`;
+      banner.style.display = 'block';
+      requestAnimationFrame(() => { banner.style.opacity = '1'; });
+      const gs = ensureStageGimmickState();
+      gs.bannerTimer = 3.0;
+    }
+
+    function getRandomStageGimmickPos(minDistRatio = 0.22, maxDistRatio = 0.78) {
+      const wr = (typeof WORLD_RADIUS === 'number') ? WORLD_RADIUS : 2070;
+      const ang = Math.random() * Math.PI * 2;
+      const dist = wr * (minDistRatio + Math.random() * Math.max(0.05, maxDistRatio - minDistRatio));
+      return { x: Math.round(Math.cos(ang) * dist), y: Math.round(Math.sin(ang) * dist) };
+    }
+
+    function clearStageGimmick(silent = false) {
+      const gs = ensureStageGimmickState();
+      gs.type = null;
+      gs.crystals = [];
+      gs.springs = [];
+      gs.pylons = [];
+      gs.vfxList = [];
+      gs.pylonState = { firstIdx: -1, timer: 0, maxTimer: 6.0, cooldown: 0, maxCooldown: 25.0, usesLeft: 3, maxUses: 3 };
+      game._inManaSpringBuff = false;
+      const banner = document.getElementById('stage-gimmick-banner');
+      if (banner) {
+        banner.style.opacity = '0';
+        banner.style.display = 'none';
+      }
+      if (!silent && typeof isCoopHost === 'function' && isCoopHost()) {
+        broadcastStageGimmickState(false);
+      }
+    }
+
+    function activateStageGimmick(gimmickType, stageNum, opts = {}) {
+      const gs = ensureStageGimmickState();
+      clearStageGimmick(true);
+      if (!STAGE_GIMMICK_TYPES.includes(gimmickType)) return false;
+
+      gs.type = gimmickType;
+      gs.stage = Math.floor(Number(stageNum) || Number(game.stage) || 1);
+      gs.syncCd = 0;
+
+      if (gimmickType === 'crystal') {
+        for (let i = 0; i < 5; i++) {
+          const pos = getRandomStageGimmickPos(0.20, 0.76);
+          const attr = CRYSTAL_ATTR_KEYS[i % CRYSTAL_ATTR_KEYS.length];
+          gs.crystals.push({
+            id: `cry_${i}_${Math.floor(Math.random() * 9999)}`,
+            attr,
+            x: pos.x,
+            y: pos.y,
+            hp: 3,
+            maxHp: 3,
+            alive: true,
+            respawnTimer: 0,
+            hitCd: 0,
+            hitFlash: 0,
+            chainTimer: -1
+          });
+        }
+        if (!opts.silent) {
+          showStageGimmickBanner('ステージギミック: 属性起爆オブジェクト', '炎・氷・雷の結晶を3回攻撃で起爆し、広範囲に属性効果を発動');
+        }
+      } else if (gimmickType === 'mana_spring') {
+        const isMulti = (typeof isCoopActive === 'function' && isCoopActive());
+        const springCount = isMulti ? 2 : 1;
+        for (let i = 0; i < springCount; i++) {
+          const pos = getRandomStageGimmickPos(0.18, 0.70);
+          gs.springs.push({
+            x: pos.x,
+            y: pos.y,
+            radius: 165,
+            timer: 20.0,
+            maxTimer: 20.0
+          });
+        }
+        if (!opts.silent) {
+          showStageGimmickBanner('ステージギミック: マナ泉', '円陣内で回復・クールダウン・ゲージ蓄積が大幅に加速（20秒ごとに移動）');
+        }
+      } else if (gimmickType === 'pylon') {
+        const wr = (typeof WORLD_RADIUS === 'number') ? WORLD_RADIUS : 2070;
+        const baseAng = Math.random() * Math.PI * 2;
+        const dist = Math.round(wr * 0.56);
+        gs.pylons = [
+          { idx: 0, x: Math.round(Math.cos(baseAng) * dist), y: Math.round(Math.sin(baseAng) * dist), radius: 46, active: false },
+          { idx: 1, x: Math.round(Math.cos(baseAng + Math.PI) * dist), y: Math.round(Math.sin(baseAng + Math.PI) * dist), radius: 46, active: false }
+        ];
+        gs.pylonState = { firstIdx: -1, timer: 0, maxTimer: 6.0, cooldown: 0, maxCooldown: 25.0, usesLeft: 3, maxUses: 3 };
+        if (!opts.silent) {
+          showStageGimmickBanner('ステージギミック: 共鳴パイロン', '2本のパイロンを6秒以内に連続起動して全敵へ落雷と特別報酬を獲得');
+        }
+      }
+
+      if (typeof isCoopHost === 'function' && isCoopHost()) {
+        broadcastStageGimmickState(true);
+      }
+      return true;
+    }
+
+    function rollStageGimmickOnStageStart(stageNum) {
+      game._stageSpawnedTotalXp = 0;
+      clearStageGimmick(true);
+      if (typeof isCoopGuest === 'function' && isCoopGuest()) return;
+      if (!isStageGimmickAllowedForStage(stageNum)) return;
+      if (Math.random() >= STAGE_GIMMICK_SPAWN_CHANCE) {
+        if (typeof isCoopHost === 'function' && isCoopHost()) broadcastStageGimmickState(false);
+        return;
+      }
+      const picked = STAGE_GIMMICK_TYPES[Math.floor(Math.random() * STAGE_GIMMICK_TYPES.length)];
+      activateStageGimmick(picked, stageNum, { silent: false });
+    }
+
+    function broadcastStageGimmickState(showBanner = false) {
+      if (!(typeof isCoopHost === 'function' && isCoopHost())) return;
+      if (typeof sendCoopPacket !== 'function') return;
+      const gs = ensureStageGimmickState();
+      sendCoopPacket({
+        type: 'stage_gimmick_sync',
+        showBanner: !!showBanner,
+        gimmick: {
+          type: gs.type,
+          stage: gs.stage,
+          crystals: gs.crystals.map(c => ({
+            id: c.id, attr: c.attr, x: Math.round(c.x), y: Math.round(c.y),
+            hp: c.hp, maxHp: c.maxHp, alive: c.alive, respawnTimer: +c.respawnTimer.toFixed(2)
+          })),
+          springs: gs.springs.map(s => ({
+            x: Math.round(s.x), y: Math.round(s.y), radius: s.radius, timer: +s.timer.toFixed(2), maxTimer: s.maxTimer
+          })),
+          pylons: gs.pylons.map(py => ({
+            idx: py.idx, x: Math.round(py.x), y: Math.round(py.y), radius: py.radius, active: !!py.active
+          })),
+          pylonState: Object.assign({}, gs.pylonState)
+        }
+      });
+    }
+
+    function applyRemoteStageGimmickSync(pkt) {
+      const gs = ensureStageGimmickState();
+      const g = pkt && pkt.gimmick;
+      if (!g || !g.type) {
+        clearStageGimmick(true);
+        return;
+      }
+      const typeChanged = gs.type !== g.type;
+      gs.type = g.type;
+      gs.stage = g.stage || game.stage;
+      gs.crystals = Array.isArray(g.crystals) ? g.crystals.map(c => Object.assign({ hitCd: 0, hitFlash: 0, chainTimer: -1 }, c)) : [];
+      gs.springs = Array.isArray(g.springs) ? g.springs.map(s => Object.assign({}, s)) : [];
+      gs.pylons = Array.isArray(g.pylons) ? g.pylons.map(py => Object.assign({}, py)) : [];
+      if (g.pylonState) gs.pylonState = Object.assign({}, gs.pylonState, g.pylonState);
+
+      if (pkt.showBanner || typeChanged) {
+        if (gs.type === 'crystal') {
+          showStageGimmickBanner('ステージギミック: 属性起爆オブジェクト', '炎・氷・雷の結晶を3回攻撃で起爆し、広範囲に属性効果を発動');
+        } else if (gs.type === 'mana_spring') {
+          showStageGimmickBanner('ステージギミック: マナ泉', '円陣内で回復・クールダウン・ゲージ蓄積が大幅に加速（20秒ごとに移動）');
+        } else if (gs.type === 'pylon') {
+          showStageGimmickBanner('ステージギミック: 共鳴パイロン', '2本のパイロンを6秒以内に連続起動して全敵へ落雷と特別報酬を獲得');
+        }
+      }
+    }
+
+    function rollPylonSpecialDropRarity() {
+      const r = Math.random();
+      if (r < 0.8000) return 5; // スーパー 80.0%
+      if (r < 0.8100) return 6; // ミシック 1.0%
+      if (r < 0.8105) return 7; // ウルトラ 0.05%
+      if (r < 0.9105) return 2; // レア 10.0%
+      if (r < 0.9700) return 1; // アンコモン 5.95%
+      return 0;                 // コモン 3.0%
+    }
+
+    function pickPylonGeneralWeaponId() {
+      const validPool = STAGE_GIMMICK_GENERAL_WEAPON_POOL.filter(id => {
+        if (typeof PART_TYPES !== 'undefined' && PART_TYPES[id]) {
+          const pt = PART_TYPES[id];
+          if (pt.isBossWeapon || pt.isDebugWeapon) return false;
+          return true;
+        }
+        return false;
+      });
+      const pool = validPool.length > 0 ? validPool : ['mace', 'saw', 'thruster', 'bomb'];
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function grantLocalPylonResonanceReward(dropX, dropY, totalStageXp) {
+      const xpAmt = Math.max(10, Math.round(Number(totalStageXp) || 0));
+      if (typeof gainXp === 'function') {
+        gainXp(xpAmt);
+      }
+      if (typeof addFloatText === 'function') {
+        addFloatText(dropX, dropY - 56, `共鳴報酬 XP +${xpAmt.toLocaleString()}`, '#fde047', 18);
+      }
+      const rar = rollPylonSpecialDropRarity();
+      const itemId = pickPylonGeneralWeaponId();
+      if (typeof spawnPartDrop === 'function') {
+        spawnPartDrop(dropX + (Math.random() - 0.5) * 40, dropY + (Math.random() - 0.5) * 40, rar, itemId);
+      }
+      if (typeof SFX !== 'undefined' && SFX.levelUp) SFX.levelUp();
+    }
+
+    function isEnemyBossForGimmick(e) {
+      if (!e) return false;
+      return (
+        e.isBoss ||
+        e.type === 'boss' || e.type === 'midboss' ||
+        e.type === 'ultraboss' || e.type === 'uniqueboss' ||
+        e.type === 'impossibleboss' || e.type === 'alpha_true_boss'
+      );
+    }
+
+    function applyStageGimmickDamageToEnemy(e, dmg) {
+      if (!e || e.dead || e.hp <= 0 || e._inFinalOthello) return;
+      if (typeof isBossWarpInvulnerable === 'function' && isBossWarpInvulnerable(e)) return;
+      const finalDmg = Math.max(1, Math.round(Number(dmg) || 1));
+      e.hp = Math.max(0, e.hp - finalDmg);
+      e.hitFlash = 0.16;
+      if (e.hp <= 0) {
+        if (typeof handleEnemyDeath === 'function') handleEnemyDeath(e);
+        else if (typeof killEnemy === 'function') killEnemy(e);
+      }
+    }
+
+    function detonateStageCrystal(cry, gs) {
+      if (!cry || !cry.alive) return;
+      cry.alive = false;
+      cry.hp = 0;
+      cry.chainTimer = -1;
+      cry.respawnTimer = 18.0;
+
+      const spec = CRYSTAL_ATTR_SPECS[cry.attr] || CRYSTAL_ATTR_SPECS.fire;
+      const p = game.player;
+      const st = Math.max(1, Number(game.stage) || 1);
+      const baseMobHp = Math.round(130 * (1 + (st - 1) * 0.16) * (st >= 101 ? Math.pow(1.06, st - 100) : 1.0));
+      const pAtkRef = Math.max(40, (p && Number(p.lv) ? p.lv * 18 : 40) * (typeof getLevelAtkMult === 'function' ? getLevelAtkMult(p ? p.lv : 1) : 1));
+
+      gs.vfxList.push({
+        kind: 'ring',
+        x: cry.x,
+        y: cry.y,
+        maxR: spec.blastR,
+        color: spec.fill,
+        stroke: spec.stroke,
+        timer: 0,
+        dur: 0.45
+      });
+
+      if (typeof triggerShake === 'function') triggerShake(12);
+      if (typeof SFX !== 'undefined' && SFX.explosion) SFX.explosion();
+      if (typeof addFloatText === 'function') {
+        addFloatText(cry.x, cry.y - 34, `${spec.name} 起爆`, spec.fill, 17);
+      }
+
+      if (Array.isArray(game.enemies)) {
+        const hitList = [];
+        for (let i = game.enemies.length - 1; i >= 0; i--) {
+          const e = game.enemies[i];
+          if (!e || e.dead || e.hp <= 0) continue;
+          const dx = e.x - cry.x;
+          const dy = e.y - cry.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > spec.blastR + (e.radius || 20)) continue;
+          hitList.push({ e, dx, dy, dist });
+        }
+
+        if (cry.attr === 'fire') {
+          for (const h of hitList) {
+            const isBoss = isEnemyBossForGimmick(h.e);
+            const pctDmg = isBoss ? Math.round((h.e.maxHp || baseMobHp) * 0.04) : Math.round((h.e.maxHp || baseMobHp) * 0.45);
+            const fireDmg = Math.max(pctDmg, Math.round(baseMobHp * 0.55 + pAtkRef * 2.2));
+            applyStageGimmickDamageToEnemy(h.e, fireDmg);
+            const nx = h.dist > 1 ? h.dx / h.dist : 1;
+            const ny = h.dist > 1 ? h.dy / h.dist : 0;
+            const kb = isBoss ? 140 : 520;
+            h.e.vx = (h.e.vx || 0) + nx * kb;
+            h.e.vy = (h.e.vy || 0) + ny * kb;
+          }
+        } else if (cry.attr === 'ice') {
+          for (const h of hitList) {
+            const isBoss = isEnemyBossForGimmick(h.e);
+            const freezeSec = isBoss ? 1.0 : 3.0;
+            h.e._absoluteZeroFreezeTimer = Math.max(h.e._absoluteZeroFreezeTimer || 0, freezeSec);
+            h.e._absoluteZeroFreezeMax = Math.max(h.e._absoluteZeroFreezeMax || 0, freezeSec);
+            h.e._gimmickFreezeVulnTimer = Math.max(h.e._gimmickFreezeVulnTimer || 0, freezeSec);
+            h.e._gimmickPrevHp = h.e.hp;
+            applyStageGimmickDamageToEnemy(h.e, Math.round(baseMobHp * 0.25 + pAtkRef * 1.1));
+          }
+        } else if (cry.attr === 'thunder') {
+          hitList.sort((a, b) => a.dist - b.dist);
+          for (const h of hitList) {
+            const isBoss = isEnemyBossForGimmick(h.e);
+            const stunSec = isBoss ? 1.0 : 2.5;
+            h.e._lightningStunTimer = Math.max(h.e._lightningStunTimer || 0, stunSec);
+            h.e._lightningStunMax = Math.max(h.e._lightningStunMax || 0, stunSec);
+          }
+          const chainTargets = hitList.slice(0, 5);
+          let prevX = cry.x;
+          let prevY = cry.y;
+          for (const h of chainTargets) {
+            const isBoss = isEnemyBossForGimmick(h.e);
+            const tDmg = isBoss
+              ? Math.round((h.e.maxHp || baseMobHp) * 0.035 + pAtkRef * 1.5)
+              : Math.round((h.e.maxHp || baseMobHp) * 0.38 + pAtkRef * 2.0);
+            applyStageGimmickDamageToEnemy(h.e, tDmg);
+            gs.vfxList.push({
+              kind: 'beam',
+              x1: prevX, y1: prevY, x2: h.e.x, y2: h.e.y,
+              color: '#fde047', stroke: '#b45309', width: 6, timer: 0, dur: 0.30
+            });
+            prevX = h.e.x;
+            prevY = h.e.y;
+          }
+        }
+      }
+
+      // 爆発範囲内の他クリスタルを 0.15秒後に連鎖誘爆
+      for (const other of gs.crystals) {
+        if (!other || !other.alive || other.id === cry.id) continue;
+        if (Math.hypot(other.x - cry.x, other.y - cry.y) <= spec.blastR + 28) {
+          if (other.chainTimer < 0 || other.chainTimer > 0.15) {
+            other.chainTimer = 0.15;
+          }
+        }
+      }
+
+      if (typeof isCoopHost === 'function' && isCoopHost()) {
+        broadcastStageGimmickState(false);
+      }
+    }
+
+    function triggerPylonResonance(gs, triggerPylon) {
+      const p1 = gs.pylons[0];
+      const p2 = gs.pylons[1];
+      if (!p1 || !p2) return;
+
+      gs.pylonState.firstIdx = -1;
+      gs.pylonState.timer = 0;
+      gs.pylonState.usesLeft = Math.max(0, gs.pylonState.usesLeft - 1);
+      gs.pylonState.cooldown = gs.pylonState.usesLeft > 0 ? gs.pylonState.maxCooldown : 0;
+      p1.active = false;
+      p2.active = false;
+
+      // 極太エネルギービーム＆天罰落雷VFX
+      gs.vfxList.push({
+        kind: 'beam',
+        x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
+        color: '#fef08a', stroke: '#b45309', width: 34, timer: 0, dur: 1.1
+      });
+      if (typeof triggerShake === 'function') triggerShake(22);
+      if (typeof SFX !== 'undefined' && SFX.explosion) SFX.explosion();
+      showStageGimmickBanner('共鳴起動 成立', 'マップ全体へ天罰の落雷と特別報酬を発動');
+
+      // マップ全体の全敵へ最大HP35%固定割合ダメージ＋2.0秒スタン
+      let fallbackAliveXp = 0;
+      if (Array.isArray(game.enemies)) {
+        for (let i = game.enemies.length - 1; i >= 0; i--) {
+          const e = game.enemies[i];
+          if (!e || e.dead || e.hp <= 0) continue;
+          fallbackAliveXp += Math.max(0, Number(e.xpVal) || 0);
+          e._lightningStunTimer = Math.max(e._lightningStunTimer || 0, 2.0);
+          e._lightningStunMax = Math.max(e._lightningStunMax || 0, 2.0);
+          const dmg35 = Math.max(1, Math.round((Number(e.maxHp) || Number(e.hp) || 100) * 0.35));
+          gs.vfxList.push({
+            kind: 'beam',
+            x1: e.x, y1: e.y - 420, x2: e.x, y2: e.y,
+            color: '#fde047', stroke: '#92400e', width: 10, timer: 0, dur: 0.38
+          });
+          applyStageGimmickDamageToEnemy(e, dmg35);
+        }
+      }
+
+      const stageTotalXp = Math.max(
+        Math.round(Number(game._stageSpawnedTotalXp) || 0),
+        Math.round(fallbackAliveXp),
+        Math.round(120 * Math.max(1, Number(game.stage) || 1))
+      );
+      const dropX = triggerPylon ? triggerPylon.x : p2.x;
+      const dropY = triggerPylon ? triggerPylon.y : p2.y;
+
+      grantLocalPylonResonanceReward(dropX, dropY, stageTotalXp);
+
+      if (typeof isCoopHost === 'function' && isCoopHost() && typeof sendCoopPacket === 'function') {
+        sendCoopPacket({
+          type: 'stage_gimmick_reward',
+          x: Math.round(dropX),
+          y: Math.round(dropY),
+          xp: stageTotalXp
+        });
+        broadcastStageGimmickState(false);
+      }
+    }
+
+    function getAllActivePlayersForGimmick() {
+      const list = [];
+      if (game.player && !game.player.isDowned && game.player.hp > 0) {
+        list.push(game.player);
+      }
+      if (typeof coop !== 'undefined' && coop && coop.partners && typeof coop.partners.values === 'function') {
+        for (const pt of coop.partners.values()) {
+          if (pt && !pt.isDowned && Number.isFinite(pt.x) && Number.isFinite(pt.y)) {
+            list.push(pt);
+          }
+        }
+      }
+      return list;
+    }
+
+    function updateStageGimmickSystem(dt) {
+      const gs = ensureStageGimmickState();
+      const safeDt = Math.min(0.1, Math.max(0, Number(dt) || 0.016));
+
+      // ステージ内出現敵の合計XPを追跡＆氷晶凍結中の被ダメージ1.25倍補正
+      if (Array.isArray(game.enemies)) {
+        for (let i = 0; i < game.enemies.length; i++) {
+          const e = game.enemies[i];
+          if (!e) continue;
+          if (!e._gimmickXpCounted) {
+            e._gimmickXpCounted = true;
+            game._stageSpawnedTotalXp = (Number(game._stageSpawnedTotalXp) || 0) + Math.max(0, Number(e.xpVal) || 0);
+          }
+          if (!e.dead && e.hp > 0 && e._gimmickFreezeVulnTimer && e._gimmickFreezeVulnTimer > 0) {
+            e._gimmickFreezeVulnTimer = Math.max(0, e._gimmickFreezeVulnTimer - safeDt);
+            if (Number.isFinite(e._gimmickPrevHp) && e.hp < e._gimmickPrevHp) {
+              const dealt = e._gimmickPrevHp - e.hp;
+              const bonus25 = Math.max(1, Math.round(dealt * 0.25));
+              e.hp = Math.max(0, e.hp - bonus25);
+              if (e.hp <= 0) {
+                if (typeof handleEnemyDeath === 'function') handleEnemyDeath(e);
+                else if (typeof killEnemy === 'function') killEnemy(e);
+              }
+            }
+            e._gimmickPrevHp = e.hp;
+          }
+        }
+      }
+
+      // バナーフェード管理
+      if (gs.bannerTimer > 0) {
+        gs.bannerTimer = Math.max(0, gs.bannerTimer - safeDt);
+        if (gs.bannerTimer <= 0) {
+          const banner = document.getElementById('stage-gimmick-banner');
+          if (banner) {
+            banner.style.opacity = '0';
+            setTimeout(() => { if (gs.bannerTimer <= 0) banner.style.display = 'none'; }, 360);
+          }
+        }
+      }
+
+      // VFX更新
+      for (let i = gs.vfxList.length - 1; i >= 0; i--) {
+        gs.vfxList[i].timer += safeDt;
+        if (gs.vfxList[i].timer >= gs.vfxList[i].dur) gs.vfxList.splice(i, 1);
+      }
+
+      if (!gs.type) {
+        game._inManaSpringBuff = false;
+        return;
+      }
+
+      const isGuest = (typeof isCoopGuest === 'function' && isCoopGuest());
+      const p = game.player;
+
+      // ① マナ泉の判定（ローカルプレイヤー自身のバフはソロ・ホスト・ゲスト共通で判定）
+      if (gs.type === 'mana_spring') {
+        let inSpring = false;
+        if (p && !p.isDowned && p.hp > 0) {
+          for (const sp of gs.springs) {
+            if (Math.hypot(p.x - sp.x, p.y - sp.y) <= sp.radius + (p.radius || 20) * 0.5) {
+              inSpring = true;
+              break;
+            }
+          }
+        }
+        game._inManaSpringBuff = inSpring;
+
+        // 通常職の大技Qゲージ増加量2.0倍（増加差分およびCD減算を2倍速化）
+        const isMagicClass = ((typeof isPlayerWitchLine === 'function' && isPlayerWitchLine(p)) ||
+                              (typeof isPlayerNecromancerLine === 'function' && isPlayerNecromancerLine(p)));
+        if (inSpring && p && !isMagicClass) {
+          if (p.ultCdTimer > 0) {
+            p.ultCdTimer = Math.max(0, p.ultCdTimer - safeDt);
+          }
+          if (Number.isFinite(p._gimmickPrevUltCharge) && p.ultCharge > p._gimmickPrevUltCharge) {
+            const gained = p.ultCharge - p._gimmickPrevUltCharge;
+            p.ultCharge = Math.min(100, p.ultCharge + gained);
+          }
+        }
+        if (p) p._gimmickPrevUltCharge = p.ultCharge;
+
+        // 移動タイマーはホスト／ソロが管理
+        if (!isGuest) {
+          let moved = false;
+          for (const sp of gs.springs) {
+            sp.timer -= safeDt;
+            if (sp.timer <= 0) {
+              const np = getRandomStageGimmickPos(0.18, 0.70);
+              sp.x = np.x;
+              sp.y = np.y;
+              sp.timer = sp.maxTimer;
+              moved = true;
+            }
+          }
+          if (moved && typeof isCoopHost === 'function' && isCoopHost()) {
+            broadcastStageGimmickState(false);
+          }
+        }
+        return;
+      } else {
+        game._inManaSpringBuff = false;
+      }
+
+      // ゲスト側はクリスタル・パイロンの状態変更をホスト同期に任せる
+      if (isGuest) return;
+
+      // ② 属性起爆オブジェクトの更新・ヒット判定
+      if (gs.type === 'crystal') {
+        const hitSources = [];
+        if (p && !p.isDowned) {
+          // 物理鎖パーツ（game.chains / p.chains 両対応）
+          const activeChains = Array.isArray(game.chains) ? game.chains : (Array.isArray(p.chains) ? p.chains : []);
+          for (const ch of activeChains) {
+            const nodes = ch && (ch.nodes || ch);
+            if (!Array.isArray(nodes)) continue;
+            for (const n of nodes) {
+              if (n && n.kind === 'part' && Number.isFinite(n.x) && Number.isFinite(n.y)) {
+                hitSources.push({ x: n.x, y: n.y, r: Math.max(16, Number(n.radius) || 18) });
+              }
+            }
+          }
+          // ダッシュ衝撃波
+          if (p.dashTimer && p.dashTimer > 0) {
+            hitSources.push({ x: p.x, y: p.y, r: (p.radius || 22) + 46 });
+          }
+        }
+        // 魔法弾・オーブ弾
+        if (typeof witchCombat !== 'undefined' && witchCombat) {
+          const mbList = witchCombat.magicBullets || [];
+          for (const b of mbList) {
+            if (b && Number.isFinite(b.x)) hitSources.push({ x: b.x, y: b.y, r: Math.max(12, Number(b.radius) || 14) });
+          }
+          const obList = witchCombat.orbShots || [];
+          for (const b of obList) {
+            if (b && Number.isFinite(b.x)) hitSources.push({ x: b.x, y: b.y, r: Math.max(10, Number(b.radius) || 12) });
+          }
+        }
+
+        let stateDirty = false;
+        for (const cry of gs.crystals) {
+          if (!cry.alive) {
+            cry.respawnTimer -= safeDt;
+            if (cry.respawnTimer <= 0) {
+              const np = getRandomStageGimmickPos(0.20, 0.76);
+              cry.x = np.x;
+              cry.y = np.y;
+              cry.attr = CRYSTAL_ATTR_KEYS[Math.floor(Math.random() * CRYSTAL_ATTR_KEYS.length)];
+              cry.hp = cry.maxHp;
+              cry.alive = true;
+              cry.hitCd = 0.25;
+              cry.chainTimer = -1;
+              stateDirty = true;
+            }
+            continue;
+          }
+          if (cry.hitCd > 0) cry.hitCd = Math.max(0, cry.hitCd - safeDt);
+          if (cry.hitFlash > 0) cry.hitFlash = Math.max(0, cry.hitFlash - safeDt);
+
+          if (cry.chainTimer >= 0) {
+            cry.chainTimer -= safeDt;
+            if (cry.chainTimer <= 0) {
+              detonateStageCrystal(cry, gs);
+              continue;
+            }
+          }
+
+          if (cry.hitCd <= 0) {
+            const crR = 28;
+            for (const src of hitSources) {
+              if (Math.hypot(src.x - cry.x, src.y - cry.y) <= crR + src.r) {
+                cry.hp -= 1;
+                cry.hitCd = 0.16;
+                cry.hitFlash = 0.14;
+                stateDirty = true;
+                if (typeof SFX !== 'undefined' && SFX.hit) SFX.hit();
+                if (cry.hp <= 0) {
+                  detonateStageCrystal(cry, gs);
+                }
+                break;
+              }
+            }
+          }
+        }
+        if (stateDirty && typeof isCoopHost === 'function' && isCoopHost()) {
+          broadcastStageGimmickState(false);
+        }
+        return;
+      }
+
+      // ③ 共鳴パイロンの更新・起動判定
+      if (gs.type === 'pylon') {
+        const ps = gs.pylonState;
+        let stateDirty = false;
+
+        if (ps.cooldown > 0) {
+          ps.cooldown = Math.max(0, ps.cooldown - safeDt);
+          if (ps.cooldown <= 0) stateDirty = true;
+        } else if (ps.usesLeft > 0) {
+          if (ps.firstIdx >= 0) {
+            ps.timer -= safeDt;
+            if (ps.timer <= 0) {
+              ps.firstIdx = -1;
+              ps.timer = 0;
+              for (const py of gs.pylons) py.active = false;
+              stateDirty = true;
+            }
+          }
+
+          const players = getAllActivePlayersForGimmick();
+          for (const pl of players) {
+            for (const py of gs.pylons) {
+              if (Math.hypot(pl.x - py.x, pl.y - py.y) <= py.radius + (pl.radius || 22)) {
+                if (ps.firstIdx < 0) {
+                  ps.firstIdx = py.idx;
+                  ps.timer = ps.maxTimer;
+                  py.active = true;
+                  stateDirty = true;
+                  if (typeof SFX !== 'undefined' && SFX.warnCharge) SFX.warnCharge();
+                } else if (ps.firstIdx !== py.idx) {
+                  triggerPylonResonance(gs, py);
+                  return;
+                }
+              }
+            }
+          }
+        }
+
+        gs.syncCd += safeDt;
+        if ((stateDirty || gs.syncCd >= 0.45) && typeof isCoopHost === 'function' && isCoopHost()) {
+          gs.syncCd = 0;
+          broadcastStageGimmickState(false);
+        }
+      }
+    }
+
+    function drawStageGimmickLabelText(targetCtx, text, x, y, fillCol, fontSize = 13) {
+      const isLightOrFlat = (typeof isCleanLabThemeActive === 'function' && isCleanLabThemeActive()) ||
+                            (typeof isVectorFlatVisualThemeActive === 'function' && isVectorFlatVisualThemeActive());
+      targetCtx.save();
+      targetCtx.font = `900 ${fontSize}px system-ui, sans-serif`;
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      if (isLightOrFlat) {
+        targetCtx.lineWidth = 4.2;
+        targetCtx.strokeStyle = (typeof isCleanLabThemeActive === 'function' && isCleanLabThemeActive())
+          ? 'rgba(15, 23, 42, 0.92)'
+          : 'rgba(2, 6, 23, 0.92)';
+        targetCtx.lineJoin = 'round';
+        targetCtx.strokeText(text, x, y);
+      }
+      targetCtx.fillStyle = fillCol;
+      targetCtx.fillText(text, x, y);
+      targetCtx.restore();
+    }
+
+    function drawStageGimmicks(targetCtx) {
+      if (!targetCtx) return;
+      const gs = ensureStageGimmickState();
+      const t = (game && game.elapsed) || 0;
+
+      // VFX描画
+      for (const fx of gs.vfxList) {
+        const ratio = Math.min(1, fx.timer / Math.max(0.01, fx.dur));
+        const alpha = Math.max(0, 1 - ratio);
+        targetCtx.save();
+        targetCtx.globalAlpha = alpha;
+        if (fx.kind === 'ring') {
+          const curR = fx.maxR * (0.25 + 0.75 * ratio);
+          targetCtx.strokeStyle = fx.stroke;
+          targetCtx.lineWidth = 10 * (1 - ratio * 0.5);
+          targetCtx.beginPath();
+          targetCtx.arc(fx.x, fx.y, curR, 0, Math.PI * 2);
+          targetCtx.stroke();
+
+          targetCtx.strokeStyle = fx.color;
+          targetCtx.lineWidth = 4.5;
+          targetCtx.beginPath();
+          targetCtx.arc(fx.x, fx.y, curR, 0, Math.PI * 2);
+          targetCtx.stroke();
+        } else if (fx.kind === 'beam') {
+          targetCtx.lineCap = 'round';
+          targetCtx.strokeStyle = fx.stroke;
+          targetCtx.lineWidth = fx.width + 6;
+          targetCtx.beginPath();
+          targetCtx.moveTo(fx.x1, fx.y1);
+          targetCtx.lineTo(fx.x2, fx.y2);
+          targetCtx.stroke();
+
+          targetCtx.strokeStyle = fx.color;
+          targetCtx.lineWidth = fx.width;
+          targetCtx.beginPath();
+          targetCtx.moveTo(fx.x1, fx.y1);
+          targetCtx.lineTo(fx.x2, fx.y2);
+          targetCtx.stroke();
+        }
+        targetCtx.restore();
+      }
+
+      if (!gs.type) return;
+
+      // ① 属性起爆オブジェクト（多角形フラットベクター）
+      if (gs.type === 'crystal') {
+        for (const cry of gs.crystals) {
+          if (!cry.alive) continue;
+          const spec = CRYSTAL_ATTR_SPECS[cry.attr] || CRYSTAL_ATTR_SPECS.fire;
+          const r = spec.radius;
+          const sides = cry.attr === 'fire' ? 6 : (cry.attr === 'ice' ? 4 : 5);
+          const rot = t * 0.65 + (cry.x * 0.01);
+
+          targetCtx.save();
+          targetCtx.translate(cry.x, cry.y);
+          targetCtx.rotate(rot);
+
+          targetCtx.beginPath();
+          for (let k = 0; k < sides; k++) {
+            const a = (k / sides) * Math.PI * 2;
+            const px = Math.cos(a) * r;
+            const py = Math.sin(a) * r;
+            if (k === 0) targetCtx.moveTo(px, py);
+            else targetCtx.lineTo(px, py);
+          }
+          targetCtx.closePath();
+          targetCtx.fillStyle = cry.hitFlash > 0 ? '#ffffff' : spec.fill;
+          targetCtx.fill();
+          targetCtx.lineWidth = 4.0;
+          targetCtx.strokeStyle = spec.stroke;
+          targetCtx.stroke();
+
+          // 内側コア多角形
+          targetCtx.beginPath();
+          for (let k = 0; k < sides; k++) {
+            const a = (k / sides) * Math.PI * 2;
+            const px = Math.cos(a) * (r * 0.45);
+            const py = Math.sin(a) * (r * 0.45);
+            if (k === 0) targetCtx.moveTo(px, py);
+            else targetCtx.lineTo(px, py);
+          }
+          targetCtx.closePath();
+          targetCtx.fillStyle = spec.inner;
+          targetCtx.fill();
+          targetCtx.restore();
+
+          drawStageGimmickLabelText(targetCtx, `${spec.name} [${cry.hp}/${cry.maxHp}]`, cry.x, cry.y - r - 14, spec.fill, 12);
+        }
+        return;
+      }
+
+      // ② マナ泉（アクアブルー〜シアン同心円幾何学サークル）
+      if (gs.type === 'mana_spring') {
+        for (const sp of gs.springs) {
+          const warnBlink = sp.timer <= 3.0 ? (Math.sin(t * 18) > 0 ? 0.35 : 0.95) : 0.88;
+          targetCtx.save();
+          targetCtx.translate(sp.x, sp.y);
+          targetCtx.globalAlpha = warnBlink;
+
+          targetCtx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, sp.radius, 0, Math.PI * 2);
+          targetCtx.fill();
+
+          targetCtx.strokeStyle = '#0369a1';
+          targetCtx.lineWidth = 5.5;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, sp.radius, 0, Math.PI * 2);
+          targetCtx.stroke();
+
+          targetCtx.strokeStyle = '#38bdf8';
+          targetCtx.lineWidth = 2.6;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, sp.radius - 10, 0, Math.PI * 2);
+          targetCtx.stroke();
+
+          targetCtx.save();
+          targetCtx.rotate(t * 0.8);
+          targetCtx.strokeStyle = '#7dd3fc';
+          targetCtx.lineWidth = 2.2;
+          targetCtx.setLineDash([14, 10]);
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, sp.radius * 0.62, 0, Math.PI * 2);
+          targetCtx.stroke();
+          targetCtx.setLineDash([]);
+          targetCtx.restore();
+
+          targetCtx.restore();
+
+          const secText = sp.timer <= 3.0 ? `マナ泉 移動予告 ${sp.timer.toFixed(1)}s` : `マナ泉 ${Math.ceil(sp.timer)}s`;
+          drawStageGimmickLabelText(targetCtx, secText, sp.x, sp.y - sp.radius - 14, '#7dd3fc', 13);
+        }
+        return;
+      }
+
+      // ③ 共鳴パイロン（幾何学ピラー＋制限時間リング）
+      if (gs.type === 'pylon') {
+        const ps = gs.pylonState;
+        const p1 = gs.pylons[0];
+        const p2 = gs.pylons[1];
+        if (p1 && p2 && ps.firstIdx >= 0) {
+          targetCtx.save();
+          targetCtx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+          targetCtx.lineWidth = 3.0;
+          targetCtx.setLineDash([12, 10]);
+          targetCtx.beginPath();
+          targetCtx.moveTo(p1.x, p1.y);
+          targetCtx.lineTo(p2.x, p2.y);
+          targetCtx.stroke();
+          targetCtx.setLineDash([]);
+          targetCtx.restore();
+        }
+
+        for (const py of gs.pylons) {
+          const isLit = !!py.active;
+          const isCd = ps.cooldown > 0 || ps.usesLeft <= 0;
+          const fillCol = isLit ? '#facc15' : (isCd ? '#64748b' : '#cbd5e1');
+          const strokeCol = isLit ? '#a16207' : (isCd ? '#334155' : '#475569');
+
+          targetCtx.save();
+          targetCtx.translate(py.x, py.y);
+
+          // ベース円
+          targetCtx.fillStyle = isLit ? 'rgba(250, 204, 21, 0.22)' : 'rgba(148, 163, 184, 0.14)';
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, py.radius, 0, Math.PI * 2);
+          targetCtx.fill();
+
+          targetCtx.strokeStyle = strokeCol;
+          targetCtx.lineWidth = 4.5;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, py.radius, 0, Math.PI * 2);
+          targetCtx.stroke();
+
+          // 八角形ピラー本体
+          targetCtx.beginPath();
+          for (let k = 0; k < 8; k++) {
+            const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
+            const px = Math.cos(a) * 24;
+            const py2 = Math.sin(a) * 24;
+            if (k === 0) targetCtx.moveTo(px, py2);
+            else targetCtx.lineTo(px, py2);
+          }
+          targetCtx.closePath();
+          targetCtx.fillStyle = fillCol;
+          targetCtx.fill();
+          targetCtx.lineWidth = 3.5;
+          targetCtx.strokeStyle = strokeCol;
+          targetCtx.stroke();
+
+          // 6.0秒制限時間ゲージリング
+          if (isLit && ps.timer > 0) {
+            const frac = Math.max(0, Math.min(1, ps.timer / Math.max(0.1, ps.maxTimer)));
+            targetCtx.strokeStyle = '#fef08a';
+            targetCtx.lineWidth = 5.0;
+            targetCtx.beginPath();
+            targetCtx.arc(0, 0, py.radius + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+            targetCtx.stroke();
+          }
+          targetCtx.restore();
+
+          let lbl = `共鳴パイロン (残${ps.usesLeft}回)`;
+          if (ps.usesLeft <= 0) lbl = '共鳴パイロン 完了';
+          else if (ps.cooldown > 0) lbl = `再起動待機 ${Math.ceil(ps.cooldown)}s`;
+          else if (isLit) lbl = `起動中 ${ps.timer.toFixed(1)}s`;
+          else if (ps.firstIdx >= 0) lbl = 'ここへ触れて共鳴起動';
+          drawStageGimmickLabelText(targetCtx, lbl, py.x, py.y - py.radius - 16, isLit ? '#fef08a' : '#e2e8f0', 12);
+        }
+      }
+    }
+
+    function devTriggerStageGimmickAction(gimmickTypeOrNull) {
+      if (typeof isCoopGuest === 'function' && isCoopGuest()) {
+        if (typeof sendCoopPacket === 'function') {
+          sendCoopPacket({ type: 'dev_force_gimmick_req', gimmickType: gimmickTypeOrNull || null });
+        }
+        return;
+      }
+      if (!gimmickTypeOrNull) {
+        clearStageGimmick(false);
+        if (typeof showSaveToast === 'function') showSaveToast('ステージギミックを解除しました', 2000);
+        return;
+      }
+      activateStageGimmick(gimmickTypeOrNull, game.stage || 1, { silent: false });
+    }
+
+    (function bindDevStageGimmickButtons() {
+      const bind = () => {
+        const bCry = document.getElementById('dev-gimmick-force-crystal');
+        const bSpr = document.getElementById('dev-gimmick-force-mana-spring');
+        const bPyl = document.getElementById('dev-gimmick-force-pylon');
+        const bClr = document.getElementById('dev-gimmick-clear');
+        if (bCry && !bCry._boundGimmick) { bCry._boundGimmick = true; bCry.addEventListener('click', () => devTriggerStageGimmickAction('crystal')); }
+        if (bSpr && !bSpr._boundGimmick) { bSpr._boundGimmick = true; bSpr.addEventListener('click', () => devTriggerStageGimmickAction('mana_spring')); }
+        if (bPyl && !bPyl._boundGimmick) { bPyl._boundGimmick = true; bPyl.addEventListener('click', () => devTriggerStageGimmickAction('pylon')); }
+        if (bClr && !bClr._boundGimmick) { bClr._boundGimmick = true; bClr.addEventListener('click', () => devTriggerStageGimmickAction(null)); }
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+      else bind();
+    })();
+
     function handleCoopPacket(pkt, senderPeerId = '') {
       if (pkt.type === 'full' || pkt.type === 'room_full') {
         const msg = pkt.reason || `⚠️ このルームは満員（最大${COOP_MAX_PLAYERS}人）です。`;
@@ -79744,6 +80860,22 @@
       if (pkt.type === 'dev_force_rush_req') {
         if (typeof isCoopHost === 'function' && isCoopHost()) {
           activateRushOnCurrentStage(game.stage, true);
+        }
+        return;
+      }
+      if (pkt.type === 'stage_gimmick_sync') {
+        if (typeof applyRemoteStageGimmickSync === 'function') applyRemoteStageGimmickSync(pkt);
+        return;
+      }
+      if (pkt.type === 'stage_gimmick_reward') {
+        if (typeof grantLocalPylonResonanceReward === 'function') {
+          grantLocalPylonResonanceReward(Number(pkt.x) || 0, Number(pkt.y) || 0, Number(pkt.xp) || 0);
+        }
+        return;
+      }
+      if (pkt.type === 'dev_force_gimmick_req') {
+        if (typeof isCoopHost === 'function' && isCoopHost()) {
+          devTriggerStageGimmickAction(pkt.gimmickType || null);
         }
         return;
       }
@@ -80698,8 +81830,9 @@
         for (let i = 0; i < orbs.length; i++) {
           const orb = orbs[i];
           const r = Math.max(6, Number(orb.radius) || 9);
-          const rarityCol = orb.color || '#38bdf8';
-          const useNecroGreen = !!(orb.isNecroGreen && !orb.isBossWpn);
+          const rarIdx = Math.max(0, Math.floor(Number(orb.rarity) || 0));
+          const tableRarCol = (Array.isArray(RARITIES) && RARITIES[rarIdx] && RARITIES[rarIdx].color) ? RARITIES[rarIdx].color : '';
+          const rarityCol = tableRarCol || orb.color || '#38bdf8';
 
           ctx.save();
           ctx.translate(orb.x, orb.y);
@@ -80709,7 +81842,7 @@
           ctx.arc(0, 0, r, 0, Math.PI * 2);
           ctx.stroke();
 
-          ctx.fillStyle = useNecroGreen ? '#6ee7b7' : '#ffffff';
+          ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
           ctx.fill();
