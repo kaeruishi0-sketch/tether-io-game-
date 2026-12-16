@@ -12717,6 +12717,288 @@
     .dev-btn.special-mob-spawn-btn:hover:not(:disabled) {
       filter: brightness(1.15);
     }
+
+    /* ==================== 270-1. 設定画面：「背景テーマ」3択ボタングループ（絵文字なし） ==================== */
+    .settings-theme-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 6px 0;
+      margin-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .settings-theme-btn-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .settings-theme-btn {
+      padding: 6px 6px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(148, 163, 184, 0.42);
+      background: rgba(15, 23, 42, 0.92);
+      color: #cbd5e1;
+      font-size: 10.5px;
+      font-weight: 900;
+      line-height: 1.25;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: filter 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+    .settings-theme-btn:hover {
+      filter: brightness(1.14);
+    }
+    .settings-theme-btn.is-active {
+      border-color: #38bdf8;
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.90), rgba(37, 99, 235, 0.88));
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.36);
+    }
+    .settings-theme-btn.is-active[data-theme-id="clean_lab"] {
+      border-color: #cbd5e1;
+      background: linear-gradient(90deg, #e2e8f0, #f8fafc);
+      color: #0f172a;
+      box-shadow: 0 0 10px rgba(241, 245, 249, 0.40);
+    }
+    .settings-theme-btn.is-active[data-theme-id="matte_slate"] {
+      border-color: #94a3b8;
+      background: linear-gradient(90deg, #334155, #475569);
+      color: #f8fafc;
+      box-shadow: 0 0 10px rgba(148, 163, 184, 0.34);
+    }
+
+    body[data-visual-theme="dark_neon"] {
+      background-color: #060a14;
+    }
+    body[data-visual-theme="clean_lab"] {
+      background-color: #E8EEF5;
+    }
+    body[data-visual-theme="matte_slate"] {
+      background-color: #1E232D;
+    }
+
+    /* ==================== 273-4. 共通ミニマルベクターアイコン：インベントリ＆ツールチップ表示 ==================== */
+    .vector-gear-icon-img {
+      display: inline-block;
+      vertical-align: middle;
+      object-fit: contain;
+      flex-shrink: 0;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .bag-chain-slots .slot-card .vector-gear-icon-img,
+    #equipped-slots .slot-card .vector-gear-icon-img,
+    #bag-inventory-grid .slot-card .vector-gear-icon-img {
+      width: 30px;
+      height: 30px;
+    }
+    .magic-orb-circle-slot .vector-gear-icon-img {
+      width: 30px;
+      height: 30px;
+    }
+    .bag-stack-card .vector-gear-icon-img,
+    .magic-bag-item-head .vector-gear-icon-img,
+    #tt-name .vector-gear-icon-img {
+      width: 20px;
+      height: 20px;
+      margin-right: 4px;
+    }
+
+    /* ==================== 274-4. 通常インベントリ控えスタック一覧：名称非表示 ＆ アイコン＋右下数量バッジ最適化 ==================== */
+    #bag-modal #bag-inventory-grid,
+    #bag-modal #bag-reserve-grid,
+    #bag-modal #bag-items-grid,
+    #bag-modal #inventory-grid,
+    #bag-modal .bag-reserve-grid,
+    #bag-modal .bag-items-grid {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)) !important;
+      gap: 6px !important;
+    }
+
+    #bag-modal #bag-inventory-grid .bag-stack-card,
+    #bag-modal #bag-inventory-grid .bag-item,
+    #bag-modal #bag-inventory-grid .slot-card,
+    #bag-modal #bag-reserve-grid .bag-stack-card,
+    #bag-modal #bag-items-grid .bag-stack-card,
+    #bag-modal #inventory-grid .bag-stack-card,
+    #bag-modal .bag-reserve-grid .bag-stack-card {
+      position: relative !important;
+      min-height: 60px !important;
+      height: 60px !important;
+      padding: 6px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
+    }
+
+    #bag-modal #bag-inventory-grid .slot-name,
+    #bag-modal #bag-inventory-grid .bag-item-name,
+    #bag-modal #bag-reserve-grid .slot-name,
+    #bag-modal #bag-items-grid .slot-name,
+    #bag-modal #inventory-grid .slot-name,
+    #bag-modal .bag-reserve-grid .slot-name,
+    #bag-modal .bag-stack-card .slot-name {
+      display: none !important;
+    }
+
+    #bag-modal #bag-inventory-grid .slot-card .vector-gear-icon-img,
+    #bag-modal .bag-stack-card .vector-gear-icon-img {
+      width: 36px !important;
+      height: 36px !important;
+      margin: 0 !important;
+    }
+
+    #bag-modal .bag-stack-card .item-stack-count-badge,
+    #bag-modal #bag-inventory-grid .item-stack-count-badge,
+    #bag-modal #bag-inventory-grid .stack-count,
+    #bag-modal #bag-inventory-grid .slot-qty {
+      position: absolute !important;
+      right: 3px !important;
+      bottom: 2px !important;
+      padding: 0 4px !important;
+      border-radius: 5px !important;
+      font-size: 10px !important;
+      font-weight: 900 !important;
+      line-height: 1.3 !important;
+      font-variant-numeric: tabular-nums !important;
+      pointer-events: none !important;
+      z-index: 2 !important;
+    }
+
+    #bag-modal .bag-stack-card .bag-stack-lock-dot,
+    #magic-bag-modal .bag-stack-lock-dot {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      padding: 0 3px;
+      border-radius: 3px;
+      background: rgba(15, 23, 42, 0.90);
+      border: 1px solid rgba(251, 191, 36, 0.72);
+      color: #fde68a;
+      font-size: 8px !important;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ==================== 275-1. スキルツリーモーダル：ヘッダー＆「閉じる」ボタン右はみ出し完全修正 ==================== */
+    #tree-modal,
+    #skill-tree-modal {
+      padding: 12px !important;
+      box-sizing: border-box !important;
+    }
+
+    #tree-modal .modal-card,
+    #skill-tree-modal .modal-card,
+    #tree-modal .tree-card,
+    #skill-tree-modal .tree-card {
+      width: min(1080px, calc(100vw - 24px)) !important;
+      max-width: calc(100vw - 24px) !important;
+      max-height: 92vh !important;
+      overflow-y: auto !important;
+      overflow-x: clip !important;
+      box-sizing: border-box !important;
+    }
+
+    #tree-modal .tree-header,
+    #tree-modal .modal-header,
+    #tree-modal .sticky-modal-header,
+    #skill-tree-modal .tree-header,
+    #skill-tree-modal .modal-header,
+    #skill-tree-modal .sticky-modal-header {
+      position: sticky !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 0 10px 0 !important;
+      padding: 10px 14px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      flex-wrap: wrap !important;
+      gap: 8px 12px !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      z-index: 30 !important;
+    }
+
+    #tree-modal .tree-header > :first-child,
+    #tree-modal .modal-header > :first-child,
+    #tree-modal .sticky-modal-header > :first-child,
+    #skill-tree-modal .tree-header > :first-child,
+    #skill-tree-modal .modal-header > :first-child,
+    #skill-tree-modal .sticky-modal-header > :first-child {
+      min-width: 0 !important;
+      flex: 1 1 260px !important;
+      overflow-wrap: anywhere;
+    }
+
+    #tree-modal .tree-header > :last-child,
+    #tree-modal .modal-header > :last-child,
+    #tree-modal .sticky-modal-header > :last-child,
+    #skill-tree-modal .tree-header > :last-child,
+    #skill-tree-modal .modal-header > :last-child,
+    #skill-tree-modal .sticky-modal-header > :last-child {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+      flex-shrink: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    #tree-modal .tree-header button,
+    #tree-modal .modal-header button,
+    #tree-modal .sticky-modal-header button,
+    #skill-tree-modal .tree-header button,
+    #skill-tree-modal .modal-header button,
+    #skill-tree-modal .sticky-modal-header button {
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    #tree-modal .tree-body,
+    #tree-modal #skill-tree-grid,
+    #skill-tree-modal .tree-body,
+    #skill-tree-modal #skill-tree-grid {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      overflow-x: auto !important;
+    }
+
+    /* ==================== 278-2. 左上メニューステータス右下のモード表記を完全非表示 ==================== */
+    #hud-mode-label,
+    #hud-boost-label,
+    #hud-guard-label,
+    #hud-summon-mode,
+    #necro-summon-mode-pill,
+    #hud-centrifugal-boost,
+    .hud-summon-mode-pill,
+    .hud-mode-badge,
+    .hud-footer-mode-removed {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
   </style>
   <!-- PeerJS (WebRTC P2P 2人協力プレイ用) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -13029,6 +13311,15 @@
           <button class="settings-res-btn" data-render-res="480p" type="button">480p<br>(超軽量)</button>
         </div>
       </div>
+      <!-- 270-1：背景・ビジュアルテーマ 3択切替（絵文字なし・テキストのみ） -->
+      <div class="settings-theme-row" id="settings-visual-theme-row">
+        <span class="settings-toggle-label">背景テーマ</span>
+        <div class="settings-theme-btn-group" role="radiogroup" aria-label="背景テーマ選択">
+          <button type="button" class="settings-theme-btn is-active" data-theme-id="dark_neon" aria-pressed="true">ダークネオン（標準）</button>
+          <button type="button" class="settings-theme-btn" data-theme-id="clean_lab" aria-pressed="false">クリーンラボ</button>
+          <button type="button" class="settings-theme-btn" data-theme-id="matte_slate" aria-pressed="false">マットスレート</button>
+        </div>
+      </div>
       <!-- 242-2：鎖が当たった時のヒットストップ（硬直演出）ON / OFF 切替 -->
       <div class="setting-row settings-toggle-row" id="settings-chain-hitstop-row">
         <span class="settings-toggle-label">⛓️ 鎖ヒットストップ（命中時の硬直演出）</span>
@@ -13084,33 +13375,31 @@
 
     <!-- 169-3：魔法職専用インベントリアイコン（魔法職Lv.1以上で出現・通常インベントリアイコンは非表示） -->
     <button id="magic-bag-hud-btn" class="hidden" type="button" title="魔法職専用インベントリを開く [Tab]">
-      <span>🔮 魔法インベントリ</span>
+      <span>魔法インベントリ[Tab]</span>
       <span id="magic-bag-count-badge" class="role-btn-pt-badge zero">0</span>
     </button>
 
-    <!-- 262-1：左下「📖 図鑑」HUDボタン（#hud-layer 内へ配置し、設定8900・デバッグ9400より確実に背面へ固定） -->
+    <!-- 262-1：左下「図鑑」HUDボタン（#hud-layer 内へ配置し、設定8900・デバッグ9400より確実に背面へ固定） -->
     <button id="bestiary-hud-btn" class="hidden" type="button" title="生物図鑑を開く（討伐数・ステータス・ドロップ率）">
       <span>図鑑</span>
       <span id="bestiary-hud-count" class="bestiary-hud-count">0/0</span>
     </button>
 
-    <!-- 左下：アイテム（ビルド＆合成）画面へ飛ぶアイコンボタン -->
-    <button id="bag-hud-btn"  class="glass" type="button" title="アイテム・ビルド・合成を開く [Tab]">
-      <span class="bag-btn-icon">🎒</span>
+    <!-- 左下：アイテム（ビルド＆合成）画面へ飛ぶボタン -->
+    <button id="bag-hud-btn" class="glass" type="button" title="アイテム・ビルド・合成を開く [Tab]">
       <span class="bag-btn-label">装備[Tab]</span>
       <span id="hud-bag-badge" class="bag-count-pill">0</span>
     </button>
 
-    <!-- 左下：スキルツリー画面へ飛ぶアイコンボタン（未振分SPバッジ付き） -->
+    <!-- 左下：スキルツリー画面へ飛ぶボタン（未振分SPバッジ付き） -->
     <button id="skill-panel" class="glass" type="button" title="スキルツリーを開く [T]">
-      <span class="skill-btn-icon">🌳</span>
       <span class="skill-btn-label">スキル[T]</span>
       <span id="hud-sp-pill" class="sp-pill">SP: 0</span>
     </button>
 
-    <!-- 162：左下「スキル」ボタンのすぐ下に配置する「🎭 役職」アイコンボタン -->
+    <!-- 162：左下「スキル」ボタンのすぐ下に配置する「役職」ボタン -->
     <button id="role-panel-btn" class="hidden" type="button" title="役職ツリーを開く">
-      <span>🎭 役職</span>
+      <span>役職</span>
       <span id="role-btn-pt-badge" class="role-btn-pt-badge zero">0 Pt</span>
     </button>
 
@@ -14835,7 +15124,7 @@
         atk,
         dmg: atk,
         locked: true,
-        desc: '裏ボス「アルファ」を撃破した証。ユニーク武器の10倍の攻撃力を誇り、装備中は [5]瞬間移動・[6]直接攻撃 を通常プレイでも発動可能。',
+        desc: '裏ボス「アルファ」を撃破した証。装備中は[5]瞬間移動・[6]直接攻撃 を通常プレイでも発動可能。',
         _atkRebalanceVer: WEAPON_ATK_REBALANCE_VERSION
       };
     }
@@ -15068,7 +15357,7 @@
         desc: '全パーツ中最重の重錨。低速時は威力低下するが、高速スイング・右クリック解放時は超火力＆甲羅破壊力UP！高レアで着弾重力パルス発生。'
       },
       hook: {
-        id: 'hook', name: 'グラップルフック', en: 'Grapple Hook', icon: '🪝',
+        id: 'hook', name: 'フック', en: 'Grapple Hook', icon: '🪝',
         mass: 1.15, radius: 16, baseDmg: 14, knockback: -1.35, color: '#f59e0b', weightLabel: '軽',
         desc: '通常敵を軌道側へ引き寄せ、ボス命中時は自機が急速接近する間合い制御パーツ。高レアで被ダメ増加デバフ＆接近ガード付与。'
       },
@@ -15096,19 +15385,19 @@
       },
       // ボス専用特殊武器3種（専用レアリティ: BOSS / 重複装備不可 / キー長押し発動）
       boss_ultra: {
-        id: 'boss_ultra', name: '星鎖の審判砲', en: 'Ultra Judgment', icon: '🌠',
+        id: 'boss_ultra', name: 'ランス', en: 'Ultra Judgment', icon: '🌠',
         mass: 2.2, radius: 22, baseDmg: 24, knockback: 1.8, color: '#e879f9', weightLabel: '重',
         isBossWeapon: true, chargeTime: 0.55, skillCd: 10.0,
         desc: '【ボス専用】直接打撃はウルトラ相当。キー長押しで敵の現在位置へ星光レーザー落雷を5回連続で叩き込む！スキル威力はプレイヤーLvに比例して大幅上昇。'
       },
       boss_unique: {
-        id: 'boss_unique', name: '終焉の空間鎖', en: 'Unique Rift', icon: '🌌',
+        id: 'boss_unique', name: 'オーバードライブ', en: 'Unique Rift', icon: '🌌',
         mass: 2.0, radius: 22, baseDmg: 24, knockback: 2.0, color: '#fef08a', weightLabel: '重',
         isBossWeapon: true, chargeTime: 0.45, skillCd: 8.0,
         desc: '【ボス専用】直接打撃はウルトラ相当。キー長押し発動で基礎火力10倍＆5回連続の瞬間ワープ＆着地衝撃波！スキル威力はプレイヤーLvに比例して大幅上昇。'
       },
       boss_impossible: {
-        id: 'boss_impossible', name: '深淵のオセロ鎖', en: 'Impossible Board', icon: '🏁',
+        id: 'boss_impossible', name: 'アポカリプス', en: 'Impossible Board', icon: '🏁',
         mass: 2.4, radius: 23, baseDmg: 24, knockback: 2.0, color: '#ef4444', weightLabel: '重',
         isBossWeapon: true, chargeTime: 0.65, skillCd: 15.0,
         desc: '【ボス専用】直接打撃はウルトラ相当。キー長押しで周囲〜広範囲に黒→白の2段階交互爆発オセロ盤面を展開！スキル威力はプレイヤーLvに比例して大幅上昇。'
@@ -15117,7 +15406,7 @@
         id: 'gleipnir', name: 'グレイプニル', en: 'Gleipnir', icon: '✨',
         mass: 2.2, radius: 24, baseDmg: 20000, knockback: 2.4, color: '#fef9c3', weightLabel: '神',
         isGleipnir: true,
-        desc: '裏ボス「アルファ」を撃破した証。攻撃力20,000を誇り、装備中は [5]瞬間移動・[6]直接攻撃 を通常プレイでも発動可能。'
+        desc: '裏ボス「アルファ」を撃破した証。装備中は[5]瞬間移動・[6]直接攻撃 を通常プレイでも発動可能。'
       },
       magic_book: {
         id: 'magic_book', name: '魔法書', en: 'Magic Book', icon: '📘',
@@ -15319,7 +15608,7 @@
       const item = (def && def.isBossWeapon)
         ? { uid: uidCounter++, type: typeId, rarity: BOSS_RARITY_ID }
         : { uid: uidCounter++, type: typeId, rarity: Math.max(0, Math.min(MAX_RARITY, rarity)) };
-      return applyWeaponAtkRebalanceToItem(item);
+      return (typeof migrateSingleItemNameAndDesc === 'function') ? migrateSingleItemNameAndDesc(applyWeaponAtkRebalanceToItem(item)) : applyWeaponAtkRebalanceToItem(item);
     }
 
     // 鎖全体にボス専用武器がすでに装備されているか判定（重複装備防止用）
@@ -21083,13 +21372,13 @@
         ];
       }
 
-      // 269-3：スペシャル（rarity === 9）の通常敵（高レアリティパーツが落ちやすい専用テーブル）
+      // 271-1：スペシャル（rarity === 9）の通常敵（ウルトラ 2.0%・ユニーク 0.001%・二重乗算防止）
       if (!isBoss && er === SPECIAL_RARITY_ID) {
         return [
-          { rarity: 5, prob: 0.650 },
-          { rarity: 6, prob: 0.300 },
-          { rarity: 7, prob: 0.045 },
-          { rarity: 8, prob: 0.005 }
+          { rarity: 5, prob: 0.67999 }, // スーパー 67.999%
+          { rarity: 6, prob: 0.30000 }, // ミシック 30.0%
+          { rarity: 7, prob: 0.02000 }, // ウルトラ  2.0%
+          { rarity: 8, prob: 0.00001 }  // ユニーク  0.001%
         ];
       }
 
@@ -23700,7 +23989,7 @@
     }
 
     // ==================== 235-3: ウルトラ以上の通常敵：最大体力（maxHp / 初期hp）を 2倍 に引き上げ ====================
-    const ULTRA_PLUS_NORMAL_MOB_HP_MULT = 2.0;
+    const ULTRA_PLUS_NORMAL_MOB_HP_MULT = 4.0;
 
     function applyUltraPlusNormalEnemyHp2x(enemy) {
       if (!enemy || enemy._ultraPlusHp2xApplied) return;
@@ -24793,6 +25082,9 @@
     function explodeBomb(bombNode) {
       const p = game.player;
       bombNode.bombCd = bombNode.bombMaxCd;
+      if (typeof markBombPartExplodedCooldown === 'function') {
+        markBombPartExplodedCooldown(bombNode.part, bombNode, bombNode.bombMaxCd);
+      }
 
       const bTier = getWeaponEvoTier(bombNode.part.rarity);
       const bRangeMult = [1.0, 1.15, 1.30, 1.45][bTier] || 1.0;
@@ -35390,7 +35682,7 @@
         }
         // インポッシブル専用ボス武器を確定ドロップ
         spawnPartDrop(enemy.x, enemy.y - 36, BOSS_RARITY_ID, 'boss_impossible');
-        addFloatText(enemy.x, enemy.y - 118, '🏁 【確定ドロップ】深淵のオセロ鎖!!', '#ef4444', 22);
+        addFloatText(enemy.x, enemy.y - 118, '🏁 【確定ドロップ】アポカリプス!!', '#ef4444', 22);
         // 最後の足掻き終了後の豪華な撃破演出＋余韻タイム（カウントダウンピルは非表示）
         spawnShockwave(enemy.x, enemy.y, 560, '#ef4444', 12);
         spawnShockwave(enemy.x, enemy.y, 420, '#fef08a', 8);
@@ -35434,7 +35726,7 @@
         // ごく稀にユニーク専用武器をドロップ (0.01%)
         if (Math.random() < 0.0001) {
           spawnPartDrop(enemy.x, enemy.y - 36, BOSS_RARITY_ID, 'boss_unique');
-          addFloatText(enemy.x, enemy.y - 76, '🌌 【超希少】終焉の空間鎖ドロップ!!', '#fef08a', 21);
+          addFloatText(enemy.x, enemy.y - 76, '🌌 【超希少】オーバードライブドロップ!!', '#fef08a', 21);
         }
         if (shouldStartSuperBossAfterglow(enemy)) {
           startSuperBossVictoryAfterglow('uniqueboss');
@@ -35469,7 +35761,7 @@
         // ごく稀にウルトラ専用武器をドロップ (0.01%)
         if (Math.random() < 0.0001) {
           spawnPartDrop(enemy.x, enemy.y - 36, BOSS_RARITY_ID, 'boss_ultra');
-          addFloatText(enemy.x, enemy.y - 72, '🌠 【超希少】星鎖の審判砲ドロップ!!', '#e879f9', 21);
+          addFloatText(enemy.x, enemy.y - 72, '🌠 【超希少】ランスドロップ!!', '#e879f9', 21);
         }
       } else if (enemy.type === 'boss') {
         game.stats.bossKills += 1;
@@ -35515,7 +35807,8 @@
           spawnPartDrop(
             enemy.x + Math.cos(wa) * 34,
             enemy.y + Math.sin(wa) * 34,
-            rollDropRarityFromEnemy(er, { isBoss: false, speciesId: 'wraith' })
+            rollDropRarityFromEnemy(er, { isBoss: false, speciesId: 'wraith' }),
+            rollItemIdFromEnemySpeciesTable(enemy)
           );
         }
       } else {
@@ -35557,16 +35850,19 @@
             );
           }
         } else {
-          // 268-4 & 269-3：敵種別ごとの適正ドロップテーブルで抽選（スペシャル通常敵は20倍抽選）
+          // 271-1：スペシャル通常敵は抽選回数のみ20倍にし、1個ごとのレアリティ確率へ倍率を二重乗算しない
           const isSpecKill = isSpecialRarityNormalMob(enemy);
           const rollTimes = isSpecKill ? SPECIAL_VS_UNIQUE_REWARD_MULT : 1;
           const sidDrop = normalizeEnemyDropSpeciesId(enemy);
+          const exDropMult = (typeof getExStageDropRateMultiplier === 'function')
+            ? getExStageDropRateMultiplier(game.stage)
+            : 1.0;
           const baseChance = (enemy.type === 'shell' && !enemy.armored)
             ? 1.0
-            : (getBaseEquipDropChancePctForSpecies(sidDrop, isSpecKill ? 8 : er) / 100);
+            : Math.min(1.0, (getBaseEquipDropChancePctForSpecies(sidDrop, isSpecKill ? 8 : er) / 100) * exDropMult);
           for (let dRoll = 0; dRoll < rollTimes; dRoll++) {
             if (Math.random() < baseChance) {
-              const curDropRar = rollDropRarityFromEnemy(er, { isBoss: false, speciesId: sidDrop });
+              const curDropRar = rollDropRarityFromEnemy(er, { isBoss: false, speciesId: sidDrop, sameRarityBonus: 0 });
               const pickedId = rollItemIdFromEnemySpeciesTable(enemy);
               const sAng = Math.random() * Math.PI * 2;
               const sDist = isSpecKill ? (16 + Math.random() * 68) : 0;
@@ -38898,7 +39194,7 @@
             <div class="magic-bag-item-card" draggable="true" data-magic-bag-idx="${firstIdx}" style="border-color:${rarObj.color}">
               <div class="magic-bag-item-head">
                 <div style="font-size:11.5px;font-weight:900;color:${rarObj.color};min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-                  ${dispIcon} ${rarObj.jp ? `[${rarObj.jp}] ` : ''}${dispName}${dbgBadge}
+                  ${getUnifiedGearIconImgHtml(item, item.rarity, dispName)}${rarObj.jp ? `[${rarObj.jp}] ` : ''}${dispName}${dbgBadge}
                 </div>
                 ${countBadge}
               </div>
@@ -39030,7 +39326,7 @@
                   })();
               return `
                 <div class="magic-orb-circle-slot is-equipped" data-orb-tier="${spec.key}" data-orb-idx="${idx}" style="border-color:${rarObj.color};box-shadow:0 0 12px ${rarObj.color}66" title="${tipTxt}">
-                  <span class="magic-orb-circle-icon" style="color:${rarObj.color}">${icon}</span>
+                  <span class="magic-orb-circle-icon" style="color:${rarObj.color}">${getUnifiedGearIconImgHtml(it, it.rarity, subLbl)}</span>
                   <span class="magic-orb-circle-sub" style="color:${rarObj.color}">${subLbl}</span>
                 </div>
               `;
@@ -41916,8 +42212,9 @@
           ? (isGod
               ? '⚡完全無敵(0ダメ) ｜ 溜めなし最大 ｜ MP1/30 ｜ 召喚2倍 ｜ 速度+50%'
               : '🛡️被ダメ-50% ｜ 溜めなし最大 ｜ MP1/30 ｜ 召喚2倍 ｜ 速度+50%')
-          : '✨溜めなし常に最大威力 ｜ MP1/50 ｜ 威力2倍 ｜ 速度+50% ｜ 被ダメ-50%';
+          : '溜めなし常に最大威力 ｜ MP1/50 ｜ 威力2倍 ｜ 速度+50% ｜ 被ダメ-50%';
       }
+      if (typeof sanitizeTopLeftHudNoEmojiKeepSystemButtons === 'function') sanitizeTopLeftHudNoEmojiKeepSystemButtons();
     }
 
     // ==================== 225-4: 秘伝発動中 白銀・純白の豪華オーラエフェクト（マルチ同期対応） ====================
@@ -50616,8 +50913,7 @@
         if (!txt || txt.length > 48) continue;
 
         if (/召喚モード/.test(txt)) {
-          el.classList.add('hud-summon-mode-pill');
-          topLeftRoot.appendChild(el);
+          el.classList.add('hud-footer-mode-removed');
         } else if (/残敵.*余\s*\d+体|残敵\s*\d+/.test(txt) && !el.closest('#ui-top-center-stack')) {
           el.classList.add('hud-remain-stable-row');
           const firstRow = topLeftRoot.children[0] || null;
@@ -50630,9 +50926,8 @@
         document.getElementById('hud-summon-mode') ||
         document.getElementById('necro-summon-mode-pill') ||
         document.querySelector('.hud-summon-mode-pill');
-      if (summonModeEl && !topLeftRoot.contains(summonModeEl)) {
-        summonModeEl.classList.add('hud-summon-mode-pill');
-        topLeftRoot.appendChild(summonModeEl);
+      if (summonModeEl) {
+        summonModeEl.classList.add('hud-footer-mode-removed');
       }
 
       if (typeof mountSecretMagicHudBarUnderUlt === 'function') {
@@ -51357,13 +51652,13 @@
     function formatActualItemAttackLabel(item, p = game.player) {
       if (!item || typeof item !== 'object') return '';
       if (isZeroAttackMagicEquipItem(item)) {
-        return '⚔️ 攻撃力: 0';
+        return '攻撃力: 0';
       }
       if (isGleipnirEquipItemStrict(item)) {
-        return `⚔️ 攻撃力: ${GLEIPNIR_FIXED_ATK.toLocaleString()}`;
+        return `攻撃力: ${GLEIPNIR_FIXED_ATK.toLocaleString()}`;
       }
       const actualPow = calcActualDisplayPowerForItem(item, p);
-      return actualPow > 0 ? `⚔️ 攻撃力: ${actualPow.toLocaleString()}` : '';
+      return actualPow > 0 ? `攻撃力: ${actualPow.toLocaleString()}` : '';
     }
 
     const BESTIARY_STORAGE_KEY = 'tether_io_bestiary_kills_v1';
@@ -51626,20 +51921,20 @@
       const drops = [];
 
       if (species.id === 'ultraboss') {
-        drops.push({ icon: '🌠', name: '[BOSS] 星鎖の審判砲', color: '#e879f9', rate: 0.01 });
+        drops.push({ icon: '🌠', name: '[BOSS] ランス', color: '#e879f9', rate: 0.01 });
         drops.push({ icon: '⚔️', name: '[ミシック〜レジェンダリー] 各種装備', color: '#f43f5e', rate: 100.0 });
         drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: ELIXIR_DROP_RATE_PERCENT });
         return drops;
       }
       if (species.id === 'uniqueboss') {
-        drops.push({ icon: '🌌', name: '[BOSS] 終焉の空間鎖', color: '#fef08a', rate: 0.01 });
+        drops.push({ icon: '🌌', name: '[BOSS] オーバードライブ', color: '#fef08a', rate: 0.01 });
         drops.push({ icon: '⚡', name: '[ウルトラ] 稀少装備枠', color: '#e879f9', rate: 18.0 });
         drops.push({ icon: '⚔️', name: '[ミシック〜スーパー] 大量装備', color: '#f43f5e', rate: 100.0 });
         drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: ELIXIR_DROP_RATE_PERCENT });
         return drops;
       }
       if (species.id === 'impossibleboss') {
-        drops.push({ icon: '🏁', name: '[BOSS] 深淵のオセロ鎖', color: '#ef4444', rate: 100.0 });
+        drops.push({ icon: '🏁', name: '[BOSS] アポカリプス', color: '#ef4444', rate: 100.0 });
         drops.push({ icon: '🟣', name: '[ウルトラ] 武器×50＋大量装備', color: '#e879f9', rate: 100.0 });
         drops.push({ icon: '🧪', name: 'エリクサー', color: '#4ade80', rate: ELIXIR_DROP_RATE_PERCENT });
         return drops;
@@ -52090,7 +52385,7 @@
           }
         }
         if (rarityId >= 7 && species.id !== 'wraith') {
-          actualHp *= (typeof ULTRA_PLUS_NORMAL_MOB_HP_MULT === 'number' ? ULTRA_PLUS_NORMAL_MOB_HP_MULT : 2.0);
+          actualHp *= (typeof ULTRA_PLUS_NORMAL_MOB_HP_MULT === 'number' ? ULTRA_PLUS_NORMAL_MOB_HP_MULT : 4.0);
         }
         actualHp = Math.max(1, Math.round(actualHp * coopHpMult));
         actualAtk = Math.max(1, Math.round(actualAtk));
@@ -52106,12 +52401,18 @@
     }
 
     // ==================== 264-1, 3, 4, 5, 6. 生物図鑑：確率フォーマット・ボス武器秘匿・無色ドロップチップ ====================
+    // 271-2：微小確率（0.01% / 0.001%等）を丸めずに有効桁数で表示する確率フォーマッタ
     function formatBestiaryPercent(pct) {
       const n = Math.max(0, Number(pct) || 0);
-      if (n > 0 && n < 0.1) {
-        return `${n.toFixed(2)}%`;
+      if (n === 0) return '0.0%';
+      const trimmed = n.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+      if (n < 0.1) {
+        return `${trimmed}%`;
       }
-      return `${n.toFixed(1)}%`;
+      if (!trimmed.includes('.')) {
+        return `${trimmed}.0%`;
+      }
+      return `${trimmed}%`;
     }
 
     function getBestiaryRarityMeta(rarityId) {
@@ -52160,17 +52461,28 @@
       }
     })();
 
-    // ==================== 268-4. 敵種別ごとの専用適正ドロップテーブル（実抽選 ＆ 生物図鑑 100%連動） ====================
+    // ==================== 274-2 & 3. 敵種別ごとの専用適正ドロップテーブル（通常敵魔導廃止・魔法書クラフト限定・残像刃ポーカー限定3%） ====================
     const ITEM_DISPLAY_NAME_FALLBACK_MAP = {
       mace:           '鉄球',
+      flail:          '鉄球',
       saw:            '丸ノコ',
       thruster:       'スラスター',
       bomb:           '爆弾',
       magnet:         'マグネット',
       spring:         'スプリング',
       splitter:       '分岐リング',
+      branch:         '分岐リング',
       shield:         'リフレクター',
+      reflector:      'リフレクター',
       phantom_blade:  '残像刃',
+      fang:           'リーチファング',
+      leech_fang:     'リーチファング',
+      frost:          'フロストコア',
+      frost_core:     'フロストコア',
+      tesla:          'テスラコイル',
+      tesla_coil:     'テスラコイル',
+      anchor:         'ヘビーアンカー',
+      heavy_anchor:   'ヘビーアンカー',
       mana_orb:       'マナオーブ',
       magic_book:     '魔法書',
       grimoire:       'グリモア',
@@ -52179,41 +52491,41 @@
       elixir:         'エリクサー'
     };
 
+    const POKER_PHANTOM_BLADE_DROP_CHANCE = 0.03;
+    const POKER_PHANTOM_BLADE_DROP_RATE_PCT = 3.0;
+
     const ENEMY_SPECIES_DROP_TABLES = {
       swarm: [
-        { id: 'thruster',      weight: 42 },
-        { id: 'spring',        weight: 42 },
-        { id: 'phantom_blade', weight: 16 }
+        { id: 'thruster',      weight: 50 },
+        { id: 'spring',        weight: 50 }
       ],
       shell: [
-        { id: 'mace',          weight: 40 },
-        { id: 'shield',        weight: 35 },
-        { id: 'magnet',        weight: 25 }
+        { id: 'mace',          weight: 34 },
+        { id: 'anchor',        weight: 34 },
+        { id: 'shield',        weight: 32 }
       ],
       sniper: [
-        { id: 'splitter',      weight: 46 },
-        { id: 'mana_orb',      weight: 34 },
-        { id: 'magic_book',    weight: 20 }
+        { id: 'splitter',      weight: 55 },
+        { id: 'shield',        weight: 45 }
       ],
       leech: [
-        { id: 'magnet',        weight: 40 },
-        { id: 'bomb',          weight: 35 },
-        { id: 'spring',        weight: 25 }
+        { id: 'fang',          weight: 40 },
+        { id: 'magnet',        weight: 35 },
+        { id: 'bomb',          weight: 25 }
       ],
       spark: [
-        { id: 'thruster',      weight: 40 },
-        { id: 'phantom_blade', weight: 30 },
-        { id: 'mana_orb',      weight: 30 }
+        { id: 'tesla',         weight: 55 },
+        { id: 'thruster',      weight: 45 }
       ],
       cryo: [
-        { id: 'mace',          weight: 38 },
-        { id: 'shield',        weight: 34 },
-        { id: 'bomb',          weight: 28 }
+        { id: 'frost',         weight: 45 },
+        { id: 'anchor',        weight: 30 },
+        { id: 'shield',        weight: 25 }
       ],
       wraith: [
-        { id: 'phantom_blade', weight: 40 },
-        { id: 'saw',           weight: 35 },
-        { id: 'splitter',      weight: 25 }
+        { id: 'phantom_blade', weight: 1, fixedRatePct: POKER_PHANTOM_BLADE_DROP_RATE_PCT },
+        { id: 'saw',           weight: 55 },
+        { id: 'splitter',      weight: 45 }
       ],
       midboss: [
         { id: 'mace',          weight: 22 },
@@ -52223,31 +52535,28 @@
         { id: 'mana_orb',      weight: 18 }
       ],
       boss: [
-        { id: 'saw',           weight: 20 },
-        { id: 'thruster',      weight: 18 },
-        { id: 'bomb',          weight: 18 },
-        { id: 'splitter',      weight: 16 },
-        { id: 'mana_orb',      weight: 16 },
-        { id: 'magic_book',    weight: 12 }
+        { id: 'saw',           weight: 22 },
+        { id: 'thruster',      weight: 20 },
+        { id: 'bomb',          weight: 20 },
+        { id: 'splitter',      weight: 19 },
+        { id: 'mana_orb',      weight: 19 }
       ],
       ultraboss: [
-        { id: 'saw',           weight: 22 },
-        { id: 'shield',        weight: 20 },
-        { id: 'phantom_blade', weight: 18 },
-        { id: 'mana_orb',      weight: 22 },
-        { id: 'grimoire',      weight: 18 }
+        { id: 'saw',           weight: 26 },
+        { id: 'shield',        weight: 24 },
+        { id: 'anchor',        weight: 24 },
+        { id: 'mana_orb',      weight: 26 }
       ],
       uniqueboss: [
-        { id: 'phantom_blade', weight: 22 },
-        { id: 'splitter',      weight: 18 },
-        { id: 'shield',        weight: 18 },
-        { id: 'mana_orb',      weight: 22 },
-        { id: 'grimoire',      weight: 20 }
+        { id: 'splitter',      weight: 26 },
+        { id: 'shield',        weight: 24 },
+        { id: 'tesla',         weight: 24 },
+        { id: 'mana_orb',      weight: 26 }
       ],
       impossibleboss: [
         { id: 'gleipnir',       weight: 10, fixedRatePct: 10.0 },
-        { id: 'mana_orb',       weight: 45 },
-        { id: 'abyss_grimoire', weight: 45 }
+        { id: 'mana_orb',       weight: 50 },
+        { id: 'abyss_grimoire', weight: 50 }
       ],
       alpha_true_boss: [
         { id: 'gleipnir',       weight: 100, fixedRatePct: 100.0 },
@@ -52304,7 +52613,18 @@
     }
 
     function rollItemIdFromEnemySpeciesTable(enemyOrSpeciesId) {
-      const table = getDropTableForEnemySpecies(enemyOrSpeciesId).filter(e => e.fixedRatePct === null);
+      const sid = normalizeEnemyDropSpeciesId(enemyOrSpeciesId);
+      const isBossSpecies = (
+        sid === 'midboss' || sid === 'boss' || sid === 'ultraboss' ||
+        sid === 'uniqueboss' || sid === 'impossibleboss' || sid === 'alpha_true_boss'
+      );
+      const table = getDropTableForEnemySpecies(sid).filter(e => {
+        if (e.fixedRatePct !== null) return false;
+        if (e.id === 'magic_book') return false;
+        if (!isBossSpecies && e.id === 'mana_orb') return false;
+        if (e.id === 'phantom_blade') return false;
+        return true;
+      });
       if (table.length === 0) return 'mace';
       const totalW = table.reduce((sum, e) => sum + e.weight, 0);
       let r = Math.random() * totalW;
@@ -52348,7 +52668,7 @@
 
       const rarityProbs = dist.map(d => ({
         rarity: d.rarity,
-        probPct: +(d.prob * 100).toFixed(4)
+        probPct: Number((d.prob * 100).toFixed(6))
       }));
 
       const baseEquipDropPct = getBaseEquipDropChancePctForSpecies(sid, rarityId);
@@ -54642,7 +54962,7 @@
           // 260-3：浮遊オーブから発射される弾の生存時間を 2.0秒（2000ms）に統一
           const life = MAGIC_ORB_BULLET_LIFETIME_SEC;
           const isCoopNow = (typeof isCoopActive === 'function' && isCoopActive());
-          const orbShotClassMult = isNecroOrbMode ? NECRO_ORB_SHOT_DMG_MULT : 1.0;
+          const orbShotClassMult = getClassManaOrbShotDamageMultiplier(p);
           let syncedBoltsThisFrame = 0;
 
           for (let i = 0; i < orbCount; i++) {
@@ -54804,14 +55124,18 @@
           const rOrb = Math.round(Number(orbs[i].orbitRadius) || 0);
           if (rOrb <= 0 || drawnRadii.has(rOrb)) continue;
           drawnRadii.add(rOrb);
-          ctx.strokeStyle = orbs[i].tier === 3
-            ? 'rgba(244, 63, 94, 0.22)'
-            : (orbs[i].tier === 2 ? 'rgba(168, 85, 247, 0.22)' : 'rgba(56, 189, 248, 0.24)');
-          ctx.lineWidth = 1.4;
-          ctx.setLineDash([8, 8]);
-          ctx.beginPath();
-          ctx.arc(0, 0, rOrb, 0, Math.PI * 2);
-          ctx.stroke();
+          if (isVectorFlatVisualThemeActive()) {
+            drawThemedOrbitRing(ctx, 0, 0, rOrb);
+          } else {
+            ctx.strokeStyle = orbs[i].tier === 3
+              ? 'rgba(244, 63, 94, 0.22)'
+              : (orbs[i].tier === 2 ? 'rgba(168, 85, 247, 0.22)' : 'rgba(56, 189, 248, 0.24)');
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([8, 8]);
+            ctx.beginPath();
+            ctx.arc(0, 0, rOrb, 0, Math.PI * 2);
+            ctx.stroke();
+          }
         }
         ctx.setLineDash([]);
         ctx.restore();
@@ -54826,28 +55150,18 @@
 
           ctx.save();
           ctx.translate(orb.x, orb.y);
-          if (!lightMode && typeof drawGlowCircle === 'function') {
-            if (useNecroGreen) {
-              drawGlowCircle(0, 0, r * 2.55, '#10b981', orb.rarity >= 7 ? 0.50 : 0.36);
-              drawGlowCircle(0, 0, r * 1.55, rarityCol, orb.rarity >= 7 ? 0.42 : 0.24);
-            } else {
-              drawGlowCircle(0, 0, r * 2.25, rarityCol, orb.rarity >= 7 ? 0.48 : 0.34);
-            }
-          }
-          ctx.fillStyle = lightMode
-            ? 'transparent'
-            : (useNecroGreen ? '#064e3b' : '#0f172a');
-          ctx.strokeStyle = rarityCol;
-          ctx.lineWidth = orb.rarity >= 8 ? 3.2 : 2.4;
-          ctx.beginPath();
-          ctx.arc(0, 0, r, 0, Math.PI * 2);
-          if (!lightMode) ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = useNecroGreen ? '#6ee7b7' : '#ffffff';
-          ctx.beginPath();
-          ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
-          ctx.fill();
+          const orbEquipItem = orb.weapon || { type: orb.isBossWpn ? (orb.weaponType || 'boss_punisher') : 'mana_orb', rarity: orb.rarity, color: rarityCol };
+          drawThemedOrbCircle(
+            ctx,
+            0,
+            0,
+            r,
+            useNecroGreen ? '#10b981' : rarityCol,
+            useNecroGreen ? '#6ee7b7' : '#ffffff',
+            orb.rarity,
+            lightMode,
+            orbEquipItem
+          );
           ctx.restore();
         }
       }
@@ -55138,16 +55452,21 @@
 
     // 260-2：ウルトラ以上パーティクルをすべて丸型（円形発光ドット）に統一
     function getUltraGearSparklePalette(item) {
-      const t = String((item && (item.type || item.partType)) || '').toLowerCase();
+      const key = (typeof normalizeUnifiedGearVectorKey === 'function')
+        ? normalizeUnifiedGearVectorKey(item)
+        : String((item && (item.type || item.partType)) || '').toLowerCase();
       const rar = Math.floor(Number(item && item.rarity) || 7);
 
-      if (t === 'gleipnir' || (item && item.isGleipnir) || (typeof isGleipnirItem === 'function' && isGleipnirItem(item))) {
-        return { main: '#fef9c3', sub: '#ffffff' };
+      if (key === 'gleipnir' || (item && item.isGleipnir) || (typeof isGleipnirItem === 'function' && isGleipnirItem(item))) {
+        const roll = Math.random();
+        if (roll < 0.34) return { main: '#f8fafc', sub: '#ffffff' };
+        if (roll < 0.67) return { main: '#fbbf24', sub: '#fef08a' };
+        return { main: '#38bdf8', sub: '#bae6fd' };
       }
-      if (t === 'boss_impossible' || rar >= 9) {
+      if (key === 'boss_impossible' || rar >= 9) {
         return { main: '#ef4444', sub: '#fef08a' };
       }
-      if (rar === 8 || t === 'boss_end' || t === 'boss_unique') {
+      if (rar === 8 || key === 'boss_end') {
         return { main: '#facc15', sub: '#fef9c3' };
       }
       return { main: '#e879f9', sub: '#f5d0fe' };
@@ -55237,105 +55556,17 @@
 
     function drawFloatingGrimoireVisual(targetCtx, x, y, bookMeta, elapsedSec = 0, lightMode = false, tilt = 0) {
       if (!targetCtx || !bookMeta) return;
-
-      const t = Number(elapsedSec) || 0;
-      const sc = Number(bookMeta.scale) || 1.0;
-      const w = 22 * sc;
-      const h = 16 * sc;
-
-      targetCtx.save();
-      targetCtx.translate(x, y);
-      targetCtx.rotate(tilt);
-
-      const customImg = CUSTOM_GRIMOIRE_SVG_IMAGES[bookMeta.type];
-      if (customImg && customImg.complete && customImg.naturalWidth > 0) {
-        if (!lightMode) {
-          targetCtx.save();
-          targetCtx.globalAlpha = 0.35;
-          targetCtx.fillStyle = bookMeta.glowColor;
-          targetCtx.beginPath();
-          targetCtx.arc(0, 0, Math.max(w, h) * 0.85, 0, Math.PI * 2);
-          targetCtx.fill();
-          targetCtx.restore();
-        }
-        targetCtx.drawImage(customImg, -w * 0.75, -h * 0.75, w * 1.5, h * 1.5);
-        targetCtx.restore();
-        return;
-      }
-
-      if (!lightMode) {
-        const pulse = 0.88 + Math.sin(t * 4.2) * 0.12;
-        const gGrad = targetCtx.createRadialGradient(0, 0, 2, 0, 0, w * 1.18 * pulse);
-        gGrad.addColorStop(0, `${bookMeta.glowColor}88`);
-        gGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        targetCtx.fillStyle = gGrad;
-        targetCtx.beginPath();
-        targetCtx.arc(0, 0, w * 1.18 * pulse, 0, Math.PI * 2);
-        targetCtx.fill();
-      }
-
-      targetCtx.fillStyle = bookMeta.coverColor;
-      targetCtx.strokeStyle = bookMeta.trimColor;
-      targetCtx.lineWidth = lightMode ? 1.5 : 1.9;
-
-      targetCtx.beginPath();
-      targetCtx.moveTo(-1, -h * 0.45);
-      targetCtx.lineTo(-w * 0.56, -h * 0.56);
-      targetCtx.lineTo(-w * 0.52, h * 0.46);
-      targetCtx.lineTo(-1, h * 0.54);
-      targetCtx.closePath();
-      targetCtx.fill();
-      targetCtx.stroke();
-
-      targetCtx.beginPath();
-      targetCtx.moveTo(1, -h * 0.45);
-      targetCtx.lineTo(w * 0.56, -h * 0.56);
-      targetCtx.lineTo(w * 0.52, h * 0.46);
-      targetCtx.lineTo(1, h * 0.54);
-      targetCtx.closePath();
-      targetCtx.fill();
-      targetCtx.stroke();
-
-      targetCtx.fillStyle = bookMeta.pageColor;
-      targetCtx.beginPath();
-      targetCtx.moveTo(-1.2, -h * 0.36);
-      targetCtx.lineTo(-w * 0.44, -h * 0.44);
-      targetCtx.lineTo(-w * 0.41, h * 0.34);
-      targetCtx.lineTo(-1.2, h * 0.42);
-      targetCtx.closePath();
-      targetCtx.fill();
-
-      targetCtx.beginPath();
-      targetCtx.moveTo(1.2, -h * 0.36);
-      targetCtx.lineTo(w * 0.44, -h * 0.44);
-      targetCtx.lineTo(w * 0.41, h * 0.34);
-      targetCtx.lineTo(1.2, h * 0.42);
-      targetCtx.closePath();
-      targetCtx.fill();
-
-      targetCtx.strokeStyle = bookMeta.spineColor;
-      targetCtx.lineWidth = 2.0;
-      targetCtx.beginPath();
-      targetCtx.moveTo(0, -h * 0.48);
-      targetCtx.lineTo(0, h * 0.56);
-      targetCtx.stroke();
-
-      targetCtx.fillStyle = bookMeta.sigilColor;
-      targetCtx.beginPath();
-      targetCtx.arc(0, 0, 2.6 * sc, 0, Math.PI * 2);
-      targetCtx.fill();
-
-      if (!lightMode && bookMeta.rarity >= 8) {
-        targetCtx.strokeStyle = `${bookMeta.trimColor}99`;
-        targetCtx.lineWidth = 1.2;
-        targetCtx.setLineDash([4, 4]);
-        targetCtx.beginPath();
-        targetCtx.arc(0, 0, w * 0.78, t * 2.2, t * 2.2 + Math.PI * 2);
-        targetCtx.stroke();
-        targetCtx.setLineDash([]);
-      }
-
-      targetCtx.restore();
+      const r = 16 * (Number(bookMeta.scale) || 1.0);
+      const gearKey = (bookMeta.type === 'abyss_grimoire' || Number(bookMeta.rarity) >= 8)
+        ? 'abyss_grimoire'
+        : 'book';
+      drawUnifiedGearWithRarityLayer(targetCtx, gearKey, x, y, r, {
+        rarity: bookMeta.rarity,
+        color: bookMeta.glowColor || bookMeta.trimColor,
+        rotation: tilt,
+        elapsed: elapsedSec,
+        lightMode
+      });
     }
 
     function syncAndGetLocalFloatingGrimoire(p = game.player) {
@@ -55433,6 +55664,7 @@
         for (let ni = 0; ni < nodes.length; ni++) {
           const nd = nodes[ni];
           if (!nd || nd.kind !== 'part' || !nd.part || !isUltraOrHigherSparkleGear(nd.part)) continue;
+          if (typeof isBombPartCoolingDownNow === 'function' && isBombPartCoolingDownNow(nd.part, nd)) continue;
           const isTip = (ni === nodes.length - 1);
           const rar = Math.floor(Number(nd.part.rarity) || 7);
           const chance = isTip ? 0.65 : (rar >= 8 ? 0.52 : 0.34);
@@ -55456,14 +55688,19 @@
         const alpha = Math.sin(ratio * Math.PI);
         const r = Math.max(0.8, pt.size * (0.55 + ratio * 0.55));
 
-        ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.36));
-        ctx.fillStyle = pt.color;
+        const isCleanLabNow = (typeof isCleanLabThemeActive === 'function') && isCleanLabThemeActive();
+        const dotColor = isCleanLabNow
+          ? getThemeContrastRarityGlowColors(pt.color, -1).ringColor
+          : pt.color;
+
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha * (isCleanLabNow ? 0.48 : 0.36)));
+        ctx.fillStyle = dotColor;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, r * 1.85, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.92));
-        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.94));
+        ctx.fillStyle = dotColor;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
         ctx.fill();
@@ -55861,6 +56098,7 @@
         if (badge.textContent !== nextBadgeTxt) badge.textContent = nextBadgeTxt;
         badge.classList.toggle('zero', availPts <= 0);
       }
+      if (typeof sanitizeBottomLeftHudButtonsNoEmoji === 'function') sanitizeBottomLeftHudButtonsNoEmoji();
 
       if (!game.roleOpen) return;
 
@@ -61540,6 +61778,8 @@
         const activeUnknownHud = getActiveUnknownDespairBoss();
         if (activeUnknownHud) updateUnknownBossHpBannerUI(activeUnknownHud);
       }
+      if (typeof sanitizeBottomLeftHudButtonsNoEmoji === 'function') sanitizeBottomLeftHudButtonsNoEmoji();
+      if (typeof sanitizeTopLeftHudNoEmojiKeepSystemButtons === 'function') sanitizeTopLeftHudNoEmojiKeepSystemButtons();
     }
 
     function renderSkillTreeModal() {
@@ -61651,6 +61891,7 @@
         }
         wrap.appendChild(row);
       }
+      if (typeof sanitizeSkillTreeModalUi === 'function') sanitizeSkillTreeModalUi();
     }
 
 
@@ -62041,7 +62282,7 @@
         : `👑 最高レアリティ（ユニーク）到達！`;
 
       const tt = document.getElementById('part-tooltip');
-      document.getElementById('tt-name').textContent = `${def.icon} ${def.name} (${def.en})`;
+      document.getElementById('tt-name').innerHTML = `${getUnifiedGearIconImgHtml(part, part.rarity, def.name)}${def.name} (${def.en})`;
       const rEl = document.getElementById('tt-rarity');
       rEl.textContent = rarBadgeText;
       rEl.style.display = rarBadgeText ? '' : 'none';
@@ -62320,7 +62561,7 @@
         const rar = RARITIES[part.rarity];
         card.innerHTML = `
           <span class="slot-tag" style="color:${idx === p.maxSlots - 1 ? '#fbbf24' : '#cbd5e1'}">${tagLabel}</span>
-          <span class="slot-icon">${def.icon}</span>
+          <span class="slot-icon">${getUnifiedGearIconImgHtml(part, part.rarity, def.name)}</span>
           <span class="slot-name ${isGleip ? 'item-gleipnir-name' : ''}" style="color:${rar.color}">${def.name}</span>
         `;
         attachHoverEvents(card, part);
@@ -62750,9 +62991,8 @@
             card.className = `slot-card ${isGleip ? 'item-gleipnir-frame' : `rar-${st.rarity}`} ${isSel ? 'slot-selected' : ''}`;
             card.draggable = true;
             card.innerHTML = `
-              <span class="slot-icon">${def.icon}</span>
-              <span class="slot-name ${isGleip ? 'item-gleipnir-name' : ''}" style="color:${rar.color}">${def.name}</span>
-              <span class="slot-qty ${isCraftable ? 'craftable' : ''}">×${st.count}</span>
+              <span class="slot-icon">${getUnifiedGearIconImgHtml(sample, st.rarity, def.name)}</span>
+              ${st.count > 1 ? `<span class="slot-qty ${isCraftable ? 'craftable' : ''}">×${st.count}</span>` : ''}
             `;
             attachHoverEvents(card, sample);
 
@@ -62865,7 +63105,1659 @@
     }
 
     // グロー円をスプライト1回描画へ置換（ctx.save/restore不要）
-    function drawGlowCircle(x, y, radius, color, alpha = 0.24) {
+    // ==================== 270-1, 2, 3, 4. 背景・ビジュアルテーマ定義 ＆ 独立描画ヘルパー ====================
+    const VISUAL_THEME_STORAGE_KEY = 'tether_io_visual_theme_v1';
+    const DEFAULT_VISUAL_THEME_ID = 'dark_neon';
+
+    const VISUAL_THEMES = {
+      dark_neon: {
+        id: 'dark_neon',
+        label: 'ダークネオン（標準）',
+        isVectorFlat: false,
+        useNeonGlow: true,
+        suppressShadowBlur: false,
+        bgFill: '#060a14',
+        bgOuterFill: '#04070f',
+        gridMinorColor: 'rgba(56, 189, 248, 0.08)',
+        gridMajorColor: 'rgba(56, 189, 248, 0.18)',
+        gridMinorWidth: 1.0,
+        gridMajorWidth: 1.4,
+        worldBorderColor: 'rgba(56, 189, 248, 0.55)',
+        worldBorderGlow: 'rgba(56, 189, 248, 0.25)',
+        outlineColor: '',
+        outlineWidth: 2.2,
+        chainOutlineColor: '',
+        chainOutlineExtra: 0,
+        orbitLineColor: 'rgba(148, 163, 184, 0.34)',
+        textStrokeColor: 'rgba(2, 6, 23, 0.92)',
+        textStrokeWidth: 3.2,
+        lightTextFallback: null,
+        playerFill: '#38bdf8',
+        playerStroke: '#e0f2fe',
+        svgOutlineFilter: 'none'
+      },
+      clean_lab: {
+        id: 'clean_lab',
+        label: 'クリーンラボ',
+        isVectorFlat: true,
+        useNeonGlow: false,
+        suppressShadowBlur: true,
+        bgFill: '#F1F5F9',
+        bgOuterFill: '#E8EEF5',
+        gridMinorColor: '#CBD5E1',
+        gridMajorColor: '#94A3B8',
+        gridMinorWidth: 1.0,
+        gridMajorWidth: 1.8,
+        worldBorderColor: '#334155',
+        worldBorderGlow: 'rgba(51, 65, 85, 0.14)',
+        outlineColor: '#1E293B',
+        outlineWidth: 3.0,
+        chainOutlineColor: '#1E293B',
+        chainOutlineExtra: 4.4,
+        orbitLineColor: 'rgba(30, 41, 59, 0.42)',
+        textStrokeColor: '#0F172A',
+        textStrokeWidth: 4.4,
+        lightTextFallback: '#1E293B',
+        playerFill: '#0284C7',
+        playerStroke: '#1E293B',
+        svgOutlineFilter: 'drop-shadow(0 0 1.5px #1E293B)'
+      },
+      matte_slate: {
+        id: 'matte_slate',
+        label: 'マットスレート',
+        isVectorFlat: true,
+        useNeonGlow: false,
+        suppressShadowBlur: true,
+        bgFill: '#1E232D',
+        bgOuterFill: '#242A36',
+        gridMinorColor: '#2E3646',
+        gridMajorColor: '#3B4559',
+        gridMinorWidth: 1.0,
+        gridMajorWidth: 1.7,
+        worldBorderColor: '#64748B',
+        worldBorderGlow: 'rgba(17, 20, 26, 0.35)',
+        outlineColor: '#11141A',
+        outlineWidth: 3.0,
+        chainOutlineColor: '#11141A',
+        chainOutlineExtra: 4.4,
+        orbitLineColor: 'rgba(148, 163, 184, 0.36)',
+        textStrokeColor: '#090B0F',
+        textStrokeWidth: 4.4,
+        lightTextFallback: null,
+        playerFill: '#38BDF8',
+        playerStroke: '#11141A',
+        svgOutlineFilter: 'drop-shadow(0 0 1.5px #11141A)'
+      }
+    };
+
+    let activeVisualThemeId = DEFAULT_VISUAL_THEME_ID;
+
+    function normalizeVisualThemeId(rawId) {
+      const id = String(rawId || '').trim();
+      return Object.prototype.hasOwnProperty.call(VISUAL_THEMES, id) ? id : DEFAULT_VISUAL_THEME_ID;
+    }
+
+    function getActiveVisualTheme() {
+      return VISUAL_THEMES[activeVisualThemeId] || VISUAL_THEMES[DEFAULT_VISUAL_THEME_ID];
+    }
+
+    function isVectorFlatVisualThemeActive() {
+      return getActiveVisualTheme().isVectorFlat === true;
+    }
+
+    function isCleanLabThemeActive() {
+      return activeVisualThemeId === 'clean_lab';
+    }
+
+    function ensureVisualThemeSettingRowDom() {
+      let row = document.getElementById('settings-visual-theme-row');
+      if (row) return row;
+
+      const panel = document.getElementById('settings-panel') || document.getElementById('settings-modal');
+      if (!panel) return null;
+
+      row = document.createElement('div');
+      row.className = 'settings-theme-row';
+      row.id = 'settings-visual-theme-row';
+      row.innerHTML = `
+        <span class="settings-toggle-label">背景テーマ</span>
+        <div class="settings-theme-btn-group" role="radiogroup" aria-label="背景テーマ選択">
+          <button type="button" class="settings-theme-btn" data-theme-id="dark_neon" aria-pressed="false">ダークネオン（標準）</button>
+          <button type="button" class="settings-theme-btn" data-theme-id="clean_lab" aria-pressed="false">クリーンラボ</button>
+          <button type="button" class="settings-theme-btn" data-theme-id="matte_slate" aria-pressed="false">マットスレート</button>
+        </div>
+      `;
+
+      const anchor =
+        panel.querySelector('#settings-chain-hitstop-row') ||
+        panel.querySelector('#settings-hide-other-gear-row') ||
+        panel.querySelector('.settings-toggle-row');
+
+      if (anchor && anchor.parentElement) {
+        anchor.insertAdjacentElement('beforebegin', row);
+      } else {
+        const body = panel.querySelector('.dev-body, .modal-card') || panel;
+        body.appendChild(row);
+      }
+      return row;
+    }
+
+    function refreshVisualThemeSettingUI() {
+      const row = ensureVisualThemeSettingRowDom();
+      if (!row) return;
+      row.querySelectorAll('.settings-theme-btn[data-theme-id]').forEach((btn) => {
+        const isAct = btn.dataset.themeId === activeVisualThemeId;
+        btn.classList.toggle('is-active', isAct);
+        btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+      });
+    }
+
+    function setVisualTheme(themeId, silent = false) {
+      const nextId = normalizeVisualThemeId(themeId);
+      activeVisualThemeId = nextId;
+      game.visualTheme = nextId;
+      document.body.dataset.visualTheme = nextId;
+      try {
+        localStorage.setItem(VISUAL_THEME_STORAGE_KEY, nextId);
+      } catch (e) {}
+      refreshVisualThemeSettingUI();
+      if (!silent && typeof showSaveToast === 'function') {
+        const themeObj = VISUAL_THEMES[nextId];
+        showSaveToast(`背景テーマを「${themeObj.label}」に変更しました`, 1800);
+      }
+      return nextId;
+    }
+
+    function loadVisualThemePreference() {
+      let savedId = DEFAULT_VISUAL_THEME_ID;
+      try {
+        const raw = localStorage.getItem(VISUAL_THEME_STORAGE_KEY);
+        if (raw) savedId = normalizeVisualThemeId(raw);
+      } catch (e) {}
+      setVisualTheme(savedId, true);
+    }
+
+    function bindVisualThemeSettingControls() {
+      loadVisualThemePreference();
+      const row = ensureVisualThemeSettingRowDom();
+      if (!row || row.dataset.bound) return;
+      row.dataset.bound = '1';
+      row.querySelectorAll('.settings-theme-btn[data-theme-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setVisualTheme(btn.dataset.themeId, false);
+          if (typeof SFX !== 'undefined' && SFX.pickup) SFX.pickup();
+        });
+      });
+      refreshVisualThemeSettingUI();
+    }
+    window.addEventListener('load', bindVisualThemeSettingControls);
+
+    function drawThemedFieldBackgroundAndGrid(targetCtx, camX, camY, viewWidth, viewHeight, worldRadius, gridStep = 80) {
+      if (!targetCtx) return;
+      const theme = getActiveVisualTheme();
+      const step = Math.max(32, Number(gridStep) || 80);
+      const majorEvery = 5;
+      const halfW = viewWidth * 0.5 + step * 2;
+      const halfH = viewHeight * 0.5 + step * 2;
+
+      const minX = Math.floor((camX - halfW) / step) * step;
+      const maxX = Math.ceil((camX + halfW) / step) * step;
+      const minY = Math.floor((camY - halfH) / step) * step;
+      const maxY = Math.ceil((camY + halfH) / step) * step;
+
+      targetCtx.save();
+      targetCtx.fillStyle = theme.bgOuterFill;
+      targetCtx.fillRect(camX - halfW, camY - halfH, halfW * 2, halfH * 2);
+
+      if (Number.isFinite(worldRadius) && worldRadius > 0) {
+        targetCtx.fillStyle = theme.bgFill;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, worldRadius, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else {
+        targetCtx.fillStyle = theme.bgFill;
+        targetCtx.fillRect(camX - halfW, camY - halfH, halfW * 2, halfH * 2);
+      }
+
+      targetCtx.beginPath();
+      targetCtx.strokeStyle = theme.gridMinorColor;
+      targetCtx.lineWidth = theme.gridMinorWidth;
+      for (let x = minX; x <= maxX; x += step) {
+        if (Math.round(x / step) % majorEvery === 0) continue;
+        targetCtx.moveTo(x, minY);
+        targetCtx.lineTo(x, maxY);
+      }
+      for (let y = minY; y <= maxY; y += step) {
+        if (Math.round(y / step) % majorEvery === 0) continue;
+        targetCtx.moveTo(minX, y);
+        targetCtx.lineTo(maxX, y);
+      }
+      targetCtx.stroke();
+
+      targetCtx.beginPath();
+      targetCtx.strokeStyle = theme.gridMajorColor;
+      targetCtx.lineWidth = theme.gridMajorWidth;
+      for (let x = minX; x <= maxX; x += step) {
+        if (Math.round(x / step) % majorEvery !== 0) continue;
+        targetCtx.moveTo(x, minY);
+        targetCtx.lineTo(x, maxY);
+      }
+      for (let y = minY; y <= maxY; y += step) {
+        if (Math.round(y / step) % majorEvery !== 0) continue;
+        targetCtx.moveTo(minX, y);
+        targetCtx.lineTo(maxX, y);
+      }
+      targetCtx.stroke();
+
+      if (Number.isFinite(worldRadius) && worldRadius > 0) {
+        targetCtx.strokeStyle = theme.worldBorderColor;
+        targetCtx.lineWidth = theme.isVectorFlat ? 5.0 : 4.0;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, worldRadius, 0, Math.PI * 2);
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
+    }
+
+    function resolveThemedVisibleColor(rawColor, fallbackColor = '#334155') {
+      const col = String(rawColor || fallbackColor);
+      if (!isCleanLabThemeActive()) return col;
+      const low = col.toLowerCase().trim();
+      if (low === '#ffffff' || low === '#fff' || low === '#f8fafc' || low === '#f1f5f9' || low === '#e2e8f0') {
+        return '#334155';
+      }
+      if (low === '#fef9c3' || low === '#fef08a') {
+        return '#eab308';
+      }
+      return col;
+    }
+
+    function fillAndStrokeThemedVectorShape(targetCtx, fillColor, defaultStrokeColor, baseLineWidth = 2.4) {
+      if (!targetCtx) return;
+      const theme = getActiveVisualTheme();
+      if (theme.suppressShadowBlur) {
+        targetCtx.shadowBlur = 0;
+        targetCtx.shadowColor = 'transparent';
+      }
+      targetCtx.fillStyle = resolveThemedVisibleColor(fillColor, '#38bdf8');
+      targetCtx.fill();
+
+      if (theme.isVectorFlat) {
+        targetCtx.strokeStyle = theme.outlineColor;
+        targetCtx.lineWidth = Math.max(2.5, Math.min(3.5, Number(baseLineWidth) || theme.outlineWidth));
+      } else {
+        targetCtx.strokeStyle = defaultStrokeColor || fillColor || '#ffffff';
+        targetCtx.lineWidth = Number(baseLineWidth) || 2.2;
+      }
+      targetCtx.stroke();
+    }
+
+    function drawThemedOrbitRing(targetCtx, cx, cy, orbitRadius) {
+      if (!targetCtx) return;
+      const theme = getActiveVisualTheme();
+      targetCtx.save();
+      targetCtx.strokeStyle = theme.orbitLineColor;
+      targetCtx.lineWidth = theme.isVectorFlat ? 1.8 : 1.2;
+      targetCtx.setLineDash([8, 8]);
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, orbitRadius, 0, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.setLineDash([]);
+      targetCtx.restore();
+    }
+
+    // ==================== 272-1. 全テーマ共通：武器・マナオーブ・魔導書のレアリティ発光＆外周カラー維持 ====================
+    function isWeaponGlowSettingEnabled() {
+      if (game.weaponGlow === false || game.weaponGlowEnabled === false) return false;
+      try {
+        const saved = localStorage.getItem('tether_io_weapon_glow');
+        if (saved === '0' || saved === 'false') return false;
+      } catch (e) {}
+      return true;
+    }
+
+    function getThemeContrastRarityGlowColors(rawColor, rarityId = -1) {
+      const cleanLab = (typeof isCleanLabThemeActive === 'function') && isCleanLabThemeActive();
+      const r = Math.floor(Number(rarityId));
+
+      if (r === 0) {
+        if (cleanLab) {
+          return { haloColor: '#94a3b8', ringColor: '#64748b', haloAlphaScale: 1.28, ringAlpha: 0.94 };
+        }
+        return { haloColor: '#cbd5e1', ringColor: '#f8fafc', haloAlphaScale: 1.0, ringAlpha: 0.88 };
+      }
+
+      let baseCol = String(rawColor || '');
+      if (!baseCol && Array.isArray(RARITIES) && RARITIES[r] && RARITIES[r].color) {
+        baseCol = RARITIES[r].color;
+      }
+      if (!baseCol) baseCol = '#cbd5e1';
+
+      if (!cleanLab) {
+        return { haloColor: baseCol, ringColor: baseCol, haloAlphaScale: 1.0, ringAlpha: 0.88 };
+      }
+
+      const low = baseCol.toLowerCase().trim();
+      if (r === 8 || low === '#fef08a' || low === '#fef9c3' || low === '#fde047' || low === '#facc15') {
+        return { haloColor: '#f59e0b', ringColor: '#d97706', haloAlphaScale: 1.35, ringAlpha: 0.96 };
+      }
+      if (r === 7 || low === '#e879f9' || low === '#f0abfc' || low === '#c084fc') {
+        return { haloColor: '#c026d3', ringColor: '#9333ea', haloAlphaScale: 1.30, ringAlpha: 0.95 };
+      }
+      if (r === 6 || low === '#f43f5e' || low === '#ef4444') {
+        return { haloColor: '#e11d48', ringColor: '#be123c', haloAlphaScale: 1.25, ringAlpha: 0.95 };
+      }
+      if (r === 5 || low === '#2dd4bf' || low === '#5eead4') {
+        return { haloColor: '#0d9488', ringColor: '#0f766e', haloAlphaScale: 1.25, ringAlpha: 0.94 };
+      }
+      if (r >= 9 || low === '#ffffff' || low === '#f8fafc') {
+        return { haloColor: '#d97706', ringColor: '#b91c1c', haloAlphaScale: 1.32, ringAlpha: 0.96 };
+      }
+      if (low === '#cbd5e1' || low === '#e2e8f0') {
+        return { haloColor: '#94a3b8', ringColor: '#64748b', haloAlphaScale: 1.28, ringAlpha: 0.94 };
+      }
+      return { haloColor: baseCol, ringColor: baseCol, haloAlphaScale: 1.22, ringAlpha: 0.92 };
+    }
+
+    function drawWeaponOrOrbRarityGlow(targetCtx, x, y, baseRadius, rawColor, rarityId = -1, alpha = 0.42, lightMode = false) {
+      if (!targetCtx || lightMode) return;
+      if (!isWeaponGlowSettingEnabled()) return;
+
+      const r = Math.max(6, Number(baseRadius) || 12);
+      const pal = getThemeContrastRarityGlowColors(rawColor, rarityId);
+      const isFlat = (typeof isVectorFlatVisualThemeActive === 'function') && isVectorFlatVisualThemeActive();
+      const isCleanLab = (typeof isCleanLabThemeActive === 'function') && isCleanLabThemeActive();
+      const finalAlpha = Math.max(0.12, Math.min(0.82, (Number(alpha) || 0.42) * pal.haloAlphaScale));
+
+      targetCtx.save();
+      targetCtx.translate(x, y);
+
+      const haloR = r * (isCleanLab ? 2.15 : 2.05);
+      const grad = targetCtx.createRadialGradient(0, 0, r * 0.45, 0, 0, haloR);
+      grad.addColorStop(0, pal.haloColor);
+      grad.addColorStop(0.55, pal.haloColor);
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+      targetCtx.globalAlpha = finalAlpha * (isCleanLab ? 0.56 : 0.48);
+      targetCtx.fillStyle = grad;
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, haloR, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      if (isFlat) {
+        targetCtx.globalAlpha = pal.ringAlpha;
+        targetCtx.strokeStyle = pal.ringColor;
+        targetCtx.lineWidth = isCleanLab ? 2.8 : 2.5;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, r + 4.0, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        if (Math.floor(Number(rarityId)) >= 7) {
+          targetCtx.globalAlpha = pal.ringAlpha * 0.62;
+          targetCtx.strokeStyle = pal.haloColor;
+          targetCtx.lineWidth = 1.6;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, r + 7.5, 0, Math.PI * 2);
+          targetCtx.stroke();
+        }
+      }
+      targetCtx.restore();
+    }
+
+    // ==================== 273-1〜4. 共通ミニマルベクター武器＆装備描画モジュール（SVG差し替え対応） ====================
+    const CUSTOM_GEAR_SVG_IMAGES = {};
+
+    function normalizeUnifiedGearVectorKey(itemOrKey) {
+      if (!itemOrKey) return 'flail';
+      if (typeof itemOrKey === 'string') {
+        const s = itemOrKey.toLowerCase().trim();
+        if (s === 'leech_fang' || s === 'leechfang' || s === 'fang' || s === 'vampire_fang') return 'leech_fang';
+        if (s === 'frost_core' || s === 'frostcore' || s === 'frost' || s === 'ice_core' || s === 'cryo_core') return 'frost_core';
+        if (s === 'tesla_coil' || s === 'teslacoil' || s === 'tesla' || s === 'coil') return 'tesla_coil';
+        if (s === 'heavy_anchor' || s === 'heavyanchor' || s === 'anchor') return 'heavy_anchor';
+        if (s === 'hook' || s === 'grapple' || s === 'grapple_hook' || s === 'grappling_hook') return 'hook';
+        if (s === 'abyss_grimoire') return 'abyss_grimoire';
+        if (s === 'book' || s === 'magic_book' || s === 'grimoire') return 'book';
+        if (s === 'mace' || s === 'flail') return 'flail';
+        if (s === 'saw') return 'saw';
+        if (s === 'thruster') return 'thruster';
+        if (s === 'bomb') return 'bomb';
+        if (s === 'magnet') return 'magnet';
+        if (s === 'spring') return 'spring';
+        if (s === 'splitter' || s === 'branch') return 'branch';
+        if (s === 'shield' || s === 'reflector') return 'reflector';
+        if (s === 'afterimage' || s === 'phantom_blade') return 'phantom_blade';
+        if (s === 'mana_orb') return 'mana_orb';
+        if (s === 'boss_punisher' || s === 'boss_ultra' || s === 'boss_judger' || s === 'punisher_weapon') return 'boss_punisher';
+        if (s === 'boss_end' || s === 'boss_unique' || s === 'boss_ruler' || s === 'end_ruler_weapon') return 'boss_end';
+        if (s === 'boss_impossible' || s === 'boss_reaper' || s === 'reaper_weapon') return 'boss_impossible';
+        if (s === 'gleipnir') return 'gleipnir';
+        return s;
+      }
+      if (itemOrKey.isGleipnir === true) return 'gleipnir';
+      const rawType = String(itemOrKey.type || itemOrKey.partType || itemOrKey.id || '').toLowerCase().trim();
+      const rawName = String(itemOrKey.jp || itemOrKey.name || '');
+
+      if (rawType === 'gleipnir' || /グレイプニル|gleipnir/i.test(rawName)) return 'gleipnir';
+      if (rawType === 'leech_fang' || rawType === 'leechfang' || rawType === 'fang' || /リーチファング|吸血牙/i.test(rawName)) return 'leech_fang';
+      if (rawType === 'frost_core' || rawType === 'frostcore' || rawType === 'frost' || rawType === 'ice_core' || rawType === 'cryo_core' || /フロストコア|氷結コア/i.test(rawName)) return 'frost_core';
+      if (rawType === 'tesla_coil' || rawType === 'teslacoil' || rawType === 'tesla' || rawType === 'coil' || /テスラコイル|電撃コイル/i.test(rawName)) return 'tesla_coil';
+      if (rawType === 'heavy_anchor' || rawType === 'heavyanchor' || rawType === 'anchor' || /ヘビーアンカー|アンカー|重錨/i.test(rawName)) return 'heavy_anchor';
+      if (rawType === 'hook' || rawType === 'grapple' || rawType === 'grapple_hook' || rawType === 'grappling_hook' || /フック|グラップル|grapple/i.test(rawName)) return 'hook';
+      if (rawType === 'boss_impossible' || rawType === 'boss_reaper' || /死神/.test(rawName)) return 'boss_impossible';
+      if (rawType === 'boss_end' || rawType === 'boss_unique' || /終焉の支配者/.test(rawName)) return 'boss_end';
+      if (rawType === 'boss_punisher' || rawType === 'boss_ultra' || /断罪者/.test(rawName)) return 'boss_punisher';
+      if (rawType === 'mana_orb' || (typeof isManaOrbEquip === 'function' && isManaOrbEquip(itemOrKey))) return 'mana_orb';
+      if (rawType === 'abyss_grimoire' || /アビスグリモア|abyss_grimoire/i.test(rawName)) return 'abyss_grimoire';
+      if (rawType === 'magic_book' || rawType === 'grimoire' || (typeof isMagicBookEquip === 'function' && isMagicBookEquip(itemOrKey))) return 'book';
+      if (rawType === 'phantom_blade' || rawType === 'afterimage' || /残像刃/.test(rawName)) return 'phantom_blade';
+      if (rawType === 'reflector' || rawType === 'shield' || /リフレクター/.test(rawName)) return 'reflector';
+      if (rawType === 'branch' || rawType === 'splitter' || /分岐リング/.test(rawName)) return 'branch';
+      if (rawType === 'spring' || /スプリング/.test(rawName)) return 'spring';
+      if (rawType === 'magnet' || /マグネット|磁石/.test(rawName)) return 'magnet';
+      if (rawType === 'bomb' || /爆弾/.test(rawName)) return 'bomb';
+      if (rawType === 'thruster' || /スラスター/.test(rawName)) return 'thruster';
+      if (rawType === 'saw' || /丸ノコ/.test(rawName)) return 'saw';
+      return 'flail';
+    }
+
+    function drawMinimalVectorGearCore(targetCtx, vectorKey, radius = 16, elapsedSec = 0) {
+      if (!targetCtx) return;
+      const r = Math.max(8, Number(radius) || 16);
+      const s = r / 20;
+      const lw = Math.max(2.0, Math.min(3.6, 2.9 * s));
+
+      const customImg = CUSTOM_GEAR_SVG_IMAGES[vectorKey];
+      if (customImg && customImg.complete && customImg.naturalWidth > 0) {
+        targetCtx.drawImage(customImg, -r, -r, r * 2, r * 2);
+        return;
+      }
+
+      targetCtx.save();
+      targetCtx.shadowBlur = 0;
+      targetCtx.shadowColor = 'transparent';
+      targetCtx.lineJoin = 'round';
+      targetCtx.lineCap = 'round';
+
+      switch (vectorKey) {
+        case 'flail': {
+          targetCtx.fillStyle = '#94a3b8';
+          targetCtx.strokeStyle = '#475569';
+          targetCtx.lineWidth = lw;
+          for (let k = 0; k < 4; k++) {
+            const a = (k / 4) * Math.PI * 2;
+            targetCtx.save();
+            targetCtx.rotate(a);
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, -r * 1.02);
+            targetCtx.lineTo(r * 0.24, -r * 0.64);
+            targetCtx.lineTo(-r * 0.24, -r * 0.64);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.stroke();
+            targetCtx.restore();
+          }
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, r * 0.68, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = '#e2e8f0';
+          targetCtx.strokeStyle = '#475569';
+          targetCtx.lineWidth = Math.max(1.8, lw * 0.85);
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case 'saw': {
+          const teeth = 8;
+          targetCtx.fillStyle = '#cbd5e1';
+          targetCtx.strokeStyle = '#64748b';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          for (let i = 0; i < teeth; i++) {
+            const a0 = (i / teeth) * Math.PI * 2;
+            const aTip = a0 + (Math.PI / teeth) * 0.35;
+            const aVal = a0 + (Math.PI / teeth) * 1.25;
+            const xTip = Math.cos(aTip) * (r * 0.98);
+            const yTip = Math.sin(aTip) * (r * 0.98);
+            const xMid = Math.cos(a0 + (Math.PI / teeth) * 0.72) * (r * 0.64);
+            const yMid = Math.sin(a0 + (Math.PI / teeth) * 0.72) * (r * 0.64);
+            const xVal = Math.cos(aVal) * (r * 0.64);
+            const yVal = Math.sin(aVal) * (r * 0.64);
+            if (i === 0) targetCtx.moveTo(xTip, yTip);
+            else targetCtx.lineTo(xTip, yTip);
+            targetCtx.lineTo(xMid, yMid);
+            targetCtx.lineTo(xVal, yVal);
+          }
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = '#334155';
+          targetCtx.strokeStyle = '#64748b';
+          targetCtx.lineWidth = Math.max(1.8, lw * 0.85);
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case 'thruster': {
+          targetCtx.fillStyle = '#fbbf24';
+          targetCtx.strokeStyle = '#d97706';
+          targetCtx.lineWidth = Math.max(1.8, lw * 0.85);
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, r * 0.98);
+          targetCtx.quadraticCurveTo(r * 0.34, r * 0.56, r * 0.18, r * 0.34);
+          targetCtx.quadraticCurveTo(0, r * 0.24, -r * 0.18, r * 0.34);
+          targetCtx.quadraticCurveTo(-r * 0.34, r * 0.56, 0, r * 0.98);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = '#f1f5f9';
+          targetCtx.strokeStyle = '#475569';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 0.92);
+          targetCtx.lineTo(r * 0.72, r * 0.26);
+          targetCtx.lineTo(-r * 0.72, r * 0.26);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case 'bomb': {
+          targetCtx.strokeStyle = '#0f172a';
+          targetCtx.lineWidth = Math.max(2.0, lw * 0.95);
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 0.68);
+          targetCtx.lineTo(r * 0.18, -r * 0.98);
+          targetCtx.stroke();
+          targetCtx.fillStyle = '#334155';
+          targetCtx.strokeStyle = '#0f172a';
+          targetCtx.lineWidth = lw;
+          targetCtx.fillRect(-r * 0.22, -r * 0.80, r * 0.44, r * 0.20);
+          targetCtx.strokeRect(-r * 0.22, -r * 0.80, r * 0.44, r * 0.20);
+          targetCtx.beginPath();
+          targetCtx.arc(0, r * 0.10, r * 0.74, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = '#ef4444';
+          targetCtx.strokeStyle = '#0f172a';
+          targetCtx.lineWidth = Math.max(1.8, lw * 0.85);
+          targetCtx.beginPath();
+          targetCtx.arc(0, r * 0.10, r * 0.22, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case 'magnet': {
+          const outerR = r * 0.74;
+          const innerR = r * 0.36;
+          const topY = -r * 0.42;
+          const arcY = r * 0.14;
+          targetCtx.fillStyle = '#cbd5e1';
+          targetCtx.strokeStyle = '#475569';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-outerR, topY);
+          targetCtx.lineTo(-outerR, arcY);
+          targetCtx.arc(0, arcY, outerR, Math.PI, 0, true);
+          targetCtx.lineTo(outerR, topY);
+          targetCtx.lineTo(innerR, topY);
+          targetCtx.lineTo(innerR, arcY);
+          targetCtx.arc(0, arcY, innerR, 0, Math.PI, false);
+          targetCtx.lineTo(-innerR, topY);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          const tipH = r * 0.36;
+          targetCtx.fillStyle = '#f87171';
+          targetCtx.fillRect(-outerR, topY - tipH, outerR - innerR, tipH);
+          targetCtx.strokeRect(-outerR, topY - tipH, outerR - innerR, tipH);
+          targetCtx.fillStyle = '#38bdf8';
+          targetCtx.fillRect(innerR, topY - tipH, outerR - innerR, tipH);
+          targetCtx.strokeRect(innerR, topY - tipH, outerR - innerR, tipH);
+          break;
+        }
+        case 'spring': {
+          const zigPts = [
+            { x: -r * 0.56, y: -r * 0.56 },
+            { x:  r * 0.56, y: -r * 0.30 },
+            { x: -r * 0.56, y: -r * 0.02 },
+            { x:  r * 0.56, y:  r * 0.26 },
+            { x: -r * 0.56, y:  r * 0.56 }
+          ];
+          targetCtx.beginPath();
+          targetCtx.moveTo(zigPts[0].x, zigPts[0].y);
+          for (let i = 1; i < zigPts.length; i++) targetCtx.lineTo(zigPts[i].x, zigPts[i].y);
+          targetCtx.strokeStyle = '#475569';
+          targetCtx.lineWidth = Math.max(4.6, lw * 2.1);
+          targetCtx.stroke();
+          targetCtx.strokeStyle = '#cbd5e1';
+          targetCtx.lineWidth = Math.max(2.2, lw * 0.95);
+          targetCtx.stroke();
+          const barW = r * 1.46;
+          const barH = r * 0.28;
+          targetCtx.fillStyle = '#94a3b8';
+          targetCtx.strokeStyle = '#475569';
+          targetCtx.lineWidth = lw;
+          targetCtx.fillRect(-barW * 0.5, -r * 0.86, barW, barH);
+          targetCtx.strokeRect(-barW * 0.5, -r * 0.86, barW, barH);
+          targetCtx.fillRect(-barW * 0.5, r * 0.58, barW, barH);
+          targetCtx.strokeRect(-barW * 0.5, r * 0.58, barW, barH);
+          break;
+        }
+        case 'branch': {
+          targetCtx.fillStyle = '#d6bc94';
+          targetCtx.strokeStyle = '#7c5e36';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, r * 0.78, 0, Math.PI * 2, false);
+          targetCtx.arc(0, 0, r * 0.48, 0, Math.PI * 2, true);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.strokeStyle = '#7c5e36';
+          targetCtx.lineWidth = Math.max(2.0, lw * 0.92);
+          for (let k = 0; k < 4; k++) {
+            const a = (k / 4) * Math.PI * 2;
+            targetCtx.beginPath();
+            targetCtx.moveTo(Math.cos(a) * r * 0.44, Math.sin(a) * r * 0.44);
+            targetCtx.lineTo(Math.cos(a) * r * 1.00, Math.sin(a) * r * 1.00);
+            targetCtx.stroke();
+          }
+          targetCtx.fillStyle = '#ffffff';
+          targetCtx.strokeStyle = '#7c5e36';
+          targetCtx.lineWidth = Math.max(1.8, lw * 0.85);
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case 'reflector': {
+          const drawHex = (rad) => {
+            targetCtx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const a = -Math.PI * 0.5 + (k / 6) * Math.PI * 2;
+              const px = Math.cos(a) * rad;
+              const py = Math.sin(a) * rad;
+              if (k === 0) targetCtx.moveTo(px, py);
+              else targetCtx.lineTo(px, py);
+            }
+            targetCtx.closePath();
+          };
+          drawHex(r * 0.90);
+          targetCtx.fillStyle = '#bae6fd';
+          targetCtx.fill();
+          targetCtx.save();
+          drawHex(r * 0.86);
+          targetCtx.clip();
+          targetCtx.strokeStyle = '#ffffff';
+          targetCtx.lineWidth = r * 0.34;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.85, r * 0.72);
+          targetCtx.lineTo(r * 0.85, -r * 0.72);
+          targetCtx.stroke();
+          targetCtx.restore();
+          drawHex(r * 0.90);
+          targetCtx.strokeStyle = '#0284c7';
+          targetCtx.lineWidth = lw;
+          targetCtx.stroke();
+          break;
+        }
+        case 'phantom_blade': {
+          targetCtx.fillStyle = '#e2e8f0';
+          targetCtx.strokeStyle = '#475569';
+          targetCtx.lineWidth = lw;
+          for (const dir of [-1, 1]) {
+            targetCtx.save();
+            targetCtx.scale(dir, 1);
+            targetCtx.beginPath();
+            targetCtx.moveTo(r * 0.34, -r * 0.84);
+            targetCtx.quadraticCurveTo(r * 1.04, -r * 0.42, r * 1.00, 0);
+            targetCtx.quadraticCurveTo(r * 1.04, r * 0.42, r * 0.34, r * 0.84);
+            targetCtx.quadraticCurveTo(r * 0.62, r * 0.34, r * 0.44, 0);
+            targetCtx.quadraticCurveTo(r * 0.62, -r * 0.34, r * 0.34, -r * 0.84);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.stroke();
+            targetCtx.restore();
+          }
+          targetCtx.fillStyle = '#ffffff';
+          targetCtx.strokeStyle = '#475569';
+          targetCtx.lineWidth = Math.max(1.8, lw * 0.85);
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, r * 0.21, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case 'book': {
+          const bw = r * 0.92;
+          const bh = r * 0.68;
+          targetCtx.fillStyle = '#78350f';
+          targetCtx.strokeStyle = '#78350f';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.roundRect(-bw, -bh * 0.86, bw * 2, bh * 1.72, r * 0.14);
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = '#fef3c7';
+          targetCtx.strokeStyle = '#78350f';
+          targetCtx.lineWidth = Math.max(1.8, lw * 0.85);
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.02, -bh * 0.72);
+          targetCtx.quadraticCurveTo(-bw * 0.46, -bh * 0.96, -bw * 0.84, -bh * 0.76);
+          targetCtx.lineTo(-bw * 0.84, bh * 0.64);
+          targetCtx.quadraticCurveTo(-bw * 0.44, bh * 0.46, -r * 0.02, bh * 0.76);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.beginPath();
+          targetCtx.moveTo(r * 0.02, -bh * 0.72);
+          targetCtx.quadraticCurveTo(bw * 0.46, -bh * 0.96, bw * 0.84, -bh * 0.76);
+          targetCtx.lineTo(bw * 0.84, bh * 0.64);
+          targetCtx.quadraticCurveTo(bw * 0.44, bh * 0.46, r * 0.02, bh * 0.76);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = '#d97706';
+          targetCtx.beginPath();
+          targetCtx.arc(0, -bh * 0.04, r * 0.14, 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case 'mana_orb': {
+          const orbY = -r * 0.08;
+          const orbR = r * 0.72;
+          targetCtx.strokeStyle = '#475569';
+          targetCtx.lineWidth = Math.max(2.2, lw * 0.95);
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.52, r * 0.88);
+          targetCtx.lineTo(r * 0.52, r * 0.88);
+          targetCtx.stroke();
+          targetCtx.fillStyle = '#7dd3fc';
+          targetCtx.strokeStyle = '#0369a1';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.arc(0, orbY, orbR, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          const d = r * 0.30;
+          targetCtx.fillStyle = '#ffffff';
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, orbY - d);
+          targetCtx.lineTo(d, orbY);
+          targetCtx.lineTo(0, orbY + d);
+          targetCtx.lineTo(-d, orbY);
+          targetCtx.closePath();
+          targetCtx.fill();
+          break;
+        }
+        case 'boss_punisher': {
+          targetCtx.save();
+          targetCtx.rotate(-0.28);
+          targetCtx.fillStyle = '#94a3b8';
+          targetCtx.strokeStyle = '#334155';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.rect(-r * 0.84, -r * 0.42, r * 1.68, r * 0.52);
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.restore();
+          targetCtx.fillStyle = '#f8fafc';
+          targetCtx.strokeStyle = '#334155';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.40, r * 0.68);
+          targetCtx.lineTo(-r * 0.26, -r * 0.08);
+          targetCtx.arc(0, -r * 0.08, r * 0.26, Math.PI, 0, false);
+          targetCtx.lineTo(r * 0.40, r * 0.68);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = '#d97706';
+          targetCtx.beginPath();
+          targetCtx.arc(0, -r * 0.04, r * 0.13, 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case 'boss_end': {
+          targetCtx.fillStyle = '#e2e8f0';
+          targetCtx.strokeStyle = '#475569';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          for (let k = 0; k < 8; k++) {
+            const a = (Math.PI / 8) + (k / 8) * Math.PI * 2;
+            const px = Math.cos(a) * (r * 0.88);
+            const py = Math.sin(a) * (r * 0.88);
+            if (k === 0) targetCtx.moveTo(px, py);
+            else targetCtx.lineTo(px, py);
+          }
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.82, 0);
+          targetCtx.lineTo(r * 0.82, 0);
+          targetCtx.moveTo(0, -r * 0.82);
+          targetCtx.lineTo(0, r * 0.82);
+          targetCtx.stroke();
+          targetCtx.fillStyle = '#ffffff';
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case 'boss_impossible': {
+          targetCtx.save();
+          targetCtx.strokeStyle = '#0f172a';
+          targetCtx.lineWidth = Math.max(4.8, lw * 2.1);
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.66, r * 0.82);
+          targetCtx.lineTo(r * 0.36, -r * 0.78);
+          targetCtx.stroke();
+          targetCtx.strokeStyle = '#334155';
+          targetCtx.lineWidth = Math.max(2.4, lw * 1.0);
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.62, r * 0.76);
+          targetCtx.lineTo(r * 0.32, -r * 0.72);
+          targetCtx.stroke();
+          targetCtx.fillStyle = '#e2e8f0';
+          targetCtx.strokeStyle = '#0f172a';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.24, -r * 0.36);
+          targetCtx.quadraticCurveTo(r * 0.74, -r * 0.62, r * 0.84, r * 0.56);
+          targetCtx.quadraticCurveTo(r * 0.42, -r * 0.12, -r * 0.34, -r * 0.12);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = '#dc2626';
+          targetCtx.beginPath();
+          targetCtx.arc(r * 0.10, -r * 0.28, r * 0.12, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.restore();
+          break;
+        }
+        case 'leech_fang': {
+          targetCtx.fillStyle = '#be123c';
+          targetCtx.strokeStyle = '#4c0519';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.78, -r * 0.56);
+          targetCtx.quadraticCurveTo(-r * 0.66, -r * 0.94, -r * 0.30, -r * 0.84);
+          targetCtx.quadraticCurveTo(0, -r * 0.72, r * 0.30, -r * 0.84);
+          targetCtx.quadraticCurveTo(r * 0.66, -r * 0.94, r * 0.78, -r * 0.56);
+          targetCtx.quadraticCurveTo(r * 0.76, -r * 0.16, r * 0.36, -r * 0.14);
+          targetCtx.quadraticCurveTo(0, -r * 0.32, -r * 0.36, -r * 0.14);
+          targetCtx.quadraticCurveTo(-r * 0.76, -r * 0.16, -r * 0.78, -r * 0.56);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+
+          targetCtx.fillStyle = '#f8fafc';
+          targetCtx.strokeStyle = '#4c0519';
+          targetCtx.lineWidth = lw;
+          for (const dir of [-1, 1]) {
+            targetCtx.save();
+            targetCtx.scale(dir, 1);
+            targetCtx.beginPath();
+            targetCtx.moveTo(r * 0.56, -r * 0.68);
+            targetCtx.quadraticCurveTo(r * 0.92, -r * 0.58, r * 0.84, 0.04 * r);
+            targetCtx.quadraticCurveTo(r * 0.78, r * 0.58, r * 0.44, r * 0.94);
+            targetCtx.quadraticCurveTo(r * 0.56, r * 0.36, r * 0.44, -r * 0.06);
+            targetCtx.quadraticCurveTo(r * 0.32, -r * 0.38, r * 0.26, -r * 0.48);
+            targetCtx.quadraticCurveTo(r * 0.28, -r * 0.70, r * 0.56, -r * 0.68);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.stroke();
+            targetCtx.restore();
+          }
+
+          targetCtx.fillStyle = '#be123c';
+          targetCtx.beginPath();
+          targetCtx.arc(0, r * 0.34, r * 0.13, 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case 'frost_core': {
+          targetCtx.fillStyle = '#bae6fd';
+          targetCtx.strokeStyle = '#0284c7';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = -Math.PI * 0.5 + (k / 6) * Math.PI * 2;
+            const px = Math.cos(a) * (r * 0.92);
+            const py = Math.sin(a) * (r * 0.92);
+            if (k === 0) targetCtx.moveTo(px, py);
+            else targetCtx.lineTo(px, py);
+          }
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+
+          targetCtx.fillStyle = '#ffffff';
+          targetCtx.strokeStyle = '#0284c7';
+          targetCtx.lineWidth = Math.max(2.0, lw * 0.92);
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 0.50);
+          targetCtx.lineTo(r * 0.30, 0);
+          targetCtx.lineTo(0, r * 0.50);
+          targetCtx.lineTo(-r * 0.30, 0);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case 'tesla_coil': {
+          targetCtx.fillStyle = '#38bdf8';
+          targetCtx.strokeStyle = '#0369a1';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.arc(0, -r * 0.64, r * 0.30, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+
+          targetCtx.fillStyle = '#d6bc94';
+          targetCtx.strokeStyle = '#7c5e36';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.rect(-r * 0.28, -r * 0.28, r * 0.56, r * 1.06);
+          targetCtx.fill();
+          targetCtx.stroke();
+
+          const coilYs = [-r * 0.10, r * 0.12, r * 0.34, r * 0.56];
+          for (let i = 0; i < coilYs.length; i++) {
+            targetCtx.save();
+            targetCtx.translate(0, coilYs[i]);
+            targetCtx.rotate(-0.18);
+            targetCtx.beginPath();
+            targetCtx.roundRect(-r * 0.38, -r * 0.085, r * 0.76, r * 0.17, r * 0.08);
+            targetCtx.fill();
+            targetCtx.stroke();
+            targetCtx.restore();
+          }
+
+          targetCtx.beginPath();
+          targetCtx.roundRect(-r * 0.42, -r * 0.38, r * 0.84, r * 0.16, r * 0.07);
+          targetCtx.fill();
+          targetCtx.stroke();
+
+          targetCtx.beginPath();
+          targetCtx.roundRect(-r * 0.48, r * 0.76, r * 0.96, r * 0.18, r * 0.06);
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case 'heavy_anchor': {
+          targetCtx.fillStyle = '#94a3b8';
+          targetCtx.strokeStyle = '#475569';
+          targetCtx.lineWidth = lw;
+
+          targetCtx.beginPath();
+          targetCtx.arc(0, -r * 0.72, r * 0.22, 0, Math.PI * 2, false);
+          targetCtx.arc(0, -r * 0.72, r * 0.09, 0, Math.PI * 2, true);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+
+          targetCtx.beginPath();
+          targetCtx.roundRect(-r * 0.44, -r * 0.40, r * 0.88, r * 0.15, r * 0.06);
+          targetCtx.fill();
+          targetCtx.stroke();
+
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.09, -r * 0.52);
+          targetCtx.lineTo(r * 0.09, -r * 0.52);
+          targetCtx.lineTo(r * 0.11, r * 0.62);
+          targetCtx.quadraticCurveTo(r * 0.52, r * 0.58, r * 0.68, r * 0.26);
+          targetCtx.lineTo(r * 0.56, r * 0.22);
+          targetCtx.lineTo(r * 0.84, r * 0.02);
+          targetCtx.lineTo(r * 0.88, r * 0.38);
+          targetCtx.lineTo(r * 0.77, r * 0.33);
+          targetCtx.quadraticCurveTo(r * 0.58, r * 0.76, 0, r * 0.94);
+          targetCtx.quadraticCurveTo(-r * 0.58, r * 0.76, -r * 0.77, r * 0.33);
+          targetCtx.lineTo(-r * 0.88, r * 0.38);
+          targetCtx.lineTo(-r * 0.84, r * 0.02);
+          targetCtx.lineTo(-r * 0.56, r * 0.22);
+          targetCtx.lineTo(-r * 0.68, r * 0.26);
+          targetCtx.quadraticCurveTo(-r * 0.52, r * 0.58, -r * 0.11, r * 0.62);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case 'hook': {
+          const sx = r * 0.22;
+          const sw = r * 0.125;
+          const ringY = -r * 0.68;
+          const ringOuterR = r * 0.28;
+          const ringInnerR = r * 0.13;
+
+          targetCtx.fillStyle = '#d6bc94';
+          targetCtx.strokeStyle = '#7c5e36';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.arc(sx, ringY, ringOuterR, 0, Math.PI * 2, false);
+          targetCtx.arc(sx, ringY, ringInnerR, 0, Math.PI * 2, true);
+          targetCtx.closePath();
+          targetCtx.fill('evenodd');
+
+          targetCtx.beginPath();
+          targetCtx.arc(sx, ringY, ringOuterR, 0, Math.PI * 2);
+          targetCtx.stroke();
+          targetCtx.beginPath();
+          targetCtx.arc(sx, ringY, ringInnerR, 0, Math.PI * 2);
+          targetCtx.stroke();
+
+          targetCtx.fillStyle = '#94a3b8';
+          targetCtx.strokeStyle = '#475569';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.arc(sx, -r * 0.54, sw, Math.PI, 0, false);
+          targetCtx.lineTo(sx + sw, r * 0.36);
+          targetCtx.bezierCurveTo(sx + sw, r * 0.78, r * 0.06, r * 0.92, -r * 0.16, r * 0.92);
+          targetCtx.bezierCurveTo(-r * 0.46, r * 0.92, -r * 0.70, r * 0.68, -r * 0.68, r * 0.34);
+          targetCtx.quadraticCurveTo(-r * 0.66, r * 0.12, -r * 0.54, -r * 0.04);
+          targetCtx.lineTo(-r * 0.34, r * 0.32);
+          targetCtx.lineTo(-r * 0.48, r * 0.28);
+          targetCtx.bezierCurveTo(-r * 0.48, r * 0.58, -r * 0.32, r * 0.70, -r * 0.16, r * 0.70);
+          targetCtx.bezierCurveTo(r * 0.02, r * 0.70, sx - sw, r * 0.58, sx - sw, r * 0.36);
+          targetCtx.lineTo(sx - sw, -r * 0.54);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+
+          const bandW = sw * 3.1;
+          const bandH = r * 0.17;
+          const bandY = r * 0.14;
+          targetCtx.fillStyle = '#94a3b8';
+          targetCtx.strokeStyle = '#475569';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.roundRect(sx - bandW * 0.5, bandY - bandH * 0.5, bandW, bandH, r * 0.06);
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        default: {
+          targetCtx.fillStyle = '#94a3b8';
+          targetCtx.strokeStyle = '#475569';
+          targetCtx.lineWidth = lw;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+      }
+      targetCtx.restore();
+    }
+
+    // ==================== 273-2. 特別装備「グレイプニル」：神話級の縛鎖・無限結界シンメトリー幾何学紋章 ====================
+    function drawMythicGleipnirVectorEmblem(targetCtx, radius = 22, elapsedSec = 0, opts = {}) {
+      if (!targetCtx) return;
+      const r = Math.max(10, Number(radius) || 22);
+      const t = Number(elapsedSec) || 0;
+      const lightMode = !!(opts && opts.lightMode);
+      const showAura = !(opts && opts.noAura);
+      const outlineCol = '#1e293b';
+
+      const customImg = CUSTOM_GEAR_SVG_IMAGES.gleipnir;
+      if (customImg && customImg.complete && customImg.naturalWidth > 0) {
+        targetCtx.drawImage(customImg, -r * 1.15, -r * 1.15, r * 2.3, r * 2.3);
+        return;
+      }
+
+      targetCtx.save();
+      targetCtx.shadowBlur = 0;
+      targetCtx.shadowColor = 'transparent';
+      targetCtx.lineJoin = 'round';
+      targetCtx.lineCap = 'round';
+
+      if (showAura) {
+        targetCtx.save();
+        targetCtx.rotate(t * 0.95);
+        targetCtx.strokeStyle = '#fbbf24';
+        targetCtx.lineWidth = Math.max(1.4, r * 0.068);
+        targetCtx.setLineDash([r * 0.42, r * 0.16, r * 0.08, r * 0.16]);
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, r * 1.06, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+        targetCtx.restore();
+
+        targetCtx.save();
+        targetCtx.rotate(-t * 1.35);
+        targetCtx.strokeStyle = '#38bdf8';
+        targetCtx.lineWidth = Math.max(1.2, r * 0.055);
+        targetCtx.setLineDash([r * 0.34, r * 0.18]);
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, r * 0.94, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+        targetCtx.restore();
+
+        for (let k = 0; k < 4; k++) {
+          const a = Math.PI * 0.25 + (k / 4) * Math.PI * 2;
+          const ox = Math.cos(a) * r * 1.01;
+          const oy = Math.sin(a) * r * 1.01;
+          if (!lightMode) {
+            targetCtx.fillStyle = 'rgba(251, 191, 36, 0.36)';
+            targetCtx.beginPath();
+            targetCtx.arc(ox, oy, r * 0.13, 0, Math.PI * 2);
+            targetCtx.fill();
+          }
+          targetCtx.fillStyle = '#fde047';
+          targetCtx.strokeStyle = '#d97706';
+          targetCtx.lineWidth = Math.max(1.0, r * 0.045);
+          targetCtx.beginPath();
+          targetCtx.arc(ox, oy, r * 0.078, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+        }
+      }
+
+      for (let k = 0; k < 4; k++) {
+        targetCtx.save();
+        targetCtx.rotate((k / 4) * Math.PI * 2);
+        targetCtx.fillStyle = '#fbbf24';
+        targetCtx.strokeStyle = outlineCol;
+        targetCtx.lineWidth = Math.max(1.6, r * 0.075);
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, -r * 1.18);
+        targetCtx.lineTo(r * 0.19, -r * 0.80);
+        targetCtx.lineTo(0, -r * 0.66);
+        targetCtx.lineTo(-r * 0.19, -r * 0.80);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = '#38bdf8';
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, -r * 0.96);
+        targetCtx.lineTo(r * 0.09, -r * 0.78);
+        targetCtx.lineTo(0, -r * 0.70);
+        targetCtx.lineTo(-r * 0.09, -r * 0.78);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.restore();
+      }
+
+      const drawBraidedLoop = (angleRad, fillColor, rx, ry, bandW) => {
+        targetCtx.save();
+        targetCtx.rotate(angleRad);
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        targetCtx.strokeStyle = outlineCol;
+        targetCtx.lineWidth = bandW + Math.max(2.6, r * 0.13);
+        targetCtx.stroke();
+        targetCtx.strokeStyle = fillColor;
+        targetCtx.lineWidth = bandW;
+        targetCtx.stroke();
+        targetCtx.restore();
+      };
+
+      const bandW = Math.max(2.6, r * 0.155);
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+      targetCtx.strokeStyle = outlineCol;
+      targetCtx.lineWidth = bandW + Math.max(2.6, r * 0.13);
+      targetCtx.stroke();
+      targetCtx.strokeStyle = '#fefce8';
+      targetCtx.lineWidth = bandW;
+      targetCtx.stroke();
+
+      drawBraidedLoop(Math.PI * 0.25, '#7dd3fc', r * 0.78, r * 0.36, bandW);
+      drawBraidedLoop(-Math.PI * 0.25, '#fefce8', r * 0.78, r * 0.36, bandW);
+
+      targetCtx.save();
+      targetCtx.rotate(Math.PI * 0.25);
+      for (const [startA, endA] of [[-0.55, 0.55], [Math.PI - 0.55, Math.PI + 0.55]]) {
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, 0, r * 0.78, r * 0.36, 0, startA, endA);
+        targetCtx.strokeStyle = outlineCol;
+        targetCtx.lineWidth = bandW + Math.max(2.6, r * 0.13);
+        targetCtx.stroke();
+        targetCtx.strokeStyle = '#7dd3fc';
+        targetCtx.lineWidth = bandW;
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
+
+      const coreOuter = r * 0.34;
+      const coreInner = r * 0.22;
+      targetCtx.fillStyle = '#fbbf24';
+      targetCtx.strokeStyle = outlineCol;
+      targetCtx.lineWidth = Math.max(1.8, r * 0.085);
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, -coreOuter);
+      targetCtx.lineTo(coreOuter, 0);
+      targetCtx.lineTo(0, coreOuter);
+      targetCtx.lineTo(-coreOuter, 0);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = '#ffffff';
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, -coreInner);
+      targetCtx.lineTo(coreInner, 0);
+      targetCtx.lineTo(0, coreInner);
+      targetCtx.lineTo(-coreInner, 0);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      targetCtx.fillStyle = '#38bdf8';
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, r * 0.11, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.fillStyle = '#e0f2fe';
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, r * 0.055, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.restore();
+    }
+
+    // ==================== 273-3. 外周レアリティレイヤーの分離合成 ＆ 統合エントリー ====================
+    function drawOuterRarityLayerForVectorGear(targetCtx, radius, rarityId, rawColor, elapsedSec = 0, opts = {}) {
+      if (!targetCtx) return;
+      const r = Math.max(10, Number(radius) || 16);
+      const rar = Math.max(0, Math.floor(Number(rarityId) || 0));
+      const t = Number(elapsedSec) || 0;
+      const lightMode = !!(opts && opts.lightMode);
+      const glowEnabled = isWeaponGlowSettingEnabled();
+      const isCleanLab = (typeof isCleanLabThemeActive === 'function') && isCleanLabThemeActive();
+
+      let baseCol = String(rawColor || '');
+      if (rar === 0) {
+        baseCol = '#cbd5e1';
+      } else if (!baseCol && Array.isArray(RARITIES) && RARITIES[rar] && RARITIES[rar].color) {
+        baseCol = RARITIES[rar].color;
+      }
+      if (!baseCol) baseCol = '#cbd5e1';
+
+      const pal = getThemeContrastRarityGlowColors(baseCol, rar);
+
+      targetCtx.save();
+      targetCtx.shadowBlur = 0;
+      targetCtx.shadowColor = 'transparent';
+
+      if (!lightMode && glowEnabled) {
+        drawWeaponOrOrbRarityGlow(targetCtx, 0, 0, r, baseCol, rar, rar >= 7 ? 0.50 : 0.34, false);
+      }
+
+      targetCtx.strokeStyle = pal.ringColor;
+      targetCtx.globalAlpha = isCleanLab ? 0.94 : 0.85;
+      targetCtx.lineWidth = rar >= 7 ? 2.6 : 2.0;
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, r + 3.8, 0, Math.PI * 2);
+      targetCtx.stroke();
+
+      if (rar >= 5) {
+        targetCtx.save();
+        targetCtx.rotate(t * (rar >= 7 ? 1.85 : 1.15));
+        targetCtx.strokeStyle = pal.ringColor;
+        targetCtx.globalAlpha = isCleanLab ? 0.92 : 0.84;
+        targetCtx.lineWidth = rar >= 7 ? 2.2 : 1.7;
+        targetCtx.setLineDash(rar >= 7 ? [8, 5] : [6, 6]);
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, r + 7.2, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+        targetCtx.restore();
+      }
+
+      if (rar >= 7) {
+        targetCtx.save();
+        targetCtx.rotate(-t * 2.2);
+        targetCtx.strokeStyle = pal.haloColor;
+        targetCtx.globalAlpha = isCleanLab ? 0.72 : 0.65;
+        targetCtx.lineWidth = 1.5;
+        targetCtx.setLineDash([4, 6]);
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, r + 10.5, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+        targetCtx.restore();
+      }
+      targetCtx.restore();
+    }
+
+    // ==================== 276-3. アビスグリモア専用：以前の豪華な魔導書デザイン復元 ====================
+    function drawLegacyAbyssGrimoireVisual(targetCtx, radius = 19, elapsedSec = 0, opts = {}) {
+      if (!targetCtx) return;
+      const r = Math.max(10, Number(radius) || 19);
+      const t = Number(elapsedSec) || 0;
+      const lightMode = !!(opts && opts.lightMode);
+      const showAura = !(opts && opts.noAura);
+      const w = r * 1.48;
+      const h = r * 1.12;
+
+      const customImg = (typeof CUSTOM_GEAR_SVG_IMAGES !== 'undefined') ? CUSTOM_GEAR_SVG_IMAGES.abyss_grimoire : null;
+      if (customImg && customImg.complete && customImg.naturalWidth > 0) {
+        targetCtx.drawImage(customImg, -r * 1.15, -r * 1.15, r * 2.3, r * 2.3);
+        return;
+      }
+
+      targetCtx.save();
+      targetCtx.shadowBlur = 0;
+      targetCtx.shadowColor = 'transparent';
+      targetCtx.lineJoin = 'round';
+      targetCtx.lineCap = 'round';
+
+      if (showAura && !lightMode && (typeof isWeaponGlowSettingEnabled !== 'function' || isWeaponGlowSettingEnabled())) {
+        const pulse = 0.90 + Math.sin(t * 4.2) * 0.10;
+        const outerR = r * 1.85 * pulse;
+        const abyssGrad = targetCtx.createRadialGradient(0, 0, r * 0.15, 0, 0, outerR);
+        abyssGrad.addColorStop(0, 'rgba(220, 38, 38, 0.44)');
+        abyssGrad.addColorStop(0.45, 'rgba(147, 51, 234, 0.40)');
+        abyssGrad.addColorStop(0.78, 'rgba(59, 7, 100, 0.24)');
+        abyssGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        targetCtx.fillStyle = abyssGrad;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, outerR, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      if (showAura) {
+        targetCtx.save();
+        targetCtx.rotate(t * 1.9);
+        targetCtx.strokeStyle = 'rgba(254, 240, 138, 0.88)';
+        targetCtx.lineWidth = Math.max(1.5, r * 0.088);
+        targetCtx.setLineDash([r * 0.28, r * 0.24]);
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, r * 1.18, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+        targetCtx.restore();
+      }
+
+      targetCtx.fillStyle = '#1e0a3c';
+      targetCtx.strokeStyle = '#fef08a';
+      targetCtx.lineWidth = Math.max(1.8, r * 0.12);
+      targetCtx.beginPath();
+      targetCtx.moveTo(-1, -h * 0.45);
+      targetCtx.lineTo(-w * 0.56, -h * 0.56);
+      targetCtx.lineTo(-w * 0.52, h * 0.46);
+      targetCtx.lineTo(-1, h * 0.54);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      targetCtx.beginPath();
+      targetCtx.moveTo(1, -h * 0.45);
+      targetCtx.lineTo(w * 0.56, -h * 0.56);
+      targetCtx.lineTo(w * 0.52, h * 0.46);
+      targetCtx.lineTo(1, h * 0.54);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = '#f8fafc';
+      targetCtx.beginPath();
+      targetCtx.moveTo(-1.2, -h * 0.36);
+      targetCtx.lineTo(-w * 0.44, -h * 0.44);
+      targetCtx.lineTo(-w * 0.41, h * 0.34);
+      targetCtx.lineTo(-1.2, h * 0.42);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      targetCtx.beginPath();
+      targetCtx.moveTo(1.2, -h * 0.36);
+      targetCtx.lineTo(w * 0.44, -h * 0.44);
+      targetCtx.lineTo(w * 0.41, h * 0.34);
+      targetCtx.lineTo(1.2, h * 0.42);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      targetCtx.strokeStyle = '#581c87';
+      targetCtx.lineWidth = Math.max(2.0, r * 0.14);
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, -h * 0.48);
+      targetCtx.lineTo(0, h * 0.56);
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = '#fde047';
+      targetCtx.strokeStyle = '#be123c';
+      targetCtx.lineWidth = Math.max(1.0, r * 0.055);
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      if (showAura) {
+        const dotAngles = [t * 1.1 + 0.5, t * 1.1 + 2.6, t * 1.1 + 4.4];
+        for (let i = 0; i < dotAngles.length; i++) {
+          const a = dotAngles[i];
+          const dr = r * (0.86 + (i % 2) * 0.36);
+          const dx = Math.cos(a) * dr;
+          const dy = Math.sin(a) * dr;
+          const pr = r * (i === 0 ? 0.14 : 0.10);
+          if (!lightMode) {
+            targetCtx.fillStyle = 'rgba(250, 204, 21, 0.34)';
+            targetCtx.beginPath();
+            targetCtx.arc(dx, dy, pr * 2.1, 0, Math.PI * 2);
+            targetCtx.fill();
+          }
+          targetCtx.fillStyle = i === 1 ? '#f43f5e' : '#fde047';
+          targetCtx.beginPath();
+          targetCtx.arc(dx, dy, pr, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.fillStyle = '#ffffff';
+          targetCtx.beginPath();
+          targetCtx.arc(dx, dy, pr * 0.45, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      }
+      targetCtx.restore();
+    }
+
+    function drawUnifiedGearWithRarityLayer(targetCtx, itemOrKey, x, y, radius = 16, opts = {}) {
+      if (!targetCtx) return;
+      const vectorKey = normalizeUnifiedGearVectorKey(itemOrKey);
+      const rar = (opts && Number.isFinite(Number(opts.rarity)))
+        ? Math.floor(Number(opts.rarity))
+        : Math.floor(Number(itemOrKey && itemOrKey.rarity) || 0);
+      const rawColor = (opts && opts.color) || (itemOrKey && itemOrKey.color) || '';
+      const t = (opts && Number.isFinite(Number(opts.elapsed))) ? Number(opts.elapsed) : (game.elapsed || 0);
+      const rot = (opts && Number.isFinite(Number(opts.rotation))) ? Number(opts.rotation) : 0;
+      const lightMode = !!(opts && opts.lightMode);
+      const skipOuterLayer = !!(opts && opts.skipOuterLayer);
+
+      targetCtx.save();
+      targetCtx.translate(x, y);
+
+      if (vectorKey === 'gleipnir') {
+        if (!skipOuterLayer && !lightMode && isWeaponGlowSettingEnabled()) {
+          drawWeaponOrOrbRarityGlow(targetCtx, 0, 0, radius * 1.1, '#fde047', 9, 0.52, false);
+        }
+        targetCtx.rotate(rot);
+        drawMythicGleipnirVectorEmblem(targetCtx, radius, t, { lightMode, noAura: skipOuterLayer });
+      } else if (vectorKey === 'abyss_grimoire') {
+        targetCtx.rotate(rot);
+        drawLegacyAbyssGrimoireVisual(targetCtx, radius, t, { lightMode, noAura: false });
+      } else {
+        if (!skipOuterLayer) {
+          drawOuterRarityLayerForVectorGear(targetCtx, radius, rar, rawColor, t, { lightMode });
+        }
+        targetCtx.rotate(rot);
+        drawMinimalVectorGearCore(targetCtx, vectorKey, radius, t);
+      }
+      targetCtx.restore();
+    }
+
+    // ==================== 273-4. インベントリ・ツールチップ用 共通ベクターアイコンキャッシュ ====================
+    const unifiedGearIconDataUrlCache = new Map();
+
+    function getUnifiedGearIconDataUrl(itemOrKey, rarityId = -1, pxSize = 64) {
+      const vectorKey = normalizeUnifiedGearVectorKey(itemOrKey);
+      const rar = rarityId >= 0 ? Math.floor(Number(rarityId)) : Math.floor(Number(itemOrKey && itemOrKey.rarity) || 0);
+      const sz = Math.max(32, Math.min(128, Math.floor(Number(pxSize) || 64)));
+      const cacheKey = `${vectorKey}|${rar}|${sz}`;
+      if (unifiedGearIconDataUrlCache.has(cacheKey)) return unifiedGearIconDataUrlCache.get(cacheKey);
+
+      const off = document.createElement('canvas');
+      off.width = sz;
+      off.height = sz;
+      const octx = off.getContext('2d');
+      if (!octx) return '';
+
+      const drawR = vectorKey === 'gleipnir' ? (sz * 0.36) : (sz * 0.39);
+      drawUnifiedGearWithRarityLayer(octx, vectorKey, sz * 0.5, sz * 0.5, drawR, {
+        rarity: rar,
+        elapsed: 0,
+        lightMode: true,
+        skipOuterLayer: vectorKey !== 'gleipnir'
+      });
+
+      const url = off.toDataURL('image/png');
+      unifiedGearIconDataUrlCache.set(cacheKey, url);
+      return url;
+    }
+
+    function getUnifiedGearIconImgHtml(itemOrKey, rarityId = -1, altText = '') {
+      const src = getUnifiedGearIconDataUrl(itemOrKey, rarityId, 64);
+      if (!src) return '';
+      const safeAlt = String(altText || (itemOrKey && (itemOrKey.jp || itemOrKey.name)) || '').replace(/"/g, '&quot;');
+      return `<img class="vector-gear-icon-img" src="${src}" alt="${safeAlt}" />`;
+    }
+
+    function drawThemedOrbCircle(targetCtx, x, y, radius, fillColor, coreColor = '#ffffff', rarityId = -1, lightMode = false, equipItem = null) {
+      if (!targetCtx) return;
+      const targetItem = equipItem || { type: 'mana_orb', rarity: rarityId >= 0 ? rarityId : 5, color: fillColor };
+      drawUnifiedGearWithRarityLayer(targetCtx, targetItem, x, y, Math.max(9, Number(radius) || 12), {
+        rarity: rarityId >= 0 ? rarityId : (targetItem.rarity || 5),
+        color: fillColor,
+        lightMode
+      });
+    }
+
+    function drawThemedOutlinedText(
+      targetCtx, text, x, y, fillColor = '#ffffff', fontSpec = '900 13px system-ui, sans-serif',
+      align = 'center', baseline = 'middle'
+    ) {
+      if (!targetCtx || !text) return;
+      const theme = getActiveVisualTheme();
+      targetCtx.save();
+      if (theme.suppressShadowBlur) {
+        targetCtx.shadowBlur = 0;
+        targetCtx.shadowColor = 'transparent';
+      }
+      targetCtx.font = fontSpec;
+      targetCtx.textAlign = align;
+      targetCtx.textBaseline = baseline;
+      targetCtx.lineJoin = 'round';
+      targetCtx.lineWidth = theme.textStrokeWidth;
+      targetCtx.strokeStyle = theme.textStrokeColor;
+      targetCtx.strokeText(text, x, y);
+      targetCtx.fillStyle = fillColor || '#ffffff';
+      targetCtx.fillText(text, x, y);
+      targetCtx.restore();
+    }
+
+    // ==================== 272-2. クリーンラボ＆マットスレート：頭上テキスト太ストローク（縁取り）統一 ====================
+    const OVERHEAD_TEXT_STROKE_COLOR = 'rgba(8, 12, 24, 0.94)';
+    const OVERHEAD_TEXT_STROKE_WIDTH = 4;
+
+    function drawOverheadTextWithThickStroke(
+      targetCtx, text, x, y, fillColor = '#ffffff', fontSpec = '900 12px system-ui, sans-serif',
+      align = 'center', baseline = 'bottom'
+    ) {
+      if (!targetCtx || !text) return;
+      targetCtx.save();
+      targetCtx.font = fontSpec;
+      targetCtx.textAlign = align;
+      targetCtx.textBaseline = baseline;
+      targetCtx.lineJoin = 'round';
+      targetCtx.miterLimit = 2;
+      targetCtx.lineWidth = OVERHEAD_TEXT_STROKE_WIDTH;
+      targetCtx.strokeStyle = OVERHEAD_TEXT_STROKE_COLOR;
+      targetCtx.strokeText(text, x, y);
+      targetCtx.fillStyle = fillColor || '#ffffff';
+      targetCtx.fillText(text, x, y);
+      targetCtx.restore();
+    }
+
+    function installVectorThemeCanvasTextStrokeGuard(targetCtx) {
+      if (!targetCtx || targetCtx._vectorThemeTextStrokeWrapped) return;
+      targetCtx._vectorThemeTextStrokeWrapped = true;
+
+      const origFillText = targetCtx.fillText.bind(targetCtx);
+      const origStrokeText = targetCtx.strokeText.bind(targetCtx);
+
+      let lastStrokedKey = '';
+      let lastStrokedAt = 0;
+
+      targetCtx.strokeText = function(text, x, y, maxWidth) {
+        const isFlat = (typeof isVectorFlatVisualThemeActive === 'function') && isVectorFlatVisualThemeActive();
+        if (isFlat) {
+          const prevW = targetCtx.lineWidth;
+          const prevJoin = targetCtx.lineJoin;
+          const prevStroke = targetCtx.strokeStyle;
+          targetCtx.lineJoin = 'round';
+          targetCtx.miterLimit = 2;
+          if (!Number.isFinite(prevW) || prevW < OVERHEAD_TEXT_STROKE_WIDTH) {
+            targetCtx.lineWidth = OVERHEAD_TEXT_STROKE_WIDTH;
+          }
+          targetCtx.strokeStyle = OVERHEAD_TEXT_STROKE_COLOR;
+          if (maxWidth !== undefined) origStrokeText(text, x, y, maxWidth);
+          else origStrokeText(text, x, y);
+          targetCtx.lineWidth = prevW;
+          targetCtx.lineJoin = prevJoin;
+          targetCtx.strokeStyle = prevStroke;
+        } else {
+          if (maxWidth !== undefined) origStrokeText(text, x, y, maxWidth);
+          else origStrokeText(text, x, y);
+        }
+        lastStrokedKey = `${String(text)}|${Math.round(Number(x) || 0)}|${Math.round(Number(y) || 0)}`;
+        lastStrokedAt = performance.now();
+      };
+
+      targetCtx.fillText = function(text, x, y, maxWidth) {
+        const isFlat = (typeof isVectorFlatVisualThemeActive === 'function') && isVectorFlatVisualThemeActive();
+        if (isFlat) {
+          const curKey = `${String(text)}|${Math.round(Number(x) || 0)}|${Math.round(Number(y) || 0)}`;
+          const alreadyStrokedJustNow = (curKey === lastStrokedKey && (performance.now() - lastStrokedAt) < 16);
+          if (!alreadyStrokedJustNow) {
+            const prevW = targetCtx.lineWidth;
+            const prevJoin = targetCtx.lineJoin;
+            const prevStroke = targetCtx.strokeStyle;
+            const prevMiter = targetCtx.miterLimit;
+            targetCtx.lineJoin = 'round';
+            targetCtx.miterLimit = 2;
+            targetCtx.lineWidth = OVERHEAD_TEXT_STROKE_WIDTH;
+            targetCtx.strokeStyle = OVERHEAD_TEXT_STROKE_COLOR;
+            if (maxWidth !== undefined) origStrokeText(text, x, y, maxWidth);
+            else origStrokeText(text, x, y);
+            targetCtx.lineWidth = prevW;
+            targetCtx.lineJoin = prevJoin;
+            targetCtx.strokeStyle = prevStroke;
+            targetCtx.miterLimit = prevMiter;
+          }
+        }
+        if (maxWidth !== undefined) origFillText(text, x, y, maxWidth);
+        else origFillText(text, x, y);
+      };
+    }
+
+    window.addEventListener('load', () => {
+      if (typeof ctx !== 'undefined' && ctx) {
+        installVectorThemeCanvasTextStrokeGuard(ctx);
+      }
+    });
+
+    function drawGlowCircle(x, y, radius, color, alpha = 0.24, isWeaponGlow = false) {
+      if (typeof isVectorFlatVisualThemeActive === 'function' && isVectorFlatVisualThemeActive()) {
+        if (!(isWeaponGlow === true && typeof isWeaponGlowSettingEnabled === 'function' && isWeaponGlowSettingEnabled())) {
+          return;
+        }
+      }
       if (radius <= 0 || alpha <= 0.005) return;
       const spr = getGlowCircleSprite(color);
       const r = radius * 1.45;
@@ -62945,10 +64837,16 @@
 
     function renderLightHitboxWorld() {
       const p = game.player;
+      if (typeof isVectorFlatVisualThemeActive === 'function' && isVectorFlatVisualThemeActive()) {
+        const curZ = (typeof getActiveCameraZoom === 'function') ? Math.max(0.1, getActiveCameraZoom()) : 1.0;
+        drawThemedFieldBackgroundAndGrid(ctx, game.camX, game.camY, viewW / curZ, viewH / curZ, WORLD_RADIUS, 80);
+      }
       ctx.lineWidth = 1.5;
 
       // アリーナ外壁のみ単線描画
-      ctx.strokeStyle = '#ef4444';
+      ctx.strokeStyle = (typeof isVectorFlatVisualThemeActive === 'function' && isVectorFlatVisualThemeActive())
+        ? getActiveVisualTheme().worldBorderColor
+        : '#ef4444';
       ctx.beginPath();
       ctx.arc(0, 0, WORLD_RADIUS, 0, Math.PI * 2);
       ctx.stroke();
@@ -63091,6 +64989,7 @@
           for (let i = 1; i < nodes.length; i++) {
             const n = nodes[i];
             if (n.kind !== 'part') continue;
+            if (typeof isBombPartCoolingDownNow === 'function' && isBombPartCoolingDownNow(n.part, n)) continue;
             const rPosP = getChainNodeVisualPos(p, chain, n, i);
             ctx.strokeStyle = n.rar ? n.rar.color : '#e2e8f0';
             ctx.beginPath();
@@ -63152,7 +65051,7 @@
       const p = game.player;
       ctx.setTransform(renderResState.scaleX, 0, 0, renderResState.scaleY, 0, 0);
       ctx.save();
-      ctx.fillStyle = '#060a14';
+      ctx.fillStyle = (typeof getActiveVisualTheme === 'function') ? getActiveVisualTheme().bgOuterFill : '#060a14';
       ctx.fillRect(0, 0, viewW, viewH);
 
       if (!p) { ctx.restore(); return; }
@@ -63404,18 +65303,12 @@
         const rar = RARITIES[dr.part.rarity];
         ctx.save();
         ctx.translate(dr.x, dr.y + by);
-        if (itemGlowOn) drawGlowCircle(0, 0, dr.radius + 2 + dr.part.rarity * 0.7, rar.color, 0.26);
-        ctx.fillStyle = 'rgba(8, 13, 26, 0.92)';
-        ctx.strokeStyle = rar.color;
-        ctx.lineWidth = dr.part.rarity >= 4 ? 3 : 2.2;
-        ctx.beginPath();
-        ctx.arc(0, 0, dr.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.font = '15px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(def.icon, 0, 1);
+        drawUnifiedGearWithRarityLayer(ctx, dr.part, 0, 0, Math.max(13, Number(dr.radius) || 15), {
+          rarity: dr.part.rarity,
+          color: rar ? rar.color : '#cbd5e1',
+          elapsed: game.elapsed || 0,
+          lightMode: !itemGlowOn
+        });
         // レアリティ小ラベル
         if (dr.part.rarity >= 1) {
           ctx.font = 'bold 9px sans-serif';
@@ -63442,6 +65335,7 @@
         }
         ctx.restore();
       }
+        if (typeof drawUltraFloorDropParticles === 'function') drawUltraFloorDropParticles(false);
       } // end !isSpectatorHidingXpAndDrops (drops)
 
       // 6) ダッシュ青残像（画面外カリング）
@@ -63582,14 +65476,7 @@
         const a = Math.min(1, (ft.life / ft.maxLife) * 1.5);
         ctx.save();
         ctx.globalAlpha = a;
-        ctx.font = `900 ${ft.size}px system-ui, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.lineWidth = 3.5;
-        ctx.strokeStyle = 'rgba(6, 10, 20, 0.9)';
-        ctx.strokeText(ft.text, ft.x, ft.y);
-        ctx.fillStyle = ft.color;
-        ctx.fillText(ft.text, ft.x, ft.y);
+        drawThemedOutlinedText(ctx, ft.text, ft.x, ft.y, ft.color, `900 ${ft.size}px system-ui, sans-serif`, 'center', 'middle');
         ctx.restore();
       }
       } // end if (settings.lightGraphics) else
@@ -63638,6 +65525,11 @@
     }
 
     function drawArenaBackground() {
+      if (typeof isVectorFlatVisualThemeActive === 'function' && isVectorFlatVisualThemeActive()) {
+        const curZ = (typeof getActiveCameraZoom === 'function') ? Math.max(0.1, getActiveCameraZoom()) : 1.0;
+        drawThemedFieldBackgroundAndGrid(ctx, game.camX, game.camY, viewW / curZ, viewH / curZ, WORLD_RADIUS, 80);
+        return;
+      }
       // アリーナ円盤
       ctx.fillStyle = '#090f1d';
       ctx.beginPath();
@@ -63979,9 +65871,7 @@
           ctx.stroke();
         }
 
-        // 鎖の通常線分を1パスにバッチ描画（解放展開中は破線2重描きを省略して高速化）
-        ctx.strokeStyle = p.dashSnapTimer > 0 ? '#67e8f9' : '#64748b';
-        ctx.lineWidth = 4.2;
+        // 鎖の通常線分を1パスにバッチ描画（クリーンラボ／マットスレート時は濃い太枠アウトラインを先に重ね描き）
         ctx.beginPath();
         for (let i = 1; i < nodes.length; i++) {
           const a = nodes[i - 1], b = nodes[i];
@@ -63991,6 +65881,17 @@
           ctx.moveTo(pa.x, pa.y);
           ctx.lineTo(pb.x, pb.y);
         }
+        const chainTheme = getActiveVisualTheme();
+        if (chainTheme.isVectorFlat && chainTheme.chainOutlineColor) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = chainTheme.chainOutlineColor;
+          ctx.lineWidth = 4.2 + chainTheme.chainOutlineExtra;
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.strokeStyle = p.dashSnapTimer > 0 ? '#67e8f9' : (isCleanLabThemeActive() ? '#64748b' : '#64748b');
+        ctx.lineWidth = 4.2;
         ctx.stroke();
 
         // 251-2：プレイヤーコア外周の接続金具リング（外周接続の自然なジョイント表現）
@@ -64070,6 +65971,7 @@
             }
           }
 
+          if (typeof isBombPartCoolingDownNow === 'function' && isBombPartCoolingDownNow(n.part, n)) continue;
           drawWeaponPartNode(n, rPos.x, rPos.y);
         }
       }
@@ -64087,175 +65989,34 @@
 
     function drawWeaponPartNode(n, renderX = null, renderY = null) {
       const rar = n.rar;
-      const type = n.part.type;
       const drawX = Number.isFinite(renderX) ? renderX : n.x;
       const drawY = Number.isFinite(renderY) ? renderY : n.y;
+      const partObj = n.part || { type: 'flail', rarity: 0 };
+      const vKey = normalizeUnifiedGearVectorKey(partObj);
+      const drawRot = (vKey === 'saw') ? ((game.elapsed || 0) * 6.5) : (n.rotAngle || 0);
 
-      ctx.save();
-      ctx.translate(drawX, drawY);
+      // 272-1 & 273-1〜4：鎖上パーツ・先端武器を共通ミニマルベクター＋外周レアリティレイヤーへ統一
+      drawUnifiedGearWithRarityLayer(ctx, partObj, drawX, drawY, Math.max(10, Number(n.radius) || 14), {
+        rarity: partObj.rarity,
+        color: rar ? rar.color : '#38bdf8',
+        rotation: drawRot,
+        elapsed: game.elapsed || 0,
+        lightMode: false
+      });
 
-      // 1) 通常時の武器グロー（設定「武器の発光: OFF」時は完全スキップしてラグ軽減）
-      if (game.weaponGlowEnabled !== false) {
-        const isBoostLight = (input.rightDown || input.keys['ShiftLeft'] || input.keys['ShiftRight']) && game.chains.length >= 2;
-        if (!isBoostLight) {
-          if (n.speed > 10) {
-            const glowCol = game.player.dashSnapTimer > 0 ? '#67e8f9' : rar.color;
-            drawGlowCircle(0, 0, n.radius + 4, glowCol, 0.34);
-          } else if (n.part.rarity >= 2) {
-            drawGlowCircle(0, 0, n.radius + 2 + n.part.rarity * 0.4, rar.color, 0.22);
-          }
-        }
-
-        // 1.5) グレイプニル装備時：神秘的な白金〜虹色の神話級オーラ＆回転ルーンリング
-        if (isGleipnirItem(n.part)) {
-          const tG = game.elapsed || 0;
-          const gHue = Math.floor((tG * 90) % 360);
-          ctx.save();
-          if (typeof drawGlowCircle === 'function') {
-            drawGlowCircle(0, 0, n.radius * 2.4, '#fef9c3', 0.42);
-            drawGlowCircle(0, 0, n.radius * 1.65, `hsl(${gHue}, 95%, 78%)`, 0.36);
-          }
-          ctx.rotate(tG * 4.2);
-          ctx.strokeStyle = '#fef9c3';
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.arc(0, 0, n.radius + 7, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.strokeStyle = `hsl(${(gHue + 120) % 360}, 95%, 78%)`;
-          ctx.lineWidth = 1.8;
-          ctx.setLineDash([7, 5]);
-          ctx.beginPath();
-          ctx.arc(0, 0, n.radius + 13, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.restore();
-        }
-
-        // 2) 右クリック押下中（または常時右クリックON中）：先端武器が光るエフェクトを復元
-        if (n.isTip && isRightClickChainGlowOn()) {
-          const wCol = rar ? rar.color : '#38bdf8';
-          drawGlowCircle(0, 0, n.radius * 2.1, wCol, 0.42);
-          ctx.save();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2.6;
-          ctx.globalAlpha = 0.88;
-          ctx.beginPath();
-          ctx.arc(0, 0, n.radius + 4, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
+      // 右クリック押下中（または常時右クリックON中）：先端武器ハイライトリングを維持
+      if (n.isTip && isRightClickChainGlowOn() && isWeaponGlowSettingEnabled()) {
+        const wCol = rar ? rar.color : '#38bdf8';
+        drawGlowCircle(drawX, drawY, n.radius * 2.1, wCol, 0.42, true);
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.6;
+        ctx.globalAlpha = 0.88;
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, n.radius + 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
       }
-
-      ctx.rotate(n.rotAngle || 0);
-
-      if (type === 'mace') {
-        // トゲ付き鉄球
-        ctx.fillStyle = '#334155';
-        ctx.strokeStyle = rar.color;
-        ctx.lineWidth = 2.6;
-        const spikes = 8;
-        ctx.beginPath();
-        for (let i = 0; i < spikes * 2; i++) {
-          const a = (i / (spikes * 2)) * Math.PI * 2;
-          const r = i % 2 === 0 ? n.radius + 5 : n.radius * 0.82;
-          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = rar.color;
-        ctx.beginPath();
-        ctx.arc(0, 0, n.radius * 0.34, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (type === 'saw') {
-        // 回転丸ノコ
-        ctx.fillStyle = '#4c0519';
-        ctx.strokeStyle = rar.color;
-        ctx.lineWidth = 2.2;
-        const teeth = 12;
-        ctx.beginPath();
-        for (let i = 0; i < teeth * 2; i++) {
-          const a = (i / (teeth * 2)) * Math.PI * 2;
-          const r = i % 2 === 0 ? n.radius + 4 : n.radius * 0.72;
-          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#fb7185';
-        ctx.beginPath();
-        ctx.arc(0, 0, n.radius * 0.32, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (type === 'bomb') {
-        const ready = n.bombCd <= 0;
-        ctx.fillStyle = ready ? '#431407' : 'rgba(30, 41, 59, 0.6)';
-        ctx.strokeStyle = ready ? rar.color : '#64748b';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.arc(0, 0, n.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        if (ready) {
-          ctx.fillStyle = '#f97316';
-          ctx.beginPath();
-          ctx.arc(0, 0, n.radius * 0.45, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          // 再生進捗リング
-          const prog = 1 - n.bombCd / n.bombMaxCd;
-          ctx.strokeStyle = '#fb923c';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(0, 0, n.radius - 3, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
-          ctx.stroke();
-        }
-      } else if (type === 'shield') {
-        ctx.fillStyle = 'rgba(8, 51, 68, 0.9)';
-        ctx.strokeStyle = rar.color;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2;
-          const x = Math.cos(a) * n.radius, y = Math.sin(a) * n.radius;
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else if (type === 'dev_onepunch') {
-        // 開発者ワンパン武器：極大オーラ＆金色コア
-        drawGlowCircle(0, 0, n.radius + 8, '#ef4444', 0.36);
-        ctx.fillStyle = '#450a0a';
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, n.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.rotate(-(n.rotAngle || 0));
-        ctx.font = `${Math.round(n.radius * 1.1)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(n.def.icon, 0, 1);
-      } else {
-        // thruster / magnet / spring / splitter
-        ctx.fillStyle = '#0f172a';
-        ctx.strokeStyle = rar.color;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.arc(0, 0, n.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.rotate(-(n.rotAngle || 0));
-        ctx.font = `${Math.round(n.radius * 1.05)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(n.def.icon, 0, 1);
-      }
-
-      ctx.restore();
     }
 
     function drawPlayerCore() {
@@ -64265,13 +66026,11 @@
       // コア軽量グロー＆本体（shadowBlur不使用）
       const blink = p.invuln > 0 && Math.floor(p.invuln * 24) % 2 === 0;
       drawGlowCircle(p.x, p.y, p.radius + (p.dashTimer > 0 ? 7 : 3), p.dashTimer > 0 ? '#67e8f9' : '#38bdf8', p.dashTimer > 0 ? 0.38 : 0.24);
-      ctx.fillStyle = p.dashTimer > 0 ? '#67e8f9' : (blink ? '#fda4af' : '#0ea5e9');
-      ctx.strokeStyle = p.dashTimer > 0 ? '#ffffff' : (input.leftDown ? '#22d3ee' : '#e0f2fe');
-      ctx.lineWidth = input.leftDown ? 4.5 : 3;
+      const pFillCol = p.dashTimer > 0 ? '#67e8f9' : (blink ? '#fda4af' : '#0ea5e9');
+      const pStrokeCol = p.dashTimer > 0 ? '#ffffff' : (input.leftDown ? '#22d3ee' : '#e0f2fe');
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      fillAndStrokeThemedVectorShape(ctx, pFillCol, pStrokeCol, input.leftDown ? 3.5 : 3.0);
 
       // コア中心核
       ctx.fillStyle = '#f8fafc';
@@ -65908,6 +67667,7 @@
       if (typeof applyRoleBonusesToPlayer === 'function') applyRoleBonusesToPlayer(p, false);
       applyDerivedSkillStats(p, false);
       if (typeof syncPlayerManaStats === 'function') syncPlayerManaStats(p, false);
+      if (typeof migrateAllOwnedItemsNameAndDesc === 'function') migrateAllOwnedItemsNameAndDesc(p);
       p.hp = p.maxHp; // 安全に再開できるよう満タン回復
       p.dashCharges = p.dashMaxCharges;
 
@@ -66956,6 +68716,599 @@
     }
     window.addEventListener('load', sanitizeSettingsPanelNoEmojiKeepGear);
 
+    // ==================== 275-1, 2, 3. HUD ＆ スキルツリー 絵文字削除・レイアウト保証 ====================
+    function stripAllUiEmojisClean(rawText) {
+      return String(rawText || '')
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\uFE0F\u200D]/gu, '')
+        .replace(/[ \t]{2,}/g, ' ');
+    }
+
+    function sanitizeElementTextNoEmoji(rootEl, excludeFn = null) {
+      if (!rootEl) return;
+      const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        if (!n.nodeValue || !n.nodeValue.trim()) continue;
+        if (typeof excludeFn === 'function' && excludeFn(n.parentElement, n)) continue;
+        nodes.push(n);
+      }
+      for (let i = 0; i < nodes.length; i++) {
+        const tn = nodes[i];
+        const orig = tn.nodeValue;
+        const cleaned = stripAllUiEmojisClean(orig);
+        if (cleaned !== orig) {
+          tn.nodeValue = cleaned.replace(/^\s+/, orig.startsWith(' ') ? ' ' : '');
+        }
+      }
+    }
+
+    function clearSkillDefinitionIconsNoEmoji() {
+      const sources = [];
+      if (typeof SKILLS !== 'undefined' && SKILLS) sources.push(SKILLS);
+      if (typeof SKILL_TREE !== 'undefined' && SKILL_TREE) sources.push(SKILL_TREE);
+      if (typeof SKILL_TREE_NODES !== 'undefined' && SKILL_TREE_NODES) sources.push(SKILL_TREE_NODES);
+      if (typeof SKILL_DEFS !== 'undefined' && SKILL_DEFS) sources.push(SKILL_DEFS);
+      for (let si = 0; si < sources.length; si++) {
+        const src = sources[si];
+        const items = Array.isArray(src) ? src : (typeof src === 'object' ? Object.values(src) : []);
+        for (let i = 0; i < items.length; i++) {
+          const sk = items[i];
+          if (!sk || typeof sk !== 'object') continue;
+          if ('icon' in sk) sk.icon = '';
+          if (typeof sk.name === 'string') sk.name = stripAllUiEmojisClean(sk.name).trim();
+          if (typeof sk.jp === 'string') sk.jp = stripAllUiEmojisClean(sk.jp).trim();
+          if (typeof sk.desc === 'string') sk.desc = stripAllUiEmojisClean(sk.desc).trim();
+        }
+      }
+    }
+    clearSkillDefinitionIconsNoEmoji();
+
+    function sanitizeSkillTreeModalUi() {
+      const modals = [
+        document.getElementById('tree-modal'),
+        document.getElementById('skill-tree-modal')
+      ].filter(Boolean);
+      for (let i = 0; i < modals.length; i++) {
+        const modal = modals[i];
+        sanitizeElementTextNoEmoji(modal);
+        const card = modal.querySelector('.modal-card, .tree-card') || modal;
+        const headerEl =
+          modal.querySelector('.tree-header, .modal-header, .sticky-modal-header') ||
+          card.firstElementChild;
+        if (headerEl) headerEl.classList.add('sticky-modal-header');
+      }
+    }
+
+    function sanitizeBottomLeftHudButtonsNoEmoji() {
+      const btnIds = ['bag-hud-btn', 'magic-bag-hud-btn', 'skill-panel', 'role-panel-btn', 'bestiary-hud-btn'];
+      for (let i = 0; i < btnIds.length; i++) {
+        const btn = document.getElementById(btnIds[i]);
+        if (btn) sanitizeElementTextNoEmoji(btn);
+      }
+    }
+
+    function isProtectedTopLeftSystemButton(el) {
+      if (!el) return false;
+      const btn = el.closest('button');
+      if (!btn) return false;
+      const idLow = String(btn.id || '').toLowerCase();
+      const titleTxt = String(btn.title || btn.getAttribute('aria-label') || '');
+      if (
+        idLow === 'btn-control-mode' || idLow === 'btn-input-mode' || idLow === 'btn-mouse-toggle' ||
+        idLow === 'btn-kbd-toggle' || idLow === 'btn-settings' || idLow === 'btn-open-settings' ||
+        idLow === 'settings-btn' || idLow === 'btn-dev' || idLow === 'btn-dev-panel' ||
+        idLow === 'dev-btn' || idLow === 'btn-debug' ||
+        /(setting|config|debug|dev|control|input|mouse|keyboard|kbd)/.test(idLow)
+      ) return true;
+      if (btn.closest('.hud-sys-btns, .hud-system-btns, .top-left-sys-btns, .hud-icon-btns')) return true;
+      if (/キーボード|マウス|操作切|設定|SETTINGS|デバッグ|開発者/i.test(titleTxt)) return true;
+      const rawTxt = String(btn.textContent || '').trim();
+      const withoutEmoji = stripAllUiEmojisClean(rawTxt).trim();
+      if (rawTxt.length > 0 && withoutEmoji.length === 0 && /[\u2699\u{1F5B1}\u{2328}\u{1F6E0}\u{1F41E}\u{1F527}]/u.test(rawTxt)) return true;
+      return false;
+    }
+
+    function sanitizeTopLeftHudNoEmojiKeepSystemButtons() {
+      const roots = [
+        document.getElementById('top-left-hud'),
+        document.getElementById('hud-top-left'),
+        document.getElementById('top-left-panel'),
+        document.querySelector('.hud-top-left')
+      ].filter(Boolean);
+      const uniqueRoots = Array.from(new Set(roots));
+      for (let i = 0; i < uniqueRoots.length; i++) {
+        sanitizeElementTextNoEmoji(uniqueRoots[i], (parentEl) => isProtectedTopLeftSystemButton(parentEl));
+      }
+      if (typeof removeTopLeftFooterModeLabels === 'function') removeTopLeftFooterModeLabels();
+    }
+
+    // ==================== 278-2. 左上HUD右下のモード表記完全削除 ====================
+    const TOP_LEFT_REMOVED_MODE_REGEX = /^(?:召喚モード|魔法モード|巻き取りガード|遠心[開解]放ブースト|通常モード)$/;
+
+    function removeTopLeftFooterModeLabels() {
+      const topLeftRoot =
+        document.getElementById('top-left-hud') ||
+        document.getElementById('hud-top-left') ||
+        document.getElementById('top-left-panel') ||
+        document.querySelector('.hud-top-left');
+      if (!topLeftRoot) return;
+
+      const knownModeEls = topLeftRoot.querySelectorAll(
+        '#hud-mode-label, #hud-boost-label, #hud-guard-label, #hud-summon-mode, #necro-summon-mode-pill, #hud-centrifugal-boost, .hud-summon-mode-pill, .hud-mode-badge'
+      );
+      knownModeEls.forEach((el) => {
+        el.classList.add('hud-footer-mode-removed');
+        if (el.textContent) el.textContent = '';
+      });
+
+      topLeftRoot.querySelectorAll('span, div, b, small').forEach((el) => {
+        if (!el || el.children.length > 1) return;
+        const cleanTxt = String(el.textContent || '')
+          .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u200D\uFE0F]/gu, '')
+          .trim();
+        if (cleanTxt && TOP_LEFT_REMOVED_MODE_REGEX.test(cleanTxt)) {
+          el.classList.add('hud-footer-mode-removed');
+          el.textContent = '';
+        }
+      });
+    }
+
+    // ==================== 278-3 & 4. グレイプニル説明文修正 ＆ 武器4種名称統一 ====================
+    const GLEIPNIR_UPDATED_DESC =
+      '裏ボス「アルファ」を撃破した証。装備中は[5]瞬間移動・[6]直接攻撃 を通常プレイでも発動可能。';
+
+    const WEAPON_DISPLAY_NAME_MIGRATION_MAP = [
+      { pattern: /グラップルフック/g, replacement: 'フック' },
+      { pattern: /終焉の空間鎖/g,     replacement: 'オーバードライブ' },
+      { pattern: /深淵のオセロ鎖/g,   replacement: 'アポカリプス' },
+      { pattern: /星鎖の審判砲/g,     replacement: 'ランス' }
+    ];
+
+    function migrateWeaponDisplayNameText(rawText) {
+      let s = String(rawText || '');
+      for (let i = 0; i < WEAPON_DISPLAY_NAME_MIGRATION_MAP.length; i++) {
+        s = s.replace(WEAPON_DISPLAY_NAME_MIGRATION_MAP[i].pattern, WEAPON_DISPLAY_NAME_MIGRATION_MAP[i].replacement);
+      }
+      return s;
+    }
+
+    function migrateGleipnirDescriptionText(rawDesc) {
+      return String(rawDesc || '').replace(/ユニーク武器の10倍の攻撃力を誇り、\s*/g, '');
+    }
+
+    function migrateSingleItemNameAndDesc(item) {
+      if (!item || typeof item !== 'object') return item;
+      if (typeof item.name === 'string') item.name = migrateWeaponDisplayNameText(item.name);
+      if (typeof item.jp === 'string') item.jp = migrateWeaponDisplayNameText(item.jp);
+      if (typeof item.label === 'string') item.label = migrateWeaponDisplayNameText(item.label);
+
+      const isGlp = (typeof isGleipnirEquipItemStrict === 'function' && isGleipnirEquipItemStrict(item)) ||
+        String(item.type || item.partType || item.id || '').toLowerCase() === 'gleipnir' ||
+        /グレイプニル/.test(String(item.jp || item.name || ''));
+
+      if (isGlp) {
+        item.desc = GLEIPNIR_UPDATED_DESC;
+      } else if (typeof item.desc === 'string') {
+        item.desc = migrateGleipnirDescriptionText(migrateWeaponDisplayNameText(item.desc));
+      }
+      return item;
+    }
+
+    function applyWeaponNameAndGleipnirDescMasterUpdates() {
+      if (typeof PART_TYPES !== 'undefined' && PART_TYPES && typeof PART_TYPES === 'object') {
+        const keys = Object.keys(PART_TYPES);
+        for (let i = 0; i < keys.length; i++) {
+          migrateSingleItemNameAndDesc(PART_TYPES[keys[i]]);
+        }
+        if (PART_TYPES.gleipnir) {
+          PART_TYPES.gleipnir.desc = GLEIPNIR_UPDATED_DESC;
+        }
+      }
+
+      if (typeof ITEM_DISPLAY_NAME_FALLBACK_MAP !== 'undefined' && ITEM_DISPLAY_NAME_FALLBACK_MAP) {
+        const fKeys = Object.keys(ITEM_DISPLAY_NAME_FALLBACK_MAP);
+        for (let i = 0; i < fKeys.length; i++) {
+          ITEM_DISPLAY_NAME_FALLBACK_MAP[fKeys[i]] = migrateWeaponDisplayNameText(ITEM_DISPLAY_NAME_FALLBACK_MAP[fKeys[i]]);
+        }
+        ITEM_DISPLAY_NAME_FALLBACK_MAP.grapple = 'フック';
+        ITEM_DISPLAY_NAME_FALLBACK_MAP.hook = 'フック';
+      }
+
+      if (typeof unifiedGearIconDataUrlCache !== 'undefined' && unifiedGearIconDataUrlCache) {
+        unifiedGearIconDataUrlCache.clear();
+      }
+
+      document.querySelectorAll('#dev-panel option, #dev-panel button').forEach((el) => {
+        if (!el || !el.textContent) return;
+        const nextTxt = migrateWeaponDisplayNameText(el.textContent);
+        if (nextTxt !== el.textContent) el.textContent = nextTxt;
+      });
+    }
+
+    function migrateAllOwnedItemsNameAndDesc(p = game.player) {
+      if (!p) return;
+      const bag = (typeof syncPlayerBagAndInventoryRef === 'function')
+        ? syncPlayerBagAndInventoryRef(p)
+        : (Array.isArray(p.bag) ? p.bag : []);
+      for (let i = 0; i < bag.length; i++) {
+        migrateSingleItemNameAndDesc(bag[i]);
+      }
+
+      if (Array.isArray(p.equippedChains)) {
+        for (let ci = 0; ci < p.equippedChains.length; ci++) {
+          const slots = p.equippedChains[ci];
+          if (!Array.isArray(slots)) continue;
+          for (let si = 0; si < slots.length; si++) migrateSingleItemNameAndDesc(slots[si]);
+        }
+      }
+
+      if (p.magicEquip && typeof p.magicEquip === 'object') {
+        migrateSingleItemNameAndDesc(p.magicEquip.book);
+        for (const tk of ['accessories', 'tier1', 'tier2', 'tier3']) {
+          const arr = p.magicEquip[tk];
+          if (!Array.isArray(arr)) continue;
+          for (let i = 0; i < arr.length; i++) migrateSingleItemNameAndDesc(arr[i]);
+        }
+      }
+    }
+
+    applyWeaponNameAndGleipnirDescMasterUpdates();
+    window.addEventListener('load', () => {
+      applyWeaponNameAndGleipnirDescMasterUpdates();
+      if (game.player) migrateAllOwnedItemsNameAndDesc(game.player);
+    });
+
+    // ==================== 278-5. ウルトラ以上の床落ちドロップ：レアリティ色 豪華パーティクル演出 ====================
+    const ULTRA_DROP_FLOOR_PARTICLE_MAX = 180;
+    const ultraFloorDropVfxState = { particles: [], emitAccum: 0 };
+
+    function isFloorDropGlowVfxEnabled(lightMode = false) {
+      if (lightMode) return false;
+      if (game.lightMode === true || game.lowSpecMode === true || game.hitboxOnlyMode === true) return false;
+      if (game.itemGlow === false || game.itemGlowEnabled === false) return false;
+      if (typeof isWeaponGlowSettingEnabled === 'function' && !isWeaponGlowSettingEnabled()) return false;
+      return true;
+    }
+
+    function isUltraPlusFloorDrop(dropObj) {
+      if (!dropObj || typeof dropObj !== 'object') return false;
+      const item = dropObj.part || dropObj.item || dropObj;
+      if (!item || typeof item !== 'object') return false;
+      if (item.isBossWeapon === true || item.isGleipnir === true || item.isSpecial === true) return true;
+      const t = String(item.type || item.partType || '').toLowerCase();
+      if (t === 'gleipnir' || t.startsWith('boss_') || t === 'abyss_grimoire') return true;
+      const rar = Math.floor(Number(item.rarity ?? dropObj.rarity) || 0);
+      return rar >= 7;
+    }
+
+    function getUltraFloorDropPalette(dropObj) {
+      const item = (dropObj && (dropObj.part || dropObj.item)) || dropObj || {};
+      const t = String(item.type || item.partType || '').toLowerCase();
+      const rar = Math.floor(Number(item.rarity ?? (dropObj && dropObj.rarity)) || 7);
+
+      if (t === 'gleipnir' || item.isGleipnir) {
+        return { colors: ['#fef08a', '#67e8f9', '#ffffff', '#fbbf24'], ringA: '#fde047', ringB: '#38bdf8', tier: 3 };
+      }
+      if (t === 'boss_impossible' || rar >= 9) {
+        return { colors: ['#ef4444', '#fde047', '#f43f5e', '#ffffff'], ringA: '#ef4444', ringB: '#fef08a', tier: 3 };
+      }
+      if (rar === 8 || t === 'boss_end' || t === 'boss_unique' || t === 'abyss_grimoire') {
+        return { colors: ['#fef08a', '#67e8f9', '#facc15', '#ffffff'], ringA: '#fef08a', ringB: '#67e8f9', tier: 2 };
+      }
+      return { colors: ['#e879f9', '#c084fc', '#f5d0fe', '#ffffff'], ringA: '#e879f9', ringB: '#c084fc', tier: 1 };
+    }
+
+    function updateUltraFloorDropParticles(dt) {
+      const safeDt = Math.min(0.05, Math.max(0, Number(dt) || 0.016));
+      const list = ultraFloorDropVfxState.particles;
+
+      for (let i = list.length - 1; i >= 0; i--) {
+        const pt = list[i];
+        pt.life -= safeDt;
+        if (pt.life <= 0) { list.splice(i, 1); continue; }
+        pt.x += pt.vx * safeDt;
+        pt.y += pt.vy * safeDt;
+        if (pt.kind === 'rise') {
+          pt.vx *= 0.96;
+          pt.vy -= 14 * safeDt;
+        } else {
+          pt.vx *= 0.93;
+          pt.vy *= 0.93;
+        }
+      }
+
+      if (game.phase !== 'playing') return;
+      if (!isFloorDropGlowVfxEnabled(false)) return;
+
+      ultraFloorDropVfxState.emitAccum += safeDt;
+      if (ultraFloorDropVfxState.emitAccum < 0.055) return;
+      ultraFloorDropVfxState.emitAccum = 0;
+
+      const dropPools = [];
+      if (Array.isArray(game.partDrops)) dropPools.push(game.partDrops);
+      if (Array.isArray(game.drops) && game.drops !== game.partDrops) dropPools.push(game.drops);
+
+      for (let pi = 0; pi < dropPools.length; pi++) {
+        const drops = dropPools[pi];
+        for (let i = 0; i < drops.length; i++) {
+          if (list.length >= ULTRA_DROP_FLOOR_PARTICLE_MAX) return;
+          const d = drops[i];
+          if (!d || !isUltraPlusFloorDrop(d)) continue;
+          if (typeof isInView === 'function' && !isInView(d.x, d.y, 120)) continue;
+
+          const pal = getUltraFloorDropPalette(d);
+          const emitChance = pal.tier >= 2 ? 0.78 : 0.56;
+          if (Math.random() > emitChance) continue;
+
+          const col = pal.colors[Math.floor(Math.random() * pal.colors.length)];
+          const isBurst = Math.random() < 0.42;
+
+          if (isBurst) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 34 + Math.random() * 58;
+            const life = 0.36 + Math.random() * 0.28;
+            list.push({
+              kind: 'spark',
+              x: d.x + Math.cos(ang) * 8,
+              y: d.y + Math.sin(ang) * 8,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              size: 2.0 + Math.random() * 2.2,
+              color: col,
+              life,
+              maxLife: life
+            });
+          } else {
+            const ang = Math.random() * Math.PI * 2;
+            const rad = 4 + Math.random() * 18;
+            const life = 0.58 + Math.random() * 0.42;
+            list.push({
+              kind: 'rise',
+              x: d.x + Math.cos(ang) * rad,
+              y: d.y + Math.sin(ang) * rad * 0.65,
+              vx: (Math.random() - 0.5) * 20,
+              vy: -(24 + Math.random() * 36),
+              size: 2.2 + Math.random() * 2.4,
+              color: col,
+              life,
+              maxLife: life
+            });
+          }
+        }
+      }
+    }
+
+    function drawUltraFloorDropParticles(lightMode = false) {
+      if (!isFloorDropGlowVfxEnabled(lightMode)) return;
+      const t = game.elapsed || 0;
+      const isCleanLabNow = (typeof isCleanLabThemeActive === 'function') && isCleanLabThemeActive();
+
+      const dropPools = [];
+      if (Array.isArray(game.partDrops)) dropPools.push(game.partDrops);
+      if (Array.isArray(game.drops) && game.drops !== game.partDrops) dropPools.push(game.drops);
+
+      ctx.save();
+      for (let pi = 0; pi < dropPools.length; pi++) {
+        const drops = dropPools[pi];
+        for (let i = 0; i < drops.length; i++) {
+          const d = drops[i];
+          if (!d || !isUltraPlusFloorDrop(d)) continue;
+          if (typeof isInView === 'function' && !isInView(d.x, d.y, 120)) continue;
+
+          const pal = getUltraFloorDropPalette(d);
+          const orbitCount = pal.tier >= 2 ? 4 : 3;
+          const baseR = Math.max(18, (Number(d.radius) || 15) + 10);
+
+          for (let k = 0; k < orbitCount; k++) {
+            const a = t * (pal.tier >= 2 ? 2.8 : 2.1) + (k / orbitCount) * Math.PI * 2;
+            const ox = d.x + Math.cos(a) * baseR;
+            const oy = d.y + Math.sin(a) * baseR;
+            const rawCol = (k % 2 === 0) ? pal.ringA : pal.ringB;
+            const dotCol = (isCleanLabNow && typeof getThemeContrastRarityGlowColors === 'function')
+              ? getThemeContrastRarityGlowColors(rawCol, -1).ringColor
+              : rawCol;
+
+            ctx.globalAlpha = 0.36;
+            ctx.fillStyle = dotCol;
+            ctx.beginPath();
+            ctx.arc(ox, oy, 5.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.globalAlpha = 0.94;
+            ctx.fillStyle = dotCol;
+            ctx.beginPath();
+            ctx.arc(ox, oy, 2.7, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.globalAlpha = 0.98;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ox, oy, 1.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      const list = ultraFloorDropVfxState.particles;
+      for (let i = 0; i < list.length; i++) {
+        const pt = list[i];
+        const ratio = Math.max(0, Math.min(1, pt.life / Math.max(0.01, pt.maxLife)));
+        const alpha = Math.sin(ratio * Math.PI);
+        const r = Math.max(0.8, pt.size * (0.50 + ratio * 0.60));
+        const dotCol = (isCleanLabNow && typeof getThemeContrastRarityGlowColors === 'function')
+          ? getThemeContrastRarityGlowColors(pt.color, -1).ringColor
+          : pt.color;
+
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha * (isCleanLabNow ? 0.48 : 0.36)));
+        ctx.fillStyle = dotCol;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.94));
+        ctx.fillStyle = dotCol;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.96));
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // ==================== 278-6 & 7. マナオーブ発射弾 威力倍率上方修正（ネクロ系 3倍 / ウィッチ系 2倍） ====================
+    const NECRO_ORB_SHOT_POWER_BUFF_MULT = 10.0;
+    const WITCH_ORB_SHOT_POWER_BUFF_MULT = 16.0;
+
+    function getClassManaOrbShotDamageMultiplier(p = game.player) {
+      const isNecro = (typeof isPlayerNecromancerLine === 'function') && isPlayerNecromancerLine(p);
+      if (isNecro) {
+        const baseNecroMult = (typeof NECRO_ORB_SHOT_DMG_MULT === 'number') ? NECRO_ORB_SHOT_DMG_MULT : 0.25;
+        return baseNecroMult * NECRO_ORB_SHOT_POWER_BUFF_MULT;
+      }
+      return 1.0 * WITCH_ORB_SHOT_POWER_BUFF_MULT;
+    }
+
+    function applyAllHudAndSkillTreeNoEmojiCleanup() {
+      clearSkillDefinitionIconsNoEmoji();
+      sanitizeSkillTreeModalUi();
+      sanitizeBottomLeftHudButtonsNoEmoji();
+      sanitizeTopLeftHudNoEmojiKeepSystemButtons();
+    }
+    window.addEventListener('load', applyAllHudAndSkillTreeNoEmojiCleanup);
+
+    // ==================== 276-1. インベントリ画面（通常職・魔法職）：全テキスト絵文字削除 ====================
+    function stripInventoryEmojisClean(rawText) {
+      return String(rawText || '')
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u200D\uFE0F]/gu, '')
+        .replace(/[ \t]{2,}/g, ' ');
+    }
+
+    function sanitizeInventoryModalTextNoEmoji(rootEl) {
+      if (!rootEl) return;
+      const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
+      const targets = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        if (!n.nodeValue || !n.nodeValue.trim()) continue;
+        targets.push(n);
+      }
+      for (let i = 0; i < targets.length; i++) {
+        const tn = targets[i];
+        const orig = tn.nodeValue;
+        const cleaned = stripInventoryEmojisClean(orig);
+        const normalized = cleaned.replace(/^\s+(?=\S)/, orig.startsWith(' ') ? ' ' : '');
+        if (normalized !== orig) tn.nodeValue = normalized;
+      }
+      rootEl.querySelectorAll('.bag-stack-lock-dot').forEach((el) => {
+        if (!el.textContent || !el.textContent.trim()) el.textContent = 'LOCK';
+      });
+      rootEl.querySelectorAll('[title]').forEach((el) => {
+        const t = el.getAttribute('title');
+        if (!t) return;
+        const ct = stripInventoryEmojisClean(t).trim();
+        if (ct !== t) el.setAttribute('title', ct);
+      });
+    }
+
+    function sanitizeAllInventoryUIsNoEmoji() {
+      const roots = [
+        document.getElementById('bag-modal'),
+        document.getElementById('magic-bag-modal'),
+        document.getElementById('part-tooltip'),
+        document.getElementById('bag-tooltip'),
+        document.getElementById('item-tooltip'),
+        document.getElementById('magic-item-tooltip'),
+        document.getElementById('equip-tooltip')
+      ].filter(Boolean);
+      for (let i = 0; i < roots.length; i++) {
+        sanitizeInventoryModalTextNoEmoji(roots[i]);
+      }
+    }
+
+    function initInventoryModalsNoEmojiObserver() {
+      sanitizeAllInventoryUIsNoEmoji();
+      if (window._inventoryNoEmojiObserverInstalled) return;
+      window._inventoryNoEmojiObserverInstalled = true;
+      let rafId = 0;
+      const scheduleClean = () => {
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          sanitizeAllInventoryUIsNoEmoji();
+        });
+      };
+      if (typeof MutationObserver === 'function') {
+        const obs = new MutationObserver(scheduleClean);
+        const watchIds = ['bag-modal', 'magic-bag-modal', 'part-tooltip', 'bag-tooltip', 'item-tooltip', 'magic-item-tooltip', 'equip-tooltip'];
+        for (let i = 0; i < watchIds.length; i++) {
+          const el = document.getElementById(watchIds[i]);
+          if (el) obs.observe(el, { childList: true, subtree: true, characterData: true });
+        }
+      }
+    }
+    window.addEventListener('load', initInventoryModalsNoEmojiObserver);
+
+    // ==================== 276-2. 爆弾パーツ（bomb）：爆発後からCD完了まで姿を消す判定ヘルパー ====================
+    function isBombPartItemOrNode(partObj, nodeObj = null) {
+      const ref = partObj || (nodeObj && nodeObj.part) || nodeObj;
+      if (!ref || typeof ref !== 'object') return false;
+      const t = String(ref.type || ref.partType || ref.id || '').toLowerCase();
+      return t === 'bomb';
+    }
+
+    function isBombPartCoolingDownNow(partObj, nodeObj = null) {
+      if (!isBombPartItemOrNode(partObj, nodeObj)) return false;
+      const nowSec = Number.isFinite(Number(game.elapsed)) ? Number(game.elapsed) : (performance.now() / 1000);
+      const targets = [partObj, nodeObj].filter(Boolean);
+      for (let i = 0; i < targets.length; i++) {
+        const obj = targets[i];
+        const remFields = [
+          obj._bombVisualHiddenCd, obj.bombCd, obj.bombCooldown,
+          obj.explodeCd, obj.explosionCd, obj.cd, obj.cooldown, obj.cdLeft, obj.reloadTimer
+        ];
+        for (let f = 0; f < remFields.length; f++) {
+          if (Number.isFinite(Number(remFields[f])) && Number(remFields[f]) > 0.01) return true;
+        }
+        if (Number.isFinite(Number(obj.nextExplodeAt)) && Number(obj.nextExplodeAt) > nowSec) return true;
+        if (Number.isFinite(Number(obj.readyAt)) && Number(obj.readyAt) > nowSec) return true;
+      }
+      return false;
+    }
+
+    function markBombPartExplodedCooldown(partObj, nodeObj = null, cdSec = 3.0) {
+      const dur = Math.max(0.1, Number(cdSec) || 3.0);
+      if (partObj && typeof partObj === 'object') {
+        partObj._bombVisualHiddenCd = Math.max(Number(partObj._bombVisualHiddenCd) || 0, dur);
+      }
+      if (nodeObj && typeof nodeObj === 'object') {
+        nodeObj._bombVisualHiddenCd = Math.max(Number(nodeObj._bombVisualHiddenCd) || 0, dur);
+      }
+    }
+
+    function tickBombPartVisualCooldowns(dt, p = game.player) {
+      const safeDt = Math.min(0.05, Math.max(0, Number(dt) || 0.016));
+      const chains = Array.isArray(game.chains) ? game.chains : [];
+      for (let ci = 0; ci < chains.length; ci++) {
+        const c = chains[ci];
+        if (!c || !Array.isArray(c.nodes)) continue;
+        for (let i = 0; i < c.nodes.length; i++) {
+          const nd = c.nodes[i];
+          if (nd && nd._bombVisualHiddenCd > 0) {
+            nd._bombVisualHiddenCd = Math.max(0, nd._bombVisualHiddenCd - safeDt);
+          }
+          if (nd && nd.part && nd.part._bombVisualHiddenCd > 0) {
+            nd.part._bombVisualHiddenCd = Math.max(0, nd.part._bombVisualHiddenCd - safeDt);
+          }
+        }
+      }
+    }
+
     function toggleSettingsPanel(force = null) {
       if (typeof isMystery80ReturnEventActive === 'function' && isMystery80ReturnEventActive()) return;
       if (game.phase !== 'playing') return;
@@ -66974,6 +69327,7 @@
       }
       if (!open) listeningKeybindAction = null;
       el.classList.toggle('hidden', !open);
+      if (open && typeof refreshVisualThemeSettingUI === 'function') refreshVisualThemeSettingUI();
       if (open && typeof sanitizeSettingsPanelNoEmojiKeepGear === 'function') sanitizeSettingsPanelNoEmojiKeepGear();
       refreshSettingsUI();
       refreshBossWeaponKeybindUI();
@@ -70086,9 +72440,11 @@
               game.elapsed += stepDt;
               updateMouseWorldCoords();
               updatePlayerAndChains(stepDt);
+              if (typeof tickBombPartVisualCooldowns === 'function') tickBombPartVisualCooldowns(stepDt, game.player);
               updateHolyWizardHealAura(stepDt);
               updateWitchMagicCombat(stepDt);
               updateUltraGearSparkleParticles(stepDt);
+              if (typeof updateUltraFloorDropParticles === 'function') updateUltraFloorDropParticles(stepDt);
               if (typeof updateSecretMagicRuntime === 'function') updateSecretMagicRuntime(stepDt);
               if (typeof updateNecroSummonSystem === 'function') updateNecroSummonSystem(stepDt);
               if (typeof updateRemoteImpossibleSummonCircleOnGuest === 'function') updateRemoteImpossibleSummonCircleOnGuest(stepDt);
