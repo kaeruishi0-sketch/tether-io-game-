@@ -14817,7 +14817,7 @@
       { id: 3, name: 'Epic',      jp: 'エピック',       color: '#c084fc', glow: 'rgba(192,132,252,0.68)', mult: 1.66, sizeMult: 1.13, enemyHp: 2.15, enemyDmg: 1.42, enemySize: 1.16, enemyXp: 6.50,  craftCost: 10 },
       { id: 4, name: 'Legendary', jp: 'レジェンダリー', color: '#fbbf24', glow: 'rgba(251,191,36,0.78)',  mult: 1.98, sizeMult: 1.18, enemyHp: 2.80, enemyDmg: 1.60, enemySize: 1.22, enemyXp: 12.50, craftCost: 10 },
       { id: 5, name: 'Super',     jp: 'スーパー',       color: '#2dd4bf', glow: 'rgba(45,212,191,0.85)',  mult: 2.38, sizeMult: 1.23, enemyHp: 3.65,  enemyDmg: 1.82, enemySize: 1.28, enemyXp: 24.00, craftCost: 30 },
-      { id: 6, name: 'Mythic',    jp: 'ミシック',       color: '#f43f5e', glow: 'rgba(244,63,94,0.90)',   mult: 3.45, sizeMult: 1.29, enemyHp: 8.40,  enemyDmg: 2.08, enemySize: 1.34, enemyXp: 48.00, craftCost: 60 },
+      { id: 6, name: 'Mythic',    jp: 'ミシック',       color: '#f43f5e', glow: 'rgba(244,63,94,0.90)',   mult: 3.45, sizeMult: 1.29, enemyHp: 8.40,  enemyDmg: 2.08, enemySize: 1.34, enemyXp: 48.00, craftCost: 75 },
       { id: 7, name: 'Ultra',     jp: 'ウルトラ',       color: '#e879f9', glow: 'rgba(232,121,249,0.94)', mult: 5.19, sizeMult: 1.36, enemyHp: 11.80, enemyDmg: 2.38, enemySize: 1.42, enemyXp: 110.0, craftCost: 100 },
       { id: 8, name: 'Unique',    jp: 'ユニーク',       color: '#fef08a', glow: 'rgba(254,240,138,0.98)', mult: 8.06, sizeMult: 1.44, enemyHp: 16.80, enemyDmg: 2.75, enemySize: 1.50, enemyXp: 240.0, craftCost: 0 },
       { id: 9, name: 'Impossible', jp: 'インポッシブル', color: '#ef4444', glow: 'rgba(220,38,38,0.98)',   mult: 3.045, sizeMult: 1.52, enemyHp: 22.0, enemyDmg: 3.40, enemySize: 1.62, enemyXp: 550.0, craftCost: 0 },
@@ -15264,7 +15264,7 @@
       3: 10,  // Epic      -> Legendary (2倍)
       4: 10,  // Legendary -> Super     (2倍)
       5: 30,  // Super     -> Mythic
-      6: 60,  // Mythic    -> Ultra
+      6: 75,  // Mythic    -> Ultra
       7: 100  // Ultra     -> Unique
     };
 
@@ -17144,10 +17144,10 @@
       p.torque = (1.0 + (s.torque || 0) * 0.10 + (s.titan_breaker || 0) * 0.18) * lvAtkMult;
       const baseHp = 200 * lvHpMult;
       const exVitLv = s.ex_vitality_overlord || 0;
-      const hpPctMult = 1 + (s.vitality || 0) * 0.35 + (s.vampiric_core || 0) * 0.12 + (s.immortal_aegis || 0) * 0.45 + exVitLv * 0.60;
+      const hpPctMult = 1 + (s.vitality || 0) * 0.35 + (s.vampiric_core || 0) * 0.12 + (s.immortal_aegis || 0) * 0.45 + exVitLv * 0.30;
       p.maxHp = Math.round(baseHp * hpPctMult);
-      p.regen = 1.8 + (s.vitality || 0) * 0.65 + (s.vampiric_core || 0) * 0.8 + (s.immortal_aegis || 0) * 3.0 + exVitLv * 2.5;
-      p.dmgReduction = Math.min(0.60, (s.immortal_aegis || 0) * 0.10 + exVitLv * 0.03);
+      p.regen = 1.8 + (s.vitality || 0) * 0.65 + (s.vampiric_core || 0) * 0.8 + (s.immortal_aegis || 0) * 3.0 + exVitLv * 1.25;
+      p.dmgReduction = Math.min(0.60, (s.immortal_aegis || 0) * 0.10 + exVitLv * 0.015);
       p.speed = 350 + (s.speed || 0) * 20 + (s.centrifugal_master || 0) * 18;
       const dashOverLv = s.dash_overdrive || 0;
       const baseDashCd = Math.max(0.85, 2.0 - (s.dash || 0) * 0.13);
@@ -18499,6 +18499,91 @@
       if (node.reqStage && getCurrentMaxReachedStage() < node.reqStage) return false;
       return !node.req || (p.skills[node.req.id] || 0) >= node.req.lv;
     }
+
+    // スキルツリー：オリジンバイタリティ（コスト10＆効果半減）・イージスバリア（コスト5）・コア超新星爆発（オリジン直下配置）
+    (function applySkillTreeBalanceAndLayoutPatch() {
+      const applyPatch = () => {
+        if (typeof SKILL_TREE_NODES !== 'undefined' && SKILL_TREE_NODES) {
+          const vitNode = SKILL_TREE_NODES.ex_vitality_overlord;
+          if (vitNode && !vitNode._v279HalfPatched) {
+            vitNode._v279HalfPatched = true;
+            vitNode.cost = 10;
+            vitNode.costFn = () => 10;
+            if ('spCost' in vitNode) vitNode.spCost = 10;
+            if (typeof vitNode.desc === 'string') {
+              vitNode.desc = vitNode.desc
+                .replace(/60%/g, '30%')
+                .replace(/2\.5/g, '1.25')
+                .replace(/3%/g, '1.5%');
+            }
+            if (typeof vitNode.effect === 'string') {
+              vitNode.effect = vitNode.effect
+                .replace(/60%/g, '30%')
+                .replace(/2\.5/g, '1.25')
+                .replace(/3%/g, '1.5%');
+            }
+            if (typeof vitNode.fmt === 'function') {
+              vitNode.fmt = (lv) => `HP+${lv * 30}% / 回復+${(lv * 1.25).toFixed(2)}/s / 軽減+${(lv * 1.5).toFixed(1)}%`;
+            }
+            if (typeof vitNode.valFn === 'function') {
+              vitNode.valFn = (p) => `HP+${((p && p.skills && p.skills.ex_vitality_overlord) || 0) * 30}%`;
+            }
+          }
+
+          const aegisNode = SKILL_TREE_NODES[AEGIS_BARRIER_SKILL_ID] || SKILL_TREE_NODES.aegis_barrier;
+          if (aegisNode) {
+            aegisNode.cost = 5;
+            aegisNode.costFn = () => 5;
+            if ('spCost' in aegisNode) aegisNode.spCost = 5;
+          }
+        }
+
+        if (typeof SKILL_TREE_LANES !== 'undefined' && Array.isArray(SKILL_TREE_LANES) && !SKILL_TREE_LANES._coreUltRelocated) {
+          SKILL_TREE_LANES._coreUltRelocated = true;
+          // 1) 既存の core_ult を取り除く
+          for (let r = SKILL_TREE_LANES.length - 1; r >= 0; r--) {
+            const lane = SKILL_TREE_LANES[r];
+            if (!Array.isArray(lane)) continue;
+            const cIdx = lane.indexOf('core_ult');
+            if (cIdx !== -1) {
+              lane[cIdx] = null;
+              if (lane.every(v => !v)) {
+                SKILL_TREE_LANES.splice(r, 1);
+              }
+            }
+          }
+
+          // 2) ex_vitality_overlord の行・列を探し、その直下（同列）へ core_ult を配置
+          let vitRow = -1;
+          let vitCol = 0;
+          for (let r = 0; r < SKILL_TREE_LANES.length; r++) {
+            const lane = SKILL_TREE_LANES[r];
+            if (!Array.isArray(lane)) continue;
+            const idx = lane.indexOf('ex_vitality_overlord');
+            if (idx !== -1) {
+              vitRow = r;
+              vitCol = idx;
+              break;
+            }
+          }
+
+          if (vitRow >= 0) {
+            const nextLane = SKILL_TREE_LANES[vitRow + 1];
+            if (Array.isArray(nextLane) && !nextLane[vitCol]) {
+              nextLane[vitCol] = 'core_ult';
+            } else {
+              const newLane = [null, null, null];
+              newLane[vitCol] = 'core_ult';
+              SKILL_TREE_LANES.splice(vitRow + 1, 0, newLane);
+            }
+          }
+        }
+      };
+
+      applyPatch();
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyPatch);
+      window.addEventListener('load', applyPatch);
+    })();
 
     // ==================== 183-8 & 205-4: 魔法職取得時「鎖の本数増加」「先端破壊力」ロック ＆ 消費SP自動返還 ====================
     function isChainCountSkillId(skillId, skillDef = null) {
@@ -26218,6 +26303,15 @@
         } else if (isAbyssGrimoireItem(part)) {
           dmg = Math.max(1, Math.round(dmg * 0.10));
         }
+      }
+      // ワンパターン相殺（通常武器：敵 × 攻撃元プレイヤーID × パーツ種別ごとに個別管理）
+      if (typeof applyOnePatternStaleDamage === 'function') {
+        const physKey = `weapon:${(part && part.type) ? part.type : 'unknown'}`;
+        dmg = applyOnePatternStaleDamage(enemy, dmg, physKey, {
+          bypass: !!(isOnePunch || (part && part.isDebugWeapon)),
+          player: p,
+          attackerId: (attackCtx && attackCtx.attackerId) || (p && p.peerId) || undefined
+        });
       }
       if (typeof isCoopGuest === 'function' && isCoopGuest()) {
         // ゲストはホストへ与ダメージを送信し、ローカルでは演出のみ表示
@@ -35616,6 +35710,7 @@
         return;
       }
       enemy.dead = true;
+      if (enemy._onePatternStale) delete enemy._onePatternStale;
       if (isUnknownDespairBoss(enemy)) {
         game.unknownBossMagicCircles = [];
         game.st110StunWaves = [];
@@ -49354,7 +49449,10 @@
         visited.add(key);
 
         const stepDmg = step === 0 ? dmg : Math.round(dmg * (isDragon ? 0.85 : 0.78));
-        applyWitchMagicDamageToEnemy(curTarget, stepDmg, curTarget.x, curTarget.y, bestWeapon, isDragon);
+        const lightningKey = (typeof sourceSpellId === 'string' && sourceSpellId)
+          ? sourceSpellId
+          : (isDragon ? 'dragon_lightning' : 'chain_lightning');
+        applyWitchMagicDamageToEnemy(curTarget, stepDmg, curTarget.x, curTarget.y, bestWeapon, isDragon, { spellId: lightningKey });
         // 254-1 & 2：ライトニング系スタン判定（ウィッチ秘伝中は全ライトニング系で全敵・全ボス耐性貫通スタン／マルチ同期対応）
         const stunSpec = resolveLightningStunSpecForHit(curTarget, sourceSpellId || !!isDragon, p);
         if (stunSpec.apply && stunSpec.duration > 0 && !curTarget.dead && curTarget.hp > 0) {
@@ -50141,7 +50239,7 @@
               const e = game.enemies[ei];
               if (!e || e.dead || e.hp <= 0) continue;
               if (distPointToLaserSegment(e.x, e.y, cb.x, cb.y, x2, y2) <= cb.width * 0.5 + (e.radius || 20)) {
-                applyWitchMagicDamageToEnemy(e, cb.dmg, e.x, e.y, cb.weapon, true);
+                applyWitchMagicDamageToEnemy(e, cb.dmg, e.x, e.y, cb.weapon, true, { spellId: 'chaos_beam' });
               }
             }
           }
@@ -54483,6 +54581,198 @@
       return true;
     }
 
+    // ==================== 新戦闘仕様：ワンパターン相殺（同種ヒット毎-7% / 下限40% / 別2種以上計4ヒットでリセット） ====================
+    const ONE_PATTERN_DECAY_PER_HIT = 0.07;
+    const ONE_PATTERN_MIN_MULT = 0.40;
+    const ONE_PATTERN_RESET_DISTINCT_KEYS = 2;
+    const ONE_PATTERN_RESET_TOTAL_HITS = 4;
+
+    function isPlayerMagicClassForOnePattern(p = game.player) {
+      if (!p) return false;
+      if (typeof isPlayerMagicClass === 'function') return !!isPlayerMagicClass(p);
+      const isWitch = (typeof isPlayerWitchLine === 'function') && !!isPlayerWitchLine(p);
+      const isNecro = (typeof isPlayerNecromancerLine === 'function') && !!isPlayerNecromancerLine(p);
+      return isWitch || isNecro;
+    }
+
+    function isOnePatternStaleSettingEnabled() {
+      if (typeof game === 'undefined' || !game) return true;
+      return game.onePatternStaleEnabled !== false;
+    }
+
+    function isOnePatternStaleEffectivelyActive(p = game.player) {
+      if (!isOnePatternStaleSettingEnabled()) return false;
+      if (isPlayerMagicClassForOnePattern(p)) return false;
+      return true;
+    }
+
+    function clearAllEnemiesOnePatternStale() {
+      if (typeof game !== 'undefined' && game && Array.isArray(game.enemies)) {
+        for (let i = 0; i < game.enemies.length; i++) {
+          const e = game.enemies[i];
+          if (e && e._onePatternStale) delete e._onePatternStale;
+        }
+      }
+    }
+
+    function refreshDevOnePatternStaleUI() {
+      const btn = document.getElementById('dev-one-pattern-stale-toggle');
+      const note = document.getElementById('dev-one-pattern-stale-note');
+      const enabled = isOnePatternStaleSettingEnabled();
+      const inMagicClass = isPlayerMagicClassForOnePattern(typeof game !== 'undefined' ? game.player : null);
+
+      if (btn) {
+        btn.textContent = enabled ? 'ワンパターン相殺: ON' : 'ワンパターン相殺: OFF';
+        btn.style.borderColor = enabled ? 'rgba(56,189,248,0.85)' : 'rgba(148,163,184,0.75)';
+        btn.style.color = enabled ? '#bae6fd' : '#cbd5e1';
+      }
+      if (note) {
+        if (inMagicClass) {
+          note.textContent = `魔法職中は強制OFF（現在設定: ${enabled ? 'ON' : 'OFF'}）`;
+          note.style.color = '#fcd34d';
+        } else {
+          note.textContent = enabled
+            ? '通常職の同種連続ヒット時に減衰を適用（下限40%）'
+            : '無効化中：すべての攻撃が常に100%ダメージ';
+          note.style.color = '#94a3b8';
+        }
+      }
+    }
+
+    function setOnePatternStaleEnabled(nextEnabled, opts = {}) {
+      const fromRemote = !!(opts && opts.fromRemote);
+      const silent = !!(opts && opts.silent);
+      const val = !!nextEnabled;
+
+      if (!fromRemote && typeof isCoopGuest === 'function' && isCoopGuest()) {
+        if (typeof coop !== 'undefined' && coop && !coop.guestDevApproved) {
+          if (typeof showSaveToast === 'function') showSaveToast('ホストのデバッグ許可が必要です', 2200);
+          return false;
+        }
+        if (typeof sendCoopPacket === 'function') {
+          sendCoopPacket({ type: 'dev_one_pattern_stale_req', enabled: val });
+        }
+        return true;
+      }
+
+      if (typeof game !== 'undefined' && game) {
+        game.onePatternStaleEnabled = val;
+      }
+      clearAllEnemiesOnePatternStale();
+      refreshDevOnePatternStaleUI();
+
+      if (!fromRemote && typeof isCoopHost === 'function' && isCoopHost() && typeof sendCoopPacket === 'function') {
+        sendCoopPacket({ type: 'dev_one_pattern_stale_sync', enabled: val });
+      }
+
+      if (!silent && typeof showSaveToast === 'function') {
+        const suffix = (typeof isCoopActive === 'function' && isCoopActive()) ? '（マルチ同期）' : '';
+        showSaveToast(`ワンパターン相殺を ${val ? 'ON' : 'OFF'} にしました${suffix}`, 2200);
+      }
+      return true;
+    }
+
+    (function bindDevOnePatternStaleToggle() {
+      const bind = () => {
+        const btn = document.getElementById('dev-one-pattern-stale-toggle');
+        if (btn && !btn._boundOnePatternToggle) {
+          btn._boundOnePatternToggle = true;
+          btn.addEventListener('click', () => {
+            setOnePatternStaleEnabled(!isOnePatternStaleSettingEnabled(), { silent: false });
+          });
+        }
+        refreshDevOnePatternStaleUI();
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+      else bind();
+      window.addEventListener('load', bind);
+
+      // 役職変更時にデバッグパネル上の「魔法職中は強制OFF」表示を自動追従
+      if (!window._devOnePatternUiSyncTimer) {
+        window._devOnePatternUiSyncTimer = setInterval(() => {
+          const panel = document.getElementById('dev-panel');
+          if (panel && !panel.classList.contains('hidden')) {
+            refreshDevOnePatternStaleUI();
+          }
+        }, 600);
+      }
+    })();
+
+    function resolveOnePatternAttackerId(opts = null) {
+      if (opts && opts.attackerId !== undefined && opts.attackerId !== null && String(opts.attackerId).length > 0) {
+        return String(opts.attackerId);
+      }
+      const actor = (opts && opts.player) ? opts.player : (typeof game !== 'undefined' ? game.player : null);
+      if (actor) {
+        if (actor.peerId) return String(actor.peerId);
+        if (actor.attackerId) return String(actor.attackerId);
+        if (actor.id && actor !== (typeof game !== 'undefined' ? game.player : null)) return String(actor.id);
+      }
+      if (typeof coop !== 'undefined' && coop) {
+        const myPid = coop.myPeerId || coop.peerId || (coop.peer && coop.peer.id) || '';
+        if (myPid) return String(myPid);
+        if (typeof isCoopHost === 'function' && isCoopHost()) return 'coop_host';
+      }
+      return 'local_player';
+    }
+
+    function applyOnePatternStaleDamage(enemy, baseDmg, attackKey, opts = null) {
+      const dmgNum = Math.max(1, Math.round(Number(baseDmg) || 1));
+      if (!enemy || !attackKey) return dmgNum;
+      if (opts && opts.bypass) return dmgNum;
+      const actor = (opts && opts.player) ? opts.player : (typeof game !== 'undefined' ? game.player : null);
+      if (!isOnePatternStaleEffectivelyActive(actor)) return dmgNum;
+
+      const attackerId = resolveOnePatternAttackerId(opts);
+      if (!enemy._onePatternStale || !enemy._onePatternStale.byPlayer) {
+        enemy._onePatternStale = {
+          byPlayer: Object.create(null)
+        };
+      }
+      if (!enemy._onePatternStale.byPlayer[attackerId]) {
+        enemy._onePatternStale.byPlayer[attackerId] = {
+          hitsByKey: Object.create(null),
+          resetTrackers: Object.create(null)
+        };
+      }
+
+      const st = enemy._onePatternStale.byPlayer[attackerId];
+      const key = String(attackKey);
+
+      // 1) 同一プレイヤー内で蓄積中の「他のすべての攻撃種別」に対して別種ヒットを進め、別2種以上かつ計4回ヒットで100%リセット
+      const existingKeys = Object.keys(st.hitsByKey);
+      for (let i = 0; i < existingKeys.length; i++) {
+        const otherKey = existingKeys[i];
+        if (otherKey === key) continue;
+        if ((st.hitsByKey[otherKey] || 0) <= 0) continue;
+
+        let tr = st.resetTrackers[otherKey];
+        if (!tr) {
+          tr = { otherKeys: new Set(), otherHits: 0 };
+          st.resetTrackers[otherKey] = tr;
+        }
+        tr.otherKeys.add(key);
+        tr.otherHits += 1;
+
+        if (tr.otherKeys.size >= ONE_PATTERN_RESET_DISTINCT_KEYS && tr.otherHits >= ONE_PATTERN_RESET_TOTAL_HITS) {
+          delete st.hitsByKey[otherKey];
+          delete st.resetTrackers[otherKey];
+        }
+      }
+
+      // 2) 当該プレイヤーにおける今回の攻撃種別の蓄積カウントから倍率を算出（1ヒット目100%、以降-7%ずつ、下限40%）
+      const prevHits = st.hitsByKey[key] || 0;
+      const mult = Math.max(ONE_PATTERN_MIN_MULT, +(1.0 - prevHits * ONE_PATTERN_DECAY_PER_HIT).toFixed(4));
+
+      // 3) 当該プレイヤーのヒット数を加算
+      st.hitsByKey[key] = prevHits + 1;
+      if (!st.resetTrackers[key]) {
+        st.resetTrackers[key] = { otherKeys: new Set(), otherHits: 0 };
+      }
+
+      return Math.max(1, Math.round(dmgNum * mult));
+    }
+
     function applyWitchMagicDamageToEnemy(enemy, rawDmg, hitX, hitY, sourceWeapon = null, isCrit = false, extraOpts = null) {
       if (!enemy || enemy.dead || enemy.hp <= 0 || enemy._inFinalOthello) return;
       if (typeof isBossWarpInvulnerable === 'function' && isBossWarpInvulnerable(enemy)) return;
@@ -54502,6 +54792,14 @@
       let dmg = Math.max(1, Math.round(Number(rawDmg) || 1));
 
       const isAbsZero = !!(extraOpts && (extraOpts.isAbsoluteZero === true || extraOpts.spellId === 'absolute_zero'));
+      const magicAttackKey = (extraOpts && extraOpts.spellId)
+        ? `magic:${extraOpts.spellId}`
+        : (isAbsZero ? 'magic:absolute_zero' : 'magic:generic_spell');
+      dmg = applyOnePatternStaleDamage(enemy, dmg, magicAttackKey, {
+        bypass: isDbg,
+        player: (extraOpts && extraOpts.player) || (typeof game !== 'undefined' ? game.player : null),
+        attackerId: (extraOpts && extraOpts.attackerId) || undefined
+      });
 
       if (typeof isCoopGuest === 'function' && isCoopGuest()) {
         if (typeof sendGuestDamageToHost === 'function') {
@@ -55099,10 +55397,12 @@
                 if (!isAnyBoss && !e.isScarecrow && isMythicOrLower && e.maxHp > 0) {
                   applyManaMissileFlatPercentDamage(e, 0.20);
                 } else {
-                  applyWitchMagicDamageToEnemy(e, mb.dmg, mb.x, mb.y, mb.weapon, true);
+                  applyWitchMagicDamageToEnemy(e, mb.dmg, mb.x, mb.y, mb.weapon, true, { spellId: 'mana_missile' });
                 }
               } else {
-                applyWitchMagicDamageToEnemy(e, mb.dmg, mb.x, mb.y, mb.weapon, !!mb.isCharged);
+                applyWitchMagicDamageToEnemy(e, mb.dmg, mb.x, mb.y, mb.weapon, !!mb.isCharged, {
+                  spellId: mb.isOrbBullet ? 'mana_orb_shot' : 'magic_bullet'
+                });
               }
               if (mb.isManaMissile && !e.dead && e.hp > 0) {
                 e._manaMissileSlowTimer = Math.max(e._manaMissileSlowTimer || 0, MANA_MISSILE_SLOW_DURATION);
@@ -57947,10 +58247,13 @@
           return;
         }
 
+        const isStage100PlusSpawnRule = Number(game.stage) >= 100;
         const baseMaxAlive = Math.min(18, 6 + game.stage * 2);
-        const maxAlive = (typeof getRushScaledSimultaneousLimit === 'function')
-          ? getRushScaledSimultaneousLimit(baseMaxAlive)
-          : baseMaxAlive;
+        const maxAlive = isStage100PlusSpawnRule
+          ? Infinity
+          : ((typeof getRushScaledSimultaneousLimit === 'function')
+              ? getRushScaledSimultaneousLimit(baseMaxAlive)
+              : baseMaxAlive);
         const spawnBatchMax = (typeof getRushScaledSimultaneousLimit === 'function')
           ? getRushScaledSimultaneousLimit(1)
           : 1;
@@ -57970,9 +58273,10 @@
                 ? Math.max(0.04, (Number(next.delay) || 0.2) * 0.15)
                 : (Number(next.delay) || 0.2);
             }
-            game.stageSpawnCd = (typeof getRushScaledSpawnInterval === 'function')
+            const baseSpawnInterval = (typeof getRushScaledSpawnInterval === 'function')
               ? getRushScaledSpawnInterval(lastDelay)
               : lastDelay;
+            game.stageSpawnCd = isStage100PlusSpawnRule ? (baseSpawnInterval * 2.0) : baseSpawnInterval;
           }
         }
 
@@ -62095,7 +62399,7 @@
           const id = lane[col];
           if (col > 0) {
             const conn = document.createElement('div');
-            if (!id) {
+            if (!id || !lane[col - 1]) {
               conn.className = 'tree-connector empty';
             } else {
               const nd = SKILL_TREE_NODES[id];
@@ -82024,6 +82328,18 @@
       if (pkt.type === 'dev_force_gimmick_req') {
         if (typeof isCoopHost === 'function' && isCoopHost()) {
           devTriggerStageGimmickAction(pkt.gimmickType || null);
+        }
+        return;
+      }
+      if (pkt.type === 'dev_one_pattern_stale_sync') {
+        if (typeof setOnePatternStaleEnabled === 'function') {
+          setOnePatternStaleEnabled(!!pkt.enabled, { fromRemote: true, silent: false });
+        }
+        return;
+      }
+      if (pkt.type === 'dev_one_pattern_stale_req') {
+        if (typeof isCoopHost === 'function' && isCoopHost() && typeof setOnePatternStaleEnabled === 'function') {
+          setOnePatternStaleEnabled(!!pkt.enabled, { fromRemote: false, silent: false });
         }
         return;
       }
