@@ -13169,7 +13169,7 @@
       <!-- 研究所パネルヘッダー（右上に最小化／展開ボタン） -->
       <div class="lab-panel-header">
         <div style="display:flex;align-items:center;gap:8px;min-width:0">
-          <span class="lab-panel-title">🧪 研究所メニュー</span>
+          <span class="lab-panel-title">研究所メニュー</span>
           <span class="lab-safe-pill">SAFE ZONE</span>
         </div>
         <button id="btn-lab-minimize" class="lab-minimize-btn" type="button" title="パネルを最小化" aria-expanded="true">＿</button>
@@ -13177,54 +13177,54 @@
       <!-- 最小化時に折りたたまれる本体エリア -->
       <div class="lab-panel-body">
       <div class="lab-desc">
-        安全な拠点空間です。[Tab]ビルド・合成、[T]スキルツリー、[1-7]SP振り、⚙️設定を落ち着いて行えます。
+        安全な拠点空間です。[Tab]ビルド・合成、[T]スキルツリー、[1-7]SP振り、設定を落ち着いて行えます。
       </div>
       <div class="lab-row">
-        <button id="btn-lab-sortie" class="lab-btn-sortie" type="button">⚔️ 出撃する (Stage 1)</button>
+        <button id="btn-lab-sortie" class="lab-btn-sortie" type="button">出撃する (Stage 1)</button>
       </div>
       <div id="lab-stage-select-wrap" class="lab-row hidden">
-        <span style="font-size:11px;font-weight:800;color:#fde047">🎯 St.1〜100選択:</span>
+        <span style="font-size:11px;font-weight:800;color:#fde047">St.1〜100選択:</span>
         <input id="lab-stage-input" class="lab-stage-input" type="number" min="1" max="100" value="1" />
         <button id="btn-lab-sortie-select" class="demo-bar-btn" type="button" style="flex:1;border-color:rgba(251,191,36,0.7);color:#fef08a">選択ステージへ出撃</button>
       </div>
-      <div class="dev-sec-lbl">⚔️ ボスデモ戦（模擬戦・報酬なし）</div>
+      <div class="dev-sec-lbl">ボスデモ戦（模擬戦・報酬なし）</div>
       <div class="dev-grid" id="lab-demo-grid">
-        <button id="lab-demo-ultra" class="dev-btn ultra lab-demo-btn" data-demo-boss="ultraboss" type="button">⚡ 断罪者 (St.50+)</button>
-        <button id="lab-demo-unique" class="dev-btn unique lab-demo-btn" data-demo-boss="uniqueboss" type="button">👑 終焉の支配者 (St.60+)</button>
-        <button id="lab-demo-impossible" class="dev-btn impossible lab-demo-btn secret-impossible-hidden" data-demo-boss="impossibleboss" data-secret-impossible="true" type="button" style="grid-column:span 2">💀 死神 (St.100+)</button>
+        <button id="lab-demo-ultra" class="dev-btn ultra lab-demo-btn" data-demo-boss="ultraboss" type="button">断罪者 (St.50+)</button>
+        <button id="lab-demo-unique" class="dev-btn unique lab-demo-btn" data-demo-boss="uniqueboss" type="button">終焉の支配者 (St.60+)</button>
+        <button id="lab-demo-impossible" class="dev-btn impossible lab-demo-btn secret-impossible-hidden" data-demo-boss="impossibleboss" data-secret-impossible="true" type="button" style="grid-column:span 2">死神 (St.100+)</button>
       </div>
       <div class="dev-grid" style="margin-top:8px">
-        <button id="lab-go-arena" class="dev-btn arena-entry-btn" type="button" style="grid-column:span 2">⚔️ 闘技場に行く（火力テスト）</button>
+        <button id="lab-go-arena" class="dev-btn arena-entry-btn" type="button" style="grid-column:span 2">闘技場に行く（火力テスト）</button>
       </div>
       <!-- 211-2：研究所エリアからの精錬所導線を削除（ステージ50クリア後に出現） -->
       <!-- 202-3：研究所エリアからの禁断の交易所アクセスを廃止 -->
       <!-- 研究所：オンライン2人協力パネル -->
       <div class="coop-panel" data-coop-mount="lab">
         <div class="coop-header">
-          <span class="coop-title">🌐 オンライン協力（最大4人）</span>
-          <span class="coop-status-badge" data-coop-status>⚪ 未接続</span>
+          <span class="coop-title">オンライン協力（最大4人）</span>
+          <span class="coop-status-badge" data-coop-status>未接続</span>
         </div>
         <div class="coop-row">
           <input class="coop-input coop-name-input" data-coop-name type="text" maxlength="12" placeholder="プレイヤー名" />
-          <button class="coop-btn" data-coop-host type="button">📡 作成</button>
+          <button class="coop-btn" data-coop-host type="button">作成</button>
         </div>
         <div class="coop-room-box hidden" data-coop-room-box>
           <span>ID: <strong class="coop-room-code" data-coop-room-id>------</strong></span>
           <div style="display:flex;gap:5px">
-            <button class="coop-btn secondary" data-coop-copy type="button">📋 コピー</button>
-            <button class="coop-kick-btn hidden" data-coop-kick type="button" title="相手プレイヤーをルームから切断">🔌 相手を切断</button>
+            <button class="coop-btn secondary" data-coop-copy type="button">コピー</button>
+            <button class="coop-kick-btn hidden" data-coop-kick type="button" title="相手プレイヤーをルームから切断">相手を切断</button>
             <button class="coop-btn danger" data-coop-disconnect type="button">切断</button>
           </div>
         </div>
         <div class="coop-row">
           <input class="coop-input" data-coop-join-input type="text" maxlength="8" placeholder="6桁ID" />
-          <button class="coop-btn" data-coop-join type="button">🔗 接続</button>
+          <button class="coop-btn" data-coop-join type="button">接続</button>
         </div>
         <div class="coop-hint" data-coop-msg>研究所内でもリアルタイム同期・チャットが可能です。</div>
         <!-- 249-3：4人同時プレイ 参加メンバー一覧 ＆ ホスト用個別キック欄 -->
         <div id="coop-member-list-wrap" class="coop-member-list-wrap hidden">
           <div class="coop-member-list-head">
-            <span>👥 参加メンバー</span>
+            <span>参加メンバー</span>
             <span id="coop-member-count-badge">1 / 4 人</span>
           </div>
           <div id="coop-member-list-body"></div>
@@ -13252,7 +13252,7 @@
     <div id="settings-panel" class="glass hidden">
       <div class="dev-head" style="color:#7dd3fc">
         <span>⚙️ 設定 (SETTINGS)</span>
-        <button id="btn-close-settings" class="icon-btn" type="button" style="width:22px;height:22px;font-size:11px">✕</button>
+        <button id="btn-close-settings" class="icon-btn" type="button" aria-label="設定を閉じる" style="width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;line-height:1;color:#f8fafc;cursor:pointer;">&times;</button>
       </div>
       <div class="setting-row">
         <span>📳 画面の揺れ (シェイク)</span>
@@ -13627,31 +13627,7 @@
   <!-- ==================== タイトル画面 ==================== -->
   <div id="title-screen" class="modal-backdrop">
     <div class="glass modal-card center-modal">
-      <div class="title-pill">⛓️ STAGE-BASED PHYSICS TETHER HACK &amp; SLASH</div>
       <h1 class="game-logo">Tether.io</h1>
-      <p class="lead-copy">
-        鎖の先の武器を<strong style="color:#fbbf24">遠心力とSpaceダッシュの鞭打ち</strong>で叩き込め！<br />
-        9段階レアリティの敵を蹴散らし、SP強化と5個〜の進化合成で最強の鎖を組み上げろ。
-      </p>
-
-      <div class="guide-grid">
-        <div class="guide-item">
-          <strong style="color:#38bdf8">⚡ 遠心スイング ＆ Spaceダッシュ</strong>
-          マウスまたはWASDで急旋回すると先端が超加速！Space無敵ダッシュ直後の鞭打ちで「DASH SNAP!!」炸裂。
-        </div>
-        <div class="guide-item">
-          <strong style="color:#fbbf24">📊 スキルポイント(SP)自由強化</strong>
-          序盤はサクッとレベルアップ！得たSPを左下パネルや数字キー[1〜7]で自由に振り分けよう。
-        </div>
-        <div class="guide-item">
-          <strong style="color:#67e8f9">🎒 スタック管理 ＆ 9段階レア合成</strong>
-          [Tab]で同種アイテムをスタック表示＆ホバーで効果確認。コモン〜ユニークの9段階を5〜12個で上位進化！
-        </div>
-        <div class="guide-item">
-          <strong style="color:#fb7185">☠️ 超ボス襲来 ＆ 厳選ドロップ</strong>
-          敵ドロップ上限はスーパー(同レアは1%未満の超稀枠)！Ultra/Unique超ボスを倒すと大量のスーパーが降り注ぐ！
-        </div>
-      </div>
 
       <div id="tether-cloud-auth" style="margin:14px auto 10px;padding:12px 14px;max-width:520px;border:1px solid rgba(125,211,252,.35);border-radius:14px;background:rgba(15,23,42,.72);text-align:center;">
         <div id="tether-cloud-auth-status" role="status" aria-live="polite" style="font-size:13px;color:#bae6fd;margin-bottom:9px;">☁️ Discordクラウドセーブ：未接続</div>
@@ -17310,6 +17286,9 @@
     }
 
     function getDefeatRestartStage(bestStageVal) {
+      if (Number.isFinite(window._returnSpellSavedStage) && window._returnSpellSavedStage >= 1) {
+        return Math.floor(window._returnSpellSavedStage);
+      }
       if (
         Number.isFinite(game.defeatedByMystery80to85Stage) &&
         game.defeatedByMystery80to85Stage >= MYSTERY_80_85_MIN_STAGE &&
@@ -19949,6 +19928,10 @@
         }
         return;
       }
+      if (p._undyingGuardTimer && p._undyingGuardTimer > 0) {
+        p.hp = Math.max(1, p.hp);
+        return;
+      }
       if (p.invuln > 0 || p.dashTimer > 0) return;
 
       // 162：ニンジャ役職 回避率（Lvごとに+5%・最大15%）
@@ -22471,6 +22454,7 @@
         magicSlotState.fullHealUsedThisStage = 0;
         magicSlotState.meteorUsedThisStage = 0;
         if ('wormUsedThisStage' in magicSlotState) magicSlotState.wormUsedThisStage = 0;
+        magicSlotState.timeStopUsedThisStage = 0;
       }
       if (game.witchCombat && game.witchCombat.meteorCharge && game.player) {
         if (typeof updateMouseWorldCoords === 'function') updateMouseWorldCoords();
@@ -22536,6 +22520,9 @@
       rebalanceStageQueueNormalEnemyTypes(stageNum);
       // 245_2-1：ステージボスを待機キューへ分離し、通常敵の残敵が 0 になるまで出現させない
       separateStageBossEntriesUntilNormalsCleared();
+      if (typeof magicSlotState !== 'undefined' && magicSlotState) {
+        magicSlotState.timeStopUsedThisStage = 0;
+      }
       game.stageKilled = 0;
       game.stageTimeLimit = getStageTimeLimitSec(stageNum);
       game.stageTimeLeft = game.stageTimeLimit;
@@ -22838,6 +22825,7 @@
         magicSlotState.fullHealUsedThisStage = 0;
         magicSlotState.meteorUsedThisStage = 0;
         if ('wormUsedThisStage' in magicSlotState) magicSlotState.wormUsedThisStage = 0;
+        magicSlotState.timeStopUsedThisStage = 0;
       }
       if (Number(game.stage) >= 100 && Number(game.stage) % 100 === 0) {
         stopImpossible20MinTimer();
@@ -35606,6 +35594,7 @@
         return;
       }
       if (enemy.dead) return;
+      if (typeof recordEnemyForReviveDead === 'function') recordEnemyForReviveDead(enemy);
       // 258-6：生物図鑑へ討伐数を記録（localStorageへ永続保存）
       if (typeof recordBestiaryKill === 'function') recordBestiaryKill(enemy);
       if (enemy && isAlphaTrueBoss(enemy)) {
@@ -40861,7 +40850,7 @@
       {
         id: 'chaos_beam',
         tier: 3, tierLabel: '上級', icon: '🔴', name: 'カオスビーム',
-        mpCost: 1000, cd: 10.0, dmgScale: 2.35, color: '#f43f5e',
+        mpCost: 1000, cd: 10.0, dmgScale: 23.5, color: '#f43f5e',
         chargeable: true, chargeKinds: ['power', 'count'],
         powerLabel: '1〜5本極太ビーム（溜めで本数1→5本＆威力+40%）',
         desc: '極太貫通多段ビーム。単押し1本、最大5秒溜めで最大5本同時発射＆威力+40%。'
@@ -40873,6 +40862,38 @@
         chargeable: true, chargeKinds: ['ally_heal'],
         powerLabel: 'HP100%完全回復＋10s移動速度+20%（1St3回 / 溜めで周囲味方回復）',
         desc: '最大MPの50%消費で自身を制限無視100%全回復（1St最大3回）。使用後10秒間、自身の移動速度+20%。長押し溜めで周囲味方も最大50%回復（移動速度30%）。'
+      },
+      {
+        id: 'landmine',
+        tier: 1, tierLabel: '初級', icon: '', name: 'ランドマイン',
+        mpCost: 200, cd: 40.0, dmgScale: 0, color: '#fb923c',
+        chargeable: false, castTimeSec: 1.0,
+        powerLabel: '詠唱1s / ウルトラ爆弾相当の半透明地雷を設置（最大10個・MP200・CD40s）',
+        desc: '1秒詠唱後、足元にウルトラ等級爆弾と同等の威力・範囲を持つ半透明地雷を設置する。敵接触で起爆。同時設置上限10個（超過時は古い地雷から消去）。'
+      },
+      {
+        id: 'freeze',
+        tier: 1, tierLabel: '初級', icon: '', name: 'フリーズ',
+        mpCost: 300, cd: 20.0, dmgScale: 1.4, color: '#7dd3fc',
+        chargeable: true, chargeKinds: ['power', 'range'], castTimeSec: 0,
+        powerLabel: 'チャージ対応 / アブソリュートゼロの範囲1/3・時間1/2で凍結（MP300・CD20s）',
+        desc: '周囲の敵を凍結させる初級氷結魔法。効果範囲はアブソリュートゼロの1/3、凍結時間は1/2。長押し溜めで威力・範囲が上昇する。'
+      },
+      {
+        id: 'return_lab',
+        tier: 2, tierLabel: '中級', icon: '', name: 'リターン',
+        mpCost: 5000, consumeAllMp: true, minMpRequired: 5000, cd: 600.0, dmgScale: 0, color: '#a7f3d0',
+        chargeable: true, requiresFullHoldCharge: true, holdRequiredSec: 10.0, castTimeSec: 0,
+        powerLabel: '左クリック10s長押し / 全MP消費（最低5000）で研究室帰還・次回15Stダウン回避（CD600s）',
+        desc: '左クリック10秒長押しで詠唱完了し、全マナを消費して研究室へ帰還する（途中離しでキャンセル）。次回出撃時の15ステージダウンを回避（リロードで無効）。'
+      },
+      {
+        id: 'time_stop',
+        tier: 3, tierLabel: '上級', icon: '', name: 'タイムストップ',
+        mpCost: 0, mpCostRatio: 0.30, cd: 500.0, dmgScale: 0, color: '#94a3b8',
+        chargeable: true, requiresFullHoldCharge: true, holdRequiredSec: 3.0, castTimeSec: 0,
+        powerLabel: '左クリック3s長押し / 15秒間周囲の時間を停止（MAX MP 30%・CD500s・アルファ戦不発）',
+        desc: '左クリック3秒長押しで詠唱完了し、15秒間すべての敵・敵弾・敵スポーン・ステージタイマーを停止させる（途中離しでキャンセル）。真の支配者アルファ戦中のみ不発。'
       }
     ];
 
@@ -41246,6 +41267,30 @@
         requiresLordMax: true,
         powerLabel: '10s長押し(ロードMAX短縮5s) / MAXマナ90%消費＆2s硬直 / 1体:回復量50%(150〜200MP) / R解除 / CD60s',
         desc: 'ロードLv.3 MAX＋禁断の交易所解放専用。10秒間の長押しチャージ（ロードMAXの召喚時間半減パッシブ適用時は5秒）完了で、現在のMAXマナの90%を消費し2秒間行動不能になる反動と引き換えに展開（現在MPが最大MPの90%未満時は発動不可）。展開中は毎秒マナ回復量の50%（最低150〜最高200MP）を消費して1体ずつ不死モンスターを連続召喚（累計200体で自動終了・CD60秒）。'
+      },
+      {
+        id: 'revive_dead',
+        tier: 2, tierLabel: '中級', icon: '', name: '死者蘇生',
+        mpCost: 1000, cd: 180.0, dmgScale: 0, color: '#84cc16',
+        chargeable: false, castTimeSec: 0, isSummonSpell: true,
+        powerLabel: '即時発動 / 10秒間の撃破敵をゾンビ味方として再召喚（最大10体・MP1000・CD180s）',
+        desc: '発動から10秒以内に倒した敵を記録し、終了時にゾンビ風の味方召喚モンスターとして最大10体まで再召喚する（ユニーク以上ボスは除外）。'
+      },
+      {
+        id: 'return_lab',
+        tier: 2, tierLabel: '中級', icon: '', name: 'リターン',
+        mpCost: 5000, consumeAllMp: true, minMpRequired: 5000, cd: 600.0, dmgScale: 0, color: '#a7f3d0',
+        chargeable: true, requiresFullHoldCharge: true, holdRequiredSec: 10.0, castTimeSec: 0,
+        powerLabel: '左クリック10s長押し / 全MP消費（最低5000）で研究室帰還・次回15Stダウン回避（CD600s）',
+        desc: '左クリック10秒長押しで詠唱完了し、全マナを消費して研究室へ帰還する（途中離しでキャンセル）。次回出撃時の15ステージダウンを回避（リロードで無効）。'
+      },
+      {
+        id: 'undying_guard',
+        tier: 3, tierLabel: '上級', icon: '', name: '不死の守り',
+        mpCost: 0, mpCostRatio: 0.30, cd: 150.0, dmgScale: 0, color: '#34d399',
+        chargeable: false, castTimeSec: 1.0,
+        powerLabel: '詠唱1s / 10秒間不死身状態（MAX MP 30%・CD150s）',
+        desc: '1秒詠唱後、10秒間あらゆるダメージでHPが0にならない不死身状態となる。'
       }
     ];
 
@@ -48375,6 +48420,14 @@
           }
           return { blocked: false, state: 'ready', silentIntervalBlock: false, remainSec: 0, label: `✨即発動 (残${remUses}/${METEOR_MAX_USES_PER_STAGE})` };
         }
+        if (spell.id === 'time_stop') {
+          const remUses = (typeof getTimeStopRemainingUsesThisStage === 'function') ? getTimeStopRemainingUsesThisStage() : TIME_STOP_MAX_USES_PER_STAGE;
+          if (remUses <= 0) return { blocked: true, state: 'exhausted', silentIntervalBlock: false, remainSec: 0, label: '今ステージ上限' };
+          if (isBlockedBySecretNonWarpInterval(spell, p)) {
+            return { blocked: true, state: 'cooldown', silentIntervalBlock: true, remainSec: secretMagicState.nonWarpCastIntervalLeft, label: `${secretMagicState.nonWarpCastIntervalLeft.toFixed(1)}s` };
+          }
+          return { blocked: false, state: 'ready', silentIntervalBlock: false, remainSec: 0, label: `残${remUses}/${TIME_STOP_MAX_USES_PER_STAGE}` };
+        }
         if (isBlockedBySecretNonWarpInterval(spell, p)) {
           return {
             blocked: true,
@@ -48511,6 +48564,19 @@
           return { blocked: true, state: 'cooldown', remainSec: rSec, label: `リロード ${rSec.toFixed(1)}s` };
         }
         return { blocked: false, state: 'ready', remainSec: 0, label: `残 ${wSlot.count}/${wSlot.max}` };
+      }
+
+      if (spell.id === 'time_stop') {
+        const maxUses = (typeof TIME_STOP_MAX_USES_PER_STAGE === 'number') ? TIME_STOP_MAX_USES_PER_STAGE : 2;
+        const remUses = (typeof getTimeStopRemainingUsesThisStage === 'function') ? getTimeStopRemainingUsesThisStage() : maxUses;
+        if (remUses <= 0) {
+          return { blocked: true, state: 'exhausted', remainSec: 0, label: '今ステージ上限' };
+        }
+        const remCd = Math.max(0, Number(magicSlotState.spellCds && magicSlotState.spellCds[spell.id]) || 0);
+        if (remCd > 0) {
+          return { blocked: true, state: 'cooldown', remainSec: remCd, label: `CD ${remCd.toFixed(1)}s (残${remUses}/${maxUses})` };
+        }
+        return { blocked: false, state: 'ready', remainSec: 0, label: `残${remUses}/${maxUses}` };
       }
 
       if (spell.id === 'full_heal') {
@@ -48661,6 +48727,38 @@
         }
       }
 
+      if (spell.id === 'return_lab') {
+        syncPlayerManaStats(p, false);
+        if ((p.mp || 0) < 5000) {
+          if (typeof SFX !== 'undefined' && SFX.armorBounce) SFX.armorBounce();
+          if (typeof addFloatText === 'function') {
+            addFloatText(p.x, p.y - 42, 'マナ不足（リターンには最低5000必要）', '#93c5fd', 15);
+          }
+          return false;
+        }
+      }
+      if (spell.id === 'time_stop') {
+        const tsRem = (typeof getTimeStopRemainingUsesThisStage === 'function') ? getTimeStopRemainingUsesThisStage() : TIME_STOP_MAX_USES_PER_STAGE;
+        if (tsRem <= 0) {
+          if (typeof SFX !== 'undefined' && SFX.armorBounce) SFX.armorBounce();
+          if (typeof addFloatText === 'function') {
+            addFloatText(p.x, p.y - 42, `タイムストップ 今ステージ上限 (残0/${TIME_STOP_MAX_USES_PER_STAGE})`, '#fca5a5', 15);
+          }
+          return false;
+        }
+        syncPlayerManaStats(p, false);
+        const tsMpNeed = (typeof getEffectiveSpellMpCost === 'function')
+          ? getEffectiveSpellMpCost(spell, p)
+          : Math.round((p.maxMp || 100) * 0.30);
+        if ((p.mp || 0) < tsMpNeed) {
+          if (typeof SFX !== 'undefined' && SFX.armorBounce) SFX.armorBounce();
+          if (typeof addFloatText === 'function') {
+            addFloatText(p.x, p.y - 42, `マナ不足（必要MP: ${tsMpNeed}）`, '#93c5fd', 15);
+          }
+          return false;
+        }
+      }
+
       if (!spell.chargeable) {
         return castSelectedMagicSpell(p, 0);
       }
@@ -48708,6 +48806,22 @@
         if (chargedSec < reqSec - 0.05) {
           if (p && typeof addFloatText === 'function') {
             addFloatText(p.x, p.y - 42, `🟣 カースフィールド中断（${reqSec.toFixed(1)}秒長押し完了で発動）`, '#94a3b8', 14);
+          }
+          return false;
+        }
+      }
+      if (chargingSpellId === 'return_lab') {
+        if (chargedSec < 10.0 - 0.05) {
+          if (p && typeof addFloatText === 'function') {
+            addFloatText(p.x, p.y - 42, 'リターン詠唱キャンセル（左クリック10秒長押しで発動）', '#94a3b8', 14);
+          }
+          return false;
+        }
+      }
+      if (chargingSpellId === 'time_stop') {
+        if (chargedSec < 3.0 - 0.05) {
+          if (p && typeof addFloatText === 'function') {
+            addFloatText(p.x, p.y - 42, 'タイムストップ詠唱キャンセル（左クリック3秒長押しで発動）', '#94a3b8', 14);
           }
           return false;
         }
@@ -49488,6 +49602,10 @@
         return true;
       }
 
+      if (typeof EXT_MAGIC_SPELL_IDS !== 'undefined' && EXT_MAGIC_SPELL_IDS.has(spell.id)) {
+        return tryStartOrCastExtMagicSpell(spell, p, chargeSec);
+      }
+
       syncPlayerManaStats(p, false);
       const mpNeed = getEffectiveSpellMpCost(spell, p);
       if (spell.id === 'summon_self_destruct') {
@@ -49553,16 +49671,21 @@
         : !((typeof isPlayerNecromancerLine === 'function') && isPlayerNecromancerLine(p));
       const spellIdLower = String((spell && spell.id) || '').toLowerCase();
       const spellNameStr = String((spell && spell.name) || '');
-      const isExcludedWitchBuffSpell = (
-        spellIdLower === 'dragon_lightning' ||
-        spellIdLower === 'chain_dragon_lightning' ||
-        spellIdLower.includes('dragon_lightning') ||
-        spellNameStr.includes('ドラゴンライトニング') ||
+      const isMeteorExcludedSpell = (
         spellIdLower === 'abyss_meteor' ||
         spellIdLower.includes('meteor') ||
         spellNameStr.includes('メテオ')
       );
-      const witchSpellBuffMult = (isWitchLine && !isExcludedWitchBuffSpell) ? 3.0 : 1.0;
+      const isDragonLightningSpell = (
+        spellIdLower === 'dragon_lightning' ||
+        spellIdLower === 'chain_dragon_lightning' ||
+        spellIdLower.includes('dragon_lightning') ||
+        spellNameStr.includes('ドラゴンライトニング')
+      );
+      // 現行値から全攻撃魔法をさらに3倍（メテオ除外・前回除外していたドラゴンライトニング系も3倍）
+      const witchSpellBuffMult = (isWitchLine && !isMeteorExcludedSpell)
+        ? (isDragonLightningSpell ? 3.0 : 9.0)
+        : 1.0;
       const baseDmg = Math.max(1, Math.round(calcWitchMagicDamage(p, bestWeapon, (spell.dmgScale || 1.0) * mod.powerMult) * witchSpellBuffMult));
 
       if (spell.isSummonSpell) {
@@ -49575,6 +49698,7 @@
       switch (spell.id) {
         case 'dimension_worm': {
           castDimensionWormSpell(p);
+          if (typeof triggerBigSkillSpawnPause === 'function') triggerBigSkillSpawnPause(2.0, false);
           break;
         }
         case 'warp': {
@@ -49897,9 +50021,18 @@
         } else {
           const maxChargeSec = (sc.spellId === 'undead_legion')
             ? getNecroLegionRequiredHoldSec(p)
-            : ((typeof getPlayerMagicChargeMaxSec === 'function') ? getPlayerMagicChargeMaxSec(p) : MAGIC_CHARGE_MAX_SEC);
-          const chargeSpeedMult = (typeof isAnySecretMagicActive === 'function' && isAnySecretMagicActive(p)) ? (1 / SECRET_CAST_TIME_SCALE) : 1.0;
+            : (sc.spellId === 'return_lab'
+                ? 10.0
+                : (sc.spellId === 'time_stop'
+                    ? 3.0
+                    : ((typeof getPlayerMagicChargeMaxSec === 'function') ? getPlayerMagicChargeMaxSec(p) : MAGIC_CHARGE_MAX_SEC)));
+          const chargeSpeedMult = (sc.spellId === 'return_lab' || sc.spellId === 'time_stop')
+            ? 1.0
+            : ((typeof isAnySecretMagicActive === 'function' && isAnySecretMagicActive(p)) ? (1 / SECRET_CAST_TIME_SCALE) : 1.0);
           sc.elapsed = Math.min(maxChargeSec, sc.elapsed + safeDt * chargeSpeedMult);
+          if ((sc.spellId === 'return_lab' || sc.spellId === 'time_stop') && sc.elapsed >= maxChargeSec) {
+            releaseActiveSpellChargeAndCast(p);
+          }
           if (sc.active && sc.spellId === 'undead_legion') {
             const reqHold = getNecroLegionRequiredHoldSec(p);
             if (sc.elapsed >= reqHold) {
@@ -53435,12 +53568,12 @@
 
       createBtnCandidates.forEach(btn => {
         if (!btn.dataset.origCreateLabel) {
-          btn.dataset.origCreateLabel = btn.textContent || '📡 作成';
+          btn.dataset.origCreateLabel = btn.textContent || '作成';
         }
         btn.classList.toggle('coop-create-locked-btn', isSolo);
         if (isSolo) {
           btn.disabled = true;
-          btn.textContent = '🔒 部屋を作成（マルチモード専用）';
+          btn.textContent = '部屋を作成（マルチモード専用）';
           btn.title = 'ソロモード中は部屋を作成できません（部屋ID入力からの参加のみ可能）';
         } else {
           btn.disabled = (typeof coop !== 'undefined' && coop && coop.status !== 'offline');
@@ -53449,6 +53582,39 @@
         }
       });
     }
+
+    // 研究所メニュー（#lab-panel）内へ動的に挿入される絵文字も自動的に除去してテキスト統一
+    (function enforceNoEmojiInLabPanel() {
+      const stripLabEmojis = (str) => String(str || '')
+        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0E\uFE0F]/gu, '')
+        .replace(/^\s+/, '');
+
+      const sanitizeNode = (root) => {
+        if (!root) return;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          const parentTag = node.parentElement ? node.parentElement.tagName : '';
+          if (parentTag === 'INPUT' || parentTag === 'TEXTAREA' || parentTag === 'SCRIPT' || parentTag === 'STYLE') continue;
+          const orig = node.nodeValue || '';
+          const cleaned = stripLabEmojis(orig);
+          if (cleaned !== orig) node.nodeValue = cleaned;
+        }
+      };
+
+      const attachObserver = () => {
+        const panel = document.getElementById('lab-panel');
+        if (!panel || panel._noEmojiObserverBound) return;
+        panel._noEmojiObserverBound = true;
+        sanitizeNode(panel);
+        const obs = new MutationObserver(() => sanitizeNode(panel));
+        obs.observe(panel, { childList: true, subtree: true, characterData: true });
+      };
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachObserver);
+      else attachObserver();
+      window.addEventListener('load', attachObserver);
+    })();
 
     function launchMultiModeLobbyFromTitle() {
       game.gameMode = 'multi';
@@ -54043,6 +54209,7 @@
     }
 
     function applyMeteorFallDamageToEnemy(enemy, hitX, hitY, sourceWeapon = null) {
+      if (typeof triggerBigSkillSpawnPause === 'function') triggerBigSkillSpawnPause(2.0, false);
       if (!enemy || enemy.dead || enemy.hp <= 0 || enemy._inFinalOthello) return;
       if (typeof isBossWarpInvulnerable === 'function' && isBossWarpInvulnerable(enemy)) return;
 
@@ -57787,7 +57954,8 @@
         const spawnBatchMax = (typeof getRushScaledSimultaneousLimit === 'function')
           ? getRushScaledSimultaneousLimit(1)
           : 1;
-        if (game.stageQueue.length > 0 && game.enemies.length < maxAlive) {
+        const isSpawnPaused = (game.extMagic && (game.extMagic.bigSkillSpawnPauseTimer > 0 || game.extMagic.timeStopTimer > 0));
+        if (!isSpawnPaused && game.stageQueue.length > 0 && game.enemies.length < maxAlive) {
           game.stageSpawnCd -= dt;
           if (game.stageSpawnCd <= 0) {
             let lastDelay = 0.2;
@@ -58491,6 +58659,12 @@
       for (const e of game.enemies) {
         if (e.dead) continue;
         if (e._devouredByWorm) continue;
+        if (game.extMagic && game.extMagic.timeStopTimer > 0) {
+          if (e.hitFlash && e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+          e.vx = 0;
+          e.vy = 0;
+          continue;
+        }
         // 232-1 & 233-1：アブソリュートゼロによる完全凍結中（移動・攻撃を停止しつつヒットフラッシュ維持、解除時に最大時間リセット）
         if (e._absoluteZeroFreezeTimer && e._absoluteZeroFreezeTimer > 0) {
           e._absoluteZeroFreezeTimer = Math.max(0, e._absoluteZeroFreezeTimer - dt);
@@ -65198,12 +65372,14 @@
       if (settings.lightGraphics) {
         renderLightHitboxWorld();
         if (typeof drawStageGimmicks === 'function') drawStageGimmicks(ctx);
+        if (typeof drawExtMagicEffects === 'function') drawExtMagicEffects(ctx);
       } else {
         // 1) アリーナ背景・同心円ゾーン・グリッド
         drawArenaBackground();
 
         // 1.2) ステージギミック（属性起爆オブジェクト / マナ泉 / 共鳴パイロン）
         if (typeof drawStageGimmicks === 'function') drawStageGimmicks(ctx);
+        if (typeof drawExtMagicEffects === 'function') drawExtMagicEffects(ctx);
 
         // 1.5) インポッシブル（死神）撃破時：最後の足掻きオセロ盤
         drawImpossibleFinalOthello(false);
@@ -72519,6 +72695,59 @@
         });
       });
 
+      if (!window._devSpeedShortcutBound) {
+        window._devSpeedShortcutBound = true;
+        const DEV_SPEED_SHORTCUT_MAP = {
+          Digit1: 0,    Numpad1: 0,
+          Digit2: 0.5,  Numpad2: 0.5,
+          Digit3: 1.0,  Numpad3: 1.0,
+          Digit4: 1.5,  Numpad4: 1.5,
+          Digit5: 2.0,  Numpad5: 2.0
+        };
+        const DEV_SPEED_KEY_FALLBACK = {
+          '1': 0, '!': 0,
+          '2': 0.5, '@': 0.5, '"': 0.5,
+          '3': 1.0, '#': 1.0,
+          '4': 1.5, '$': 1.5,
+          '5': 2.0, '%': 2.0
+        };
+
+        window.addEventListener('keydown', (e) => {
+          if (!e || !e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+
+          // 入力欄フォーカス中は誤作動防止のため無効化
+          const ae = document.activeElement;
+          const tag = ae ? String(ae.tagName || '').toUpperCase() : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ae && ae.isContentEditable)) {
+            return;
+          }
+
+          // 開発者権限の解放チェック（既存フラグが存在する場合のみ検証）
+          if (typeof isDevAuthorized === 'function' && !isDevAuthorized()) return;
+          if (typeof devUnlocked === 'boolean' && !devUnlocked) return;
+          if (typeof game !== 'undefined' && game && typeof game.devUnlocked === 'boolean' && !game.devUnlocked) return;
+
+          // 開発者画面（#dev-panel）が現在画面に表示されている間のみ有効
+          const devPanel = document.getElementById('dev-panel');
+          if (!devPanel || devPanel.classList.contains('hidden')) return;
+          const panelStyle = window.getComputedStyle(devPanel);
+          if (panelStyle.display === 'none' || panelStyle.visibility === 'hidden') return;
+
+          let targetScale;
+          if (Object.prototype.hasOwnProperty.call(DEV_SPEED_SHORTCUT_MAP, e.code)) {
+            targetScale = DEV_SPEED_SHORTCUT_MAP[e.code];
+          } else if (Object.prototype.hasOwnProperty.call(DEV_SPEED_KEY_FALLBACK, e.key)) {
+            targetScale = DEV_SPEED_KEY_FALLBACK[e.key];
+          } else {
+            return;
+          }
+
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          setDevGameSpeed(targetScale, { silent: false });
+        }, true);
+      }
+
       refreshGameSpeedUI();
     }
 
@@ -72584,13 +72813,16 @@
               }
               updatePlayerManaAndHud(stepDt);
               if (typeof updateStageGimmickSystem === 'function') updateStageGimmickSystem(stepDt);
+              if (typeof updateExtMagicSystem === 'function') updateExtMagicSystem(stepDt);
               updatePlayerAegisBarrierVfx(stepDt);
               updateBossWeaponSkills(stepDt);
               updateStageDirector(stepDt);
               updateStageClearNextWait(stepDt);
               updateEnemiesAndCombat(stepDt);
-              updateAllBossBodyContactDamage(stepDt);
-              updateProjectiles(stepDt);
+              if (!(game.extMagic && game.extMagic.timeStopTimer > 0)) {
+                updateAllBossBodyContactDamage(stepDt);
+                updateProjectiles(stepDt);
+              }
               updateHazards(stepDt);
               updateBossSummons(stepDt);
               updatePossessWarpTelegraphs(stepDt);
@@ -73202,7 +73434,7 @@
       const resumeSt = getLabResumeStage();
       const sortieBtn = document.getElementById('btn-lab-sortie');
       if (sortieBtn) {
-        sortieBtn.textContent = `⚔️ 出撃する (Stage ${resumeSt})`;
+        sortieBtn.textContent = `出撃する (Stage ${resumeSt})`;
       }
       const st100Cleared = (typeof isStage100Cleared === 'function')
         ? isStage100Cleared()
@@ -73302,17 +73534,17 @@
         btn.classList.toggle('coop-guest-sortie-btn-locked', locked);
         if (locked) {
           btn.disabled = true;
-          btn.textContent = '⏳ ホストの出撃を待機中...';
+          btn.textContent = 'ホストの出撃を待機中...';
           btn.title = 'マルチプレイ中はホストのみ出撃できます';
         } else {
           if (btn.id === 'btn-lab-sortie') {
             btn.disabled = false;
             if (typeof isCoopHost === 'function' && isCoopHost()) {
               const avgSt = calcCoopAverageStartStage();
-              btn.textContent = `⚔️ 出撃する（平均 St.${avgSt}）`;
+              btn.textContent = `出撃する（平均 St.${avgSt}）`;
             } else {
               const resumeSt = (typeof getLabResumeStage === 'function') ? getLabResumeStage() : 1;
-              btn.textContent = `⚔️ 出撃する (Stage ${resumeSt})`;
+              btn.textContent = `出撃する (Stage ${resumeSt})`;
             }
           } else {
             if (!btn.classList.contains('lab-demo-locked') && !btn.classList.contains('coop-disabled')) {
@@ -73336,7 +73568,7 @@
       game.pendingStageBossQueue = [];
       game._stageBossDeferredSpawned = false;
       if (typeof resetRushStageState === 'function') resetRushStageState();
-      if (typeof magicSlotState !== 'undefined' && magicSlotState) { magicSlotState.fullHealUsedThisStage = 0; magicSlotState.meteorUsedThisStage = 0; magicSlotState.wormUsedThisStage = 0; if (typeof cancelActiveSpellCharge === 'function') cancelActiveSpellCharge(); }
+      if (typeof magicSlotState !== 'undefined' && magicSlotState) { magicSlotState.fullHealUsedThisStage = 0; magicSlotState.meteorUsedThisStage = 0; magicSlotState.wormUsedThisStage = 0; magicSlotState.timeStopUsedThisStage = 0; if (typeof cancelActiveSpellCharge === 'function') cancelActiveSpellCharge(); }
       resetMysteryBossStateCompletely({ restoreEquip: true, silent: true });
       const goModalOnLab = document.getElementById('gameover-modal') || document.getElementById('gameover-screen');
       if (goModalOnLab) goModalOnLab.classList.add('hidden');
@@ -74105,7 +74337,7 @@
       game.pendingStageBossQueue = [];
       game._stageBossDeferredSpawned = false;
       if (typeof resetRushStageState === 'function') resetRushStageState();
-      if (typeof magicSlotState !== 'undefined' && magicSlotState) { magicSlotState.fullHealUsedThisStage = 0; magicSlotState.meteorUsedThisStage = 0; magicSlotState.wormUsedThisStage = 0; if (typeof cancelActiveSpellCharge === 'function') cancelActiveSpellCharge(); }
+      if (typeof magicSlotState !== 'undefined' && magicSlotState) { magicSlotState.fullHealUsedThisStage = 0; magicSlotState.meteorUsedThisStage = 0; magicSlotState.wormUsedThisStage = 0; magicSlotState.timeStopUsedThisStage = 0; if (typeof cancelActiveSpellCharge === 'function') cancelActiveSpellCharge(); }
       if (typeof clearAlphaStaticNoiseImmediate === 'function') clearAlphaStaticNoiseImmediate();
       stopImpossible20MinTimer();
       if (game.labCoopGuideOpen && typeof closeLabCoopIntroGuide === 'function') closeLabCoopIntroGuide();
@@ -74743,9 +74975,13 @@
         return false;
       }
       const p = game.player;
+      const usedReturnSavedStage = (chosenStage === null && Number.isFinite(window._returnSpellSavedStage) && window._returnSpellSavedStage >= 1);
       let targetStage = chosenStage !== null
         ? Math.max(1, Math.min(100, Math.floor(chosenStage)))
-        : getLabResumeStage();
+        : (usedReturnSavedStage ? Math.floor(window._returnSpellSavedStage) : getLabResumeStage());
+      if (usedReturnSavedStage) {
+        window._returnSpellSavedStage = 0;
+      }
 
       // 250-1：ホスト出撃時は全員の最高到達ステージの平均から同時出撃
       if (typeof isCoopHost === 'function' && isCoopHost() && chosenStage === null) {
@@ -79896,14 +80132,34 @@
       return true;
     }
 
-    function showStageGimmickBanner(titleText, descText) {
+    function calcStageGimmickBannerTopPx() {
+      let minTop = 158;
+      const stageBanner = document.getElementById('stage-banner');
+      if (stageBanner) {
+        const stStyle = window.getComputedStyle(stageBanner);
+        if (stStyle.display !== 'none' && stStyle.visibility !== 'hidden' && parseFloat(stStyle.opacity || '1') > 0.05) {
+          const rect = stageBanner.getBoundingClientRect();
+          if (rect.height > 0) minTop = Math.max(minTop, Math.ceil(rect.bottom) + 14);
+        }
+      }
+      const topStack = document.getElementById('ui-top-center-stack');
+      if (topStack) {
+        const stackRect = topStack.getBoundingClientRect();
+        if (stackRect.height > 0 && stackRect.bottom < 320) {
+          minTop = Math.max(minTop, Math.ceil(stackRect.bottom) + 12);
+        }
+      }
+      return Math.min(280, minTop);
+    }
+
+    function showStageGimmickBanner(titleText, descText, delayMs = 0) {
       let banner = document.getElementById('stage-gimmick-banner');
       if (!banner) {
         banner = document.createElement('div');
         banner.id = 'stage-gimmick-banner';
         banner.style.cssText = [
           'position:fixed',
-          'top:88px',
+          'top:158px',
           'left:50%',
           'transform:translateX(-50%)',
           'z-index:5200',
@@ -79916,18 +80172,34 @@
           'text-align:center',
           'font-family:system-ui,-apple-system,sans-serif',
           'box-shadow:0 8px 24px rgba(0,0,0,0.4)',
-          'transition:opacity 0.35s ease',
+          'transition:opacity 0.35s ease, top 0.2s ease',
           'opacity:0',
           'display:none'
         ].join(';');
         document.body.appendChild(banner);
       }
-      banner.innerHTML = `<div style="font-size:15px;font-weight:900;letter-spacing:0.06em;margin-bottom:2px;">${titleText}</div>` +
-        `<div style="font-size:12px;font-weight:700;color:#cbd5e1;">${descText}</div>`;
-      banner.style.display = 'block';
-      requestAnimationFrame(() => { banner.style.opacity = '1'; });
-      const gs = ensureStageGimmickState();
-      gs.bannerTimer = 3.0;
+
+      if (window._stageGimmickBannerDelayTimer) {
+        clearTimeout(window._stageGimmickBannerDelayTimer);
+        window._stageGimmickBannerDelayTimer = null;
+      }
+
+      const showNow = () => {
+        banner.style.top = `${calcStageGimmickBannerTopPx()}px`;
+        banner.innerHTML = `<div style="font-size:15px;font-weight:900;letter-spacing:0.06em;margin-bottom:2px;">${titleText}</div>` +
+          `<div style="font-size:12px;font-weight:700;color:#cbd5e1;">${descText}</div>`;
+        banner.style.display = 'block';
+        requestAnimationFrame(() => { banner.style.opacity = '1'; });
+        const gs = ensureStageGimmickState();
+        gs.bannerTimer = 3.0;
+      };
+
+      const wait = Math.max(0, Number(delayMs) || 0);
+      if (wait > 0) {
+        window._stageGimmickBannerDelayTimer = setTimeout(showNow, wait);
+      } else {
+        showNow();
+      }
     }
 
     function getRandomStageGimmickPos(minDistRatio = 0.22, maxDistRatio = 0.78) {
@@ -79966,8 +80238,12 @@
       gs.syncCd = 0;
 
       if (gimmickType === 'crystal') {
-        for (let i = 0; i < 5; i++) {
-          const pos = getRandomStageGimmickPos(0.20, 0.76);
+        const wr = (typeof WORLD_RADIUS === 'number') ? WORLD_RADIUS : 2070;
+        for (let i = 0; i < 15; i++) {
+          const baseAng = (i / 15) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
+          const ringBand = (i % 3 === 0) ? 0.26 : ((i % 3 === 1) ? 0.52 : 0.76);
+          const dist = wr * (ringBand + (Math.random() - 0.5) * 0.12);
+          const pos = { x: Math.round(Math.cos(baseAng) * dist), y: Math.round(Math.sin(baseAng) * dist) };
           const attr = CRYSTAL_ATTR_KEYS[i % CRYSTAL_ATTR_KEYS.length];
           gs.crystals.push({
             id: `cry_${i}_${Math.floor(Math.random() * 9999)}`,
@@ -79984,7 +80260,7 @@
           });
         }
         if (!opts.silent) {
-          showStageGimmickBanner('ステージギミック: 属性起爆オブジェクト', '炎・氷・雷の結晶を3回攻撃で起爆し、広範囲に属性効果を発動');
+          showStageGimmickBanner('ステージギミック: 属性起爆オブジェクト', '炎・氷・雷の結晶を3回攻撃で起爆し、広範囲に属性効果を発動', 450);
         }
       } else if (gimmickType === 'mana_spring') {
         const isMulti = (typeof isCoopActive === 'function' && isCoopActive());
@@ -80000,7 +80276,7 @@
           });
         }
         if (!opts.silent) {
-          showStageGimmickBanner('ステージギミック: マナ泉', '円陣内で回復・クールダウン・ゲージ蓄積が大幅に加速（20秒ごとに移動）');
+          showStageGimmickBanner('ステージギミック: マナ泉', '円陣内で回復・クールダウン・ゲージ蓄積が大幅に加速（20秒ごとに移動）', 450);
         }
       } else if (gimmickType === 'pylon') {
         const wr = (typeof WORLD_RADIUS === 'number') ? WORLD_RADIUS : 2070;
@@ -80012,7 +80288,7 @@
         ];
         gs.pylonState = { firstIdx: -1, timer: 0, maxTimer: 6.0, cooldown: 0, maxCooldown: 25.0, usesLeft: 3, maxUses: 3 };
         if (!opts.silent) {
-          showStageGimmickBanner('ステージギミック: 共鳴パイロン', '2本のパイロンを6秒以内に連続起動して全敵へ落雷と特別報酬を獲得');
+          showStageGimmickBanner('ステージギミック: 共鳴パイロン', '2本のパイロンを6秒以内に連続起動して全敵へ落雷と特別報酬を獲得', 450);
         }
       }
 
@@ -80077,11 +80353,11 @@
 
       if (pkt.showBanner || typeChanged) {
         if (gs.type === 'crystal') {
-          showStageGimmickBanner('ステージギミック: 属性起爆オブジェクト', '炎・氷・雷の結晶を3回攻撃で起爆し、広範囲に属性効果を発動');
+          showStageGimmickBanner('ステージギミック: 属性起爆オブジェクト', '炎・氷・雷の結晶を3回攻撃で起爆し、広範囲に属性効果を発動', 450);
         } else if (gs.type === 'mana_spring') {
-          showStageGimmickBanner('ステージギミック: マナ泉', '円陣内で回復・クールダウン・ゲージ蓄積が大幅に加速（20秒ごとに移動）');
+          showStageGimmickBanner('ステージギミック: マナ泉', '円陣内で回復・クールダウン・ゲージ蓄積が大幅に加速（20秒ごとに移動）', 450);
         } else if (gs.type === 'pylon') {
-          showStageGimmickBanner('ステージギミック: 共鳴パイロン', '2本のパイロンを6秒以内に連続起動して全敵へ落雷と特別報酬を獲得');
+          showStageGimmickBanner('ステージギミック: 共鳴パイロン', '2本のパイロンを6秒以内に連続起動して全敵へ落雷と特別報酬を獲得', 450);
         }
       }
     }
@@ -80829,6 +81105,878 @@
       else bind();
     })();
 
+    // ==================== 新魔法6種 ＆ 大技後スポーン停止モジュール ====================
+    const EXT_MAGIC_SPELL_IDS = new Set([
+      'time_stop', 'landmine', 'undying_guard', 'revive_dead', 'return_lab', 'freeze'
+    ]);
+    const TIME_STOP_MAX_USES_PER_STAGE = 2;
+
+    function getTimeStopRemainingUsesThisStage() {
+      const used = (typeof magicSlotState !== 'undefined' && magicSlotState)
+        ? Math.max(0, Math.floor(Number(magicSlotState.timeStopUsedThisStage) || 0))
+        : 0;
+      return Math.max(0, TIME_STOP_MAX_USES_PER_STAGE - used);
+    }
+
+    // 設定画面の閉じるボタン「×」描画およびクリック動作の確実な保証
+    (function ensureSettingsCloseBtnVisible() {
+      const applyFix = () => {
+        const btn = document.getElementById('btn-close-settings');
+        if (!btn) return;
+        btn.textContent = '×';
+        btn.style.color = '#f8fafc';
+        btn.style.fontSize = '18px';
+        btn.style.fontWeight = '900';
+        btn.style.lineHeight = '1';
+        btn.style.display = 'inline-flex';
+        btn.style.alignItems = 'center';
+        btn.style.justifyContent = 'center';
+        btn.style.padding = '0';
+        if (!btn._ensuredCloseBind) {
+          btn._ensuredCloseBind = true;
+          btn.addEventListener('click', () => {
+            const panel = document.getElementById('settings-panel') || document.getElementById('settings-modal');
+            if (panel) panel.classList.add('hidden');
+          });
+        }
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyFix);
+      else applyFix();
+      window.addEventListener('load', applyFix);
+    })();
+    // リターン帰還ステージ記録（メモリ保持のみ・localStorageへは一切保存しない）
+    window._returnSpellSavedStage = 0;
+
+    function ensureExtMagicRuntimeState() {
+      if (!game.extMagic) {
+        game.extMagic = {
+          cast: { active: false, spellId: '', spellName: '', elapsed: 0, required: 0, color: '#e2e8f0' },
+          timeStopTimer: 0,
+          landmines: [],
+          reviveRecordTimer: 0,
+          reviveRecorded: [],
+          zombies: [],
+          vfxList: [],
+          bigSkillSpawnPauseTimer: 0
+        };
+      }
+      return game.extMagic;
+    }
+
+    function triggerBigSkillSpawnPause(sec = 2.0, fromRemote = false) {
+      const em = ensureExtMagicRuntimeState();
+      const dur = Math.max(0.1, Number(sec) || 2.0);
+      em.bigSkillSpawnPauseTimer = Math.max(em.bigSkillSpawnPauseTimer || 0, dur);
+      if (!fromRemote && typeof isCoopActive === 'function' && isCoopActive() && typeof sendCoopPacket === 'function') {
+        sendCoopPacket({ type: 'big_skill_spawn_pause', sec: dur });
+      }
+    }
+
+    function isAlphaBattleActiveForTimeStop() {
+      if (Number(game.stage) === 150) return true;
+      if (Array.isArray(game.enemies)) {
+        for (let i = 0; i < game.enemies.length; i++) {
+          const e = game.enemies[i];
+          if (e && !e.dead && ((typeof isAlphaTrueBoss === 'function' && isAlphaTrueBoss(e)) || e.type === 'alpha_true_boss')) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function setExtSpellCooldown(spellId, cdSec) {
+      if (typeof magicSlotState === 'undefined' || !magicSlotState) return;
+      if (!magicSlotState.spellCds) magicSlotState.spellCds = {};
+      magicSlotState.spellCds[spellId] = Math.max(0, Number(cdSec) || 0);
+      magicSlotState.castCd = Math.max(Number(magicSlotState.castCd) || 0, 0.25);
+    }
+
+    function tryStartOrCastExtMagicSpell(spell, p, chargeSec = 0) {
+      if (!spell || !EXT_MAGIC_SPELL_IDS.has(spell.id)) return null;
+      const em = ensureExtMagicRuntimeState();
+      if (em.cast.active) {
+        if (typeof addFloatText === 'function') {
+          addFloatText(p.x, p.y - 44, `${em.cast.spellName} 詠唱中`, '#cbd5e1', 14);
+        }
+        return true;
+      }
+
+      const castSec = Math.max(0, Number(spell.castTimeSec) || 0);
+      if (castSec > 0) {
+        em.cast = {
+          active: true,
+          spellId: spell.id,
+          spellName: spell.name || spell.id,
+          elapsed: 0,
+          required: castSec,
+          color: spell.color || '#e2e8f0'
+        };
+        if (typeof addFloatText === 'function') {
+          addFloatText(p.x, p.y - 46, `${spell.name} 詠唱開始 (${castSec.toFixed(1)}s)`, spell.color || '#e2e8f0', 14);
+        }
+        return true;
+      }
+
+      executeExtMagicSpellEffect(spell, p, false, { chargeSec: Number(chargeSec) || 0 });
+      return true;
+    }
+
+    function getExtSpellDefById(spellId) {
+      if (Array.isArray(MAGIC_SPELLS)) {
+        const w = MAGIC_SPELLS.find(s => s && s.id === spellId);
+        if (w) return w;
+      }
+      if (typeof NECRO_MAGIC_SPELLS !== 'undefined' && Array.isArray(NECRO_MAGIC_SPELLS)) {
+        const n = NECRO_MAGIC_SPELLS.find(s => s && s.id === spellId);
+        if (n) return n;
+      }
+      return null;
+    }
+
+    function executeExtMagicSpellEffect(spell, p, fromRemote = false, remotePayload = null) {
+      if (!spell) return false;
+      const em = ensureExtMagicRuntimeState();
+      const actor = p || game.player;
+      if (!actor) return false;
+
+      if (!fromRemote) {
+        syncPlayerManaStats(actor, false);
+        if (spell.id === 'return_lab') {
+          if ((actor.mp || 0) < 5000) {
+            if (typeof addFloatText === 'function') {
+              addFloatText(actor.x, actor.y - 42, 'マナ不足（最低5000必要）', '#93c5fd', 15);
+            }
+            return false;
+          }
+          actor.mp = 0;
+        } else {
+          const mpNeed = (typeof getEffectiveSpellMpCost === 'function')
+            ? getEffectiveSpellMpCost(spell, actor)
+            : (spell.mpCostRatio ? Math.round((actor.maxMp || 100) * spell.mpCostRatio) : (spell.mpCost || 0));
+          if ((actor.mp || 0) < mpNeed) {
+            if (typeof addFloatText === 'function') {
+              addFloatText(actor.x, actor.y - 42, `マナ不足（必要MP: ${mpNeed}）`, '#93c5fd', 15);
+            }
+            return false;
+          }
+          actor.mp = Math.max(0, (actor.mp || 0) - mpNeed);
+        }
+        setExtSpellCooldown(spell.id, spell.cd || 10.0);
+      }
+
+      const cx = (remotePayload && Number.isFinite(remotePayload.x)) ? remotePayload.x : actor.x;
+      const cy = (remotePayload && Number.isFinite(remotePayload.y)) ? remotePayload.y : actor.y;
+
+      // 1) タイムストップ（1ステージ最大2回制限）
+      if (spell.id === 'time_stop') {
+        if (!fromRemote && getTimeStopRemainingUsesThisStage() <= 0) {
+          if (typeof addFloatText === 'function') {
+            addFloatText(cx, cy - 42, `タイムストップ 今ステージ上限 (残0/${TIME_STOP_MAX_USES_PER_STAGE})`, '#fca5a5', 15);
+          }
+          if (typeof SFX !== 'undefined' && SFX.armorBounce) SFX.armorBounce();
+          return false;
+        }
+        if (isAlphaBattleActiveForTimeStop()) {
+          if (typeof showStageGimmickBanner === 'function') {
+            showStageGimmickBanner('タイムストップ 不発', '真の支配者アルファ戦では時間停止は通用しない');
+          } else if (typeof showSaveToast === 'function') {
+            showSaveToast('タイムストップはアルファ戦中のみ強制不発となります', 3000);
+          }
+          if (typeof SFX !== 'undefined' && SFX.armorBounce) SFX.armorBounce();
+          return false;
+        }
+        if (!fromRemote && typeof magicSlotState !== 'undefined' && magicSlotState) {
+          magicSlotState.timeStopUsedThisStage = (Math.floor(Number(magicSlotState.timeStopUsedThisStage) || 0)) + 1;
+        }
+        em.timeStopTimer = 15.0;
+        if (typeof showStageGimmickBanner === 'function') {
+          showStageGimmickBanner('タイムストップ 発動', '15秒間 周囲の敵・敵弾・スポーン・タイマーを停止');
+        }
+        if (typeof SFX !== 'undefined' && SFX.levelUp) SFX.levelUp();
+        if (!fromRemote && typeof isCoopActive === 'function' && isCoopActive() && typeof sendCoopPacket === 'function') {
+          sendCoopPacket({ type: 'ext_spell_sync', spellId: 'time_stop', x: Math.round(cx), y: Math.round(cy) });
+        }
+        return true;
+      }
+
+      // 2) ランドマイン（ウルトラ爆弾相当・最大10個・古いものから入替）
+      if (spell.id === 'landmine') {
+        const ultraMult = (Array.isArray(RARITIES) && RARITIES[7] && RARITIES[7].mult) ? RARITIES[7].mult : 5.19;
+        const bombBaseAtk = (typeof PART_TYPES !== 'undefined' && PART_TYPES.bomb && PART_TYPES.bomb.atk) ? PART_TYPES.bomb.atk : 48;
+        const lvFactor = (typeof getLevelAtkMult === 'function') ? getLevelAtkMult(actor.lv || 1) : 1.0;
+        const isWitchForMine = (typeof isPlayerWitchLine === 'function')
+          ? isPlayerWitchLine(actor)
+          : !((typeof isPlayerNecromancerLine === 'function') && isPlayerNecromancerLine(actor));
+        const mineDmg = Math.max(80, Math.round(bombBaseAtk * ultraMult * lvFactor * 3.8 * (isWitchForMine ? 3.0 : 1.0)));
+        if (em.landmines.length >= 10) {
+          em.landmines.shift();
+        }
+        em.landmines.push({
+          id: `lm_${Date.now()}_${Math.floor(Math.random() * 9999)}`,
+          x: cx,
+          y: cy,
+          triggerR: 34,
+          blastR: 225,
+          dmg: mineDmg,
+          armedTimer: 0.25
+        });
+        if (typeof addFloatText === 'function') {
+          addFloatText(cx, cy - 30, `ランドマイン設置 (${em.landmines.length}/10)`, '#fb923c', 14);
+        }
+        if (typeof SFX !== 'undefined' && SFX.hit) SFX.hit();
+        if (!fromRemote && typeof isCoopActive === 'function' && isCoopActive() && typeof sendCoopPacket === 'function') {
+          sendCoopPacket({ type: 'ext_spell_sync', spellId: 'landmine', x: Math.round(cx), y: Math.round(cy), dmg: mineDmg });
+        }
+        return true;
+      }
+
+      // 3) 不死の守り（10秒間不死身）
+      if (spell.id === 'undying_guard') {
+        actor._undyingGuardTimer = 10.0;
+        if (typeof addFloatText === 'function') {
+          addFloatText(cx, cy - 42, '不死の守り 発動 (10.0s)', '#34d399', 16);
+        }
+        if (typeof SFX !== 'undefined' && SFX.levelUp) SFX.levelUp();
+        if (!fromRemote && typeof isCoopActive === 'function' && isCoopActive() && typeof sendCoopPacket === 'function') {
+          sendCoopPacket({ type: 'ext_spell_sync', spellId: 'undying_guard', x: Math.round(cx), y: Math.round(cy) });
+        }
+        return true;
+      }
+
+      // 4) 死者蘇生（10秒間記録ウィンドウ開始）
+      if (spell.id === 'revive_dead') {
+        em.reviveRecordTimer = 10.0;
+        em.reviveRecorded = [];
+        if (typeof addFloatText === 'function') {
+          addFloatText(cx, cy - 42, '死者蘇生 記録開始 (10.0s)', '#84cc16', 16);
+        }
+        if (typeof SFX !== 'undefined' && SFX.warnCharge) SFX.warnCharge();
+        if (!fromRemote && typeof isCoopActive === 'function' && isCoopActive() && typeof sendCoopPacket === 'function') {
+          sendCoopPacket({ type: 'ext_spell_sync', spellId: 'revive_dead', x: Math.round(cx), y: Math.round(cy) });
+        }
+        return true;
+      }
+
+      // 5) リターン（研究室帰還＋メモリ限定ステージ維持）
+      if (spell.id === 'return_lab') {
+        const curSt = Math.max(1, Math.floor(Number(game.stage) || 1));
+        window._returnSpellSavedStage = curSt;
+        if (typeof enterLabMode === 'function') {
+          enterLabMode(`リターンにより研究室へ帰還しました（次回出撃: ステージ${curSt}）`);
+        }
+        return true;
+      }
+
+      // 6) フリーズ（チャージ対応・アブソリュートゼロの範囲1/3・時間1/2・ウィッチ3倍）
+      if (spell.id === 'freeze') {
+        const cSec = (remotePayload && Number.isFinite(Number(remotePayload.chargeSec))) ? Math.max(0, Number(remotePayload.chargeSec)) : 0;
+        const maxCSec = (typeof MAGIC_CHARGE_MAX_SEC === 'number' && MAGIC_CHARGE_MAX_SEC > 0) ? MAGIC_CHARGE_MAX_SEC : 5.0;
+        const cRatio = Math.min(1, cSec / maxCSec);
+        const powerMult = 1.0 + 0.40 * cRatio;
+        const rangeMult = 1.0 + 0.30 * cRatio;
+        const isWitchForFreeze = (typeof isPlayerWitchLine === 'function')
+          ? isPlayerWitchLine(actor)
+          : !((typeof isPlayerNecromancerLine === 'function') && isPlayerNecromancerLine(actor));
+
+        const baseAbsZeroRad = 720;
+        const freezeRad = Math.round((baseAbsZeroRad / 3) * rangeMult);
+        const baseAbsZeroSec = (typeof ABSOLUTE_ZERO_FREEZE_SEC === 'number') ? ABSOLUTE_ZERO_FREEZE_SEC : 6.0;
+        const freezeSec = Math.max(0.5, baseAbsZeroSec * 0.5);
+        const dmg = (typeof calcWitchMagicDamage === 'function')
+          ? Math.max(1, Math.round(calcWitchMagicDamage(actor, null, 1.4 * powerMult) * (isWitchForFreeze ? 3.0 : 1.0)))
+          : 60;
+
+        em.vfxList.push({
+          kind: 'ring',
+          x: cx, y: cy, maxR: freezeRad,
+          color: '#7dd3fc', stroke: '#0284c7', timer: 0, dur: 0.42
+        });
+        if (Array.isArray(game.enemies)) {
+          for (let i = game.enemies.length - 1; i >= 0; i--) {
+            const e = game.enemies[i];
+            if (!e || e.dead || e.hp <= 0) continue;
+            if (Math.hypot(e.x - cx, e.y - cy) <= freezeRad + (e.radius || 20)) {
+              if (typeof applyFreezeAndStunToEnemyEntity === 'function') {
+                applyFreezeAndStunToEnemyEntity(e, { freezeSec });
+              } else {
+                e._absoluteZeroFreezeTimer = Math.max(e._absoluteZeroFreezeTimer || 0, freezeSec);
+                e._absoluteZeroFreezeMax = Math.max(e._absoluteZeroFreezeMax || 0, freezeSec);
+              }
+              if (typeof applyWitchMagicDamageToEnemy === 'function') {
+                applyWitchMagicDamageToEnemy(e, dmg, cx, cy, null, false, { spellId: 'freeze' });
+              }
+            }
+          }
+        }
+        if (typeof SFX !== 'undefined' && SFX.hit) SFX.hit();
+        if (!fromRemote && typeof isCoopActive === 'function' && isCoopActive() && typeof sendCoopPacket === 'function') {
+          sendCoopPacket({ type: 'ext_spell_sync', spellId: 'freeze', x: Math.round(cx), y: Math.round(cy) });
+        }
+        return true;
+      }
+
+      return false;
+    }
+
+    function recordEnemyForReviveDead(enemy) {
+      if (!enemy) return;
+      const em = ensureExtMagicRuntimeState();
+      if (em.reviveRecordTimer <= 0) return;
+      if (em.reviveRecorded.length >= 10) return;
+
+      // ユニーク等級以上のボスは召喚不可
+      const et = String(enemy.type || '').toLowerCase();
+      const rar = Math.floor(Number(enemy.rarity) || 0);
+      const isUniquePlusBoss = (
+        et === 'uniqueboss' || et === 'impossibleboss' || et === 'alpha_true_boss' ||
+        ((enemy.isBoss || et === 'boss' || et === 'midboss') && rar >= 8)
+      );
+      if (isUniquePlusBoss) return;
+
+      const origHp = Math.max(2, Number(enemy.maxHp) || Number(enemy.hp) || 100);
+      const origAtk = Math.max(2, Number(enemy.dmg) || Number(enemy.atk) || 20);
+      em.reviveRecorded.push({
+        type: enemy.type || 'swarm',
+        name: enemy.name || '蘇生体',
+        rarity: rar,
+        rar: enemy.rar ? Object.assign({}, enemy.rar) : ((Array.isArray(RARITIES) && RARITIES[rar]) ? RARITIES[rar] : null),
+        color: enemy.color || (enemy.rar && enemy.rar.color) || '#6ee7b7',
+        radius: Math.max(12, Math.min(64, Number(enemy.radius) || 18)),
+        isMutant: !!enemy.isMutant,
+        armored: !!enemy.armored,
+        isBoss: !!enemy.isBoss,
+        isEnhancedUltra: !!enemy.isEnhancedUltra,
+        maxHp: Math.max(1, Math.round(origHp * 0.25)),
+        atk: Math.max(1, Math.round(origAtk * 0.5)),
+        speed: Math.round(325 * ((typeof NECRO_NON_GOLEM_SPEED_MULT === 'number') ? NECRO_NON_GOLEM_SPEED_MULT : 1.0))
+      });
+    }
+
+    function spawnRecordedReviveZombies(p) {
+      const em = ensureExtMagicRuntimeState();
+      if (!em.reviveRecorded.length || !p) return;
+      for (const rec of em.reviveRecorded) {
+        if (em.zombies.length >= 10) {
+          em.zombies.shift();
+        }
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 54 + Math.random() * 48;
+        em.zombies.push({
+          uid: `revz_${Date.now()}_${Math.floor(Math.random() * 99999)}`,
+          type: rec.type,
+          name: rec.name,
+          rarity: rec.rarity,
+          rar: rec.rar,
+          color: rec.color,
+          isMutant: rec.isMutant,
+          armored: rec.armored,
+          isBoss: rec.isBoss,
+          isEnhancedUltra: rec.isEnhancedUltra,
+          x: p.x + Math.cos(ang) * dist,
+          y: p.y + Math.sin(ang) * dist,
+          vx: 0,
+          vy: 0,
+          angle: 0,
+          radius: rec.radius,
+          hp: rec.maxHp,
+          maxHp: rec.maxHp,
+          atk: rec.atk,
+          speed: rec.speed,
+          atkCd: 0.50,
+          hitCd: 0.20,
+          hitFlash: 0,
+          hurtCd: 0,
+          life: 45.0,
+          isRevivedAlly: true
+        });
+      }
+      const cnt = em.reviveRecorded.length;
+      em.reviveRecorded = [];
+      if (typeof addFloatText === 'function') {
+        addFloatText(p.x, p.y - 46, `死者蘇生 完了 (${cnt}体を味方召喚)`, '#a3e635', 16);
+      }
+      if (typeof SFX !== 'undefined' && SFX.levelUp) SFX.levelUp();
+    }
+
+    function updateExtMagicSystem(dt) {
+      const em = ensureExtMagicRuntimeState();
+      const safeDt = Math.min(0.1, Math.max(0, Number(dt) || 0.016));
+      const p = game.player;
+
+      if (em.bigSkillSpawnPauseTimer > 0) {
+        em.bigSkillSpawnPauseTimer = Math.max(0, em.bigSkillSpawnPauseTimer - safeDt);
+      }
+
+      if (p && p._undyingGuardTimer > 0) {
+        p._undyingGuardTimer = Math.max(0, p._undyingGuardTimer - safeDt);
+      }
+
+      // 詠唱進行
+      if (em.cast.active) {
+        if (!p || p.isDowned || p.hp <= 0 || game.phase !== 'playing') {
+          em.cast.active = false;
+        } else {
+          em.cast.elapsed += safeDt;
+          if (em.cast.elapsed >= em.cast.required) {
+            const doneSpell = getExtSpellDefById(em.cast.spellId);
+            em.cast.active = false;
+            if (doneSpell) {
+              executeExtMagicSpellEffect(doneSpell, p, false);
+            }
+          }
+        }
+      }
+
+      // タイムストップ（15秒間 敵・敵弾・スポーン・タイマー停止）
+      if (em.timeStopTimer > 0) {
+        em.timeStopTimer = Math.max(0, em.timeStopTimer - safeDt);
+        if (game.stageTimerStarted && Number.isFinite(game.stageTimeLeft)) {
+          game.stageTimeLeft += safeDt;
+        }
+        if (Array.isArray(game.enemies)) {
+          for (let i = 0; i < game.enemies.length; i++) {
+            const e = game.enemies[i];
+            if (!e || e.dead) continue;
+            e.vx = 0;
+            e.vy = 0;
+            e._timeStoppedFrame = true;
+          }
+        }
+      }
+
+      // ランドマイン接触起爆
+      for (let i = em.landmines.length - 1; i >= 0; i--) {
+        const m = em.landmines[i];
+        if (m.armedTimer > 0) {
+          m.armedTimer = Math.max(0, m.armedTimer - safeDt);
+          continue;
+        }
+        let triggered = false;
+        if (Array.isArray(game.enemies)) {
+          for (let j = 0; j < game.enemies.length; j++) {
+            const e = game.enemies[j];
+            if (!e || e.dead || e.hp <= 0) continue;
+            if (Math.hypot(e.x - m.x, e.y - m.y) <= m.triggerR + (e.radius || 18)) {
+              triggered = true;
+              break;
+            }
+          }
+        }
+        if (triggered) {
+          em.landmines.splice(i, 1);
+          em.vfxList.push({
+            kind: 'ring', x: m.x, y: m.y, maxR: m.blastR,
+            color: '#fb923c', stroke: '#9a3412', timer: 0, dur: 0.40
+          });
+          if (typeof triggerShake === 'function') triggerShake(10);
+          if (typeof SFX !== 'undefined' && SFX.explosion) SFX.explosion();
+          if (Array.isArray(game.enemies)) {
+            for (let j = game.enemies.length - 1; j >= 0; j--) {
+              const e = game.enemies[j];
+              if (!e || e.dead || e.hp <= 0) continue;
+              if (Math.hypot(e.x - m.x, e.y - m.y) <= m.blastR + (e.radius || 20)) {
+                if (typeof applyWitchMagicDamageToEnemy === 'function') {
+                  applyWitchMagicDamageToEnemy(e, m.dmg, m.x, m.y, null, true, { spellId: 'landmine' });
+                } else {
+                  e.hp = Math.max(0, e.hp - m.dmg);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // 死者蘇生：10秒記録ウィンドウ終了でゾンビ再召喚
+      if (em.reviveRecordTimer > 0) {
+        em.reviveRecordTimer = Math.max(0, em.reviveRecordTimer - safeDt);
+        if (em.reviveRecordTimer <= 0) {
+          spawnRecordedReviveZombies(p);
+        }
+      }
+
+      // 死者蘇生・味方召喚ユニットAI（スケルトンナイト同一AI＋物理当たり判定）
+      const enemyTargetCounts = new Map();
+      const enemyGolemCounts = new Map();
+      const wrLim = ((typeof WORLD_RADIUS === 'number') ? WORLD_RADIUS : 2070) - 24;
+
+      for (let i = em.zombies.length - 1; i >= 0; i--) {
+        const z = em.zombies[i];
+        z.life -= safeDt;
+        if (z.life <= 0 || z.hp <= 0) {
+          em.zombies.splice(i, 1);
+          continue;
+        }
+        if (z.hitCd > 0) z.hitCd = Math.max(0, z.hitCd - safeDt);
+        if (z.hurtCd > 0) z.hurtCd = Math.max(0, z.hurtCd - safeDt);
+        if (z.hitFlash > 0) z.hitFlash = Math.max(0, z.hitFlash - safeDt);
+
+        let target = null;
+        if (typeof pickDistributedNecroTarget === 'function' && p) {
+          target = pickDistributedNecroTarget(z, p, 1600, enemyTargetCounts, enemyGolemCounts);
+        } else if (Array.isArray(game.enemies)) {
+          let bestDist = Infinity;
+          for (let j = 0; j < game.enemies.length; j++) {
+            const e = game.enemies[j];
+            if (!e || e.dead || e.hp <= 0) continue;
+            const d = Math.hypot(e.x - z.x, e.y - z.y);
+            if (d < bestDist) { bestDist = d; target = e; }
+          }
+        }
+
+        const curUnitSpd = z.speed || 325;
+        if (target) {
+          const dx = target.x - z.x;
+          const dy = target.y - z.y;
+          const dist = Math.max(0.001, Math.hypot(dx, dy));
+          const targetR = Number(target.radius) || 20;
+          const hitReach = z.radius + targetR + 10;
+          const stopDist = z.radius + targetR - 2;
+          z.angle = Math.atan2(dy, dx);
+
+          if (dist > stopDist) {
+            z.vx += ((dx / dist) * curUnitSpd - z.vx) * Math.min(1, safeDt * 9);
+            z.vy += ((dy / dist) * curUnitSpd - z.vy) * Math.min(1, safeDt * 9);
+          } else {
+            z.vx *= 0.78;
+            z.vy *= 0.78;
+          }
+          if (dist <= hitReach && z.hitCd <= 0) {
+            z.hitCd = z.atkCd || 0.50;
+            if (typeof applyWitchMagicDamageToEnemy === 'function') {
+              applyWitchMagicDamageToEnemy(target, z.atk, z.x, z.y, null, false, { spellId: 'revive_dead' });
+            } else {
+              target.hp = Math.max(0, target.hp - z.atk);
+            }
+          }
+        } else if (p) {
+          const dx = p.x - z.x;
+          const dy = p.y - z.y;
+          const d = Math.max(0.001, Math.hypot(dx, dy));
+          if (d > 105) {
+            z.vx += ((dx / d) * curUnitSpd * 0.85 - z.vx) * Math.min(1, safeDt * 7);
+            z.vy += ((dy / d) * curUnitSpd * 0.85 - z.vy) * Math.min(1, safeDt * 7);
+            z.angle = Math.atan2(dy, dx);
+          } else {
+            z.vx *= 0.82;
+            z.vy *= 0.82;
+          }
+        }
+
+        z.x += z.vx * safeDt;
+        z.y += z.vy * safeDt;
+
+        // 味方ユニット同士の物理押し出し
+        for (let k = i - 1; k >= 0; k--) {
+          const other = em.zombies[k];
+          if (!other) continue;
+          const odx = z.x - other.x;
+          const ody = z.y - other.y;
+          const od = Math.hypot(odx, ody);
+          const minSep = z.radius + other.radius;
+          if (od > 0.001 && od < minSep) {
+            const push = (minSep - od) * 0.5;
+            const nx = odx / od, ny = ody / od;
+            z.x += nx * push; z.y += ny * push;
+            other.x -= nx * push; other.y -= ny * push;
+          }
+        }
+
+        // 敵との物理当たり判定（押し出し＋接触反撃ダメージ）
+        if (Array.isArray(game.enemies)) {
+          for (let j = 0; j < game.enemies.length; j++) {
+            const e = game.enemies[j];
+            if (!e || e.dead || e.hp <= 0) continue;
+            const edx = z.x - e.x;
+            const edy = z.y - e.y;
+            const ed = Math.hypot(edx, edy);
+            const minSep = z.radius + (Number(e.radius) || 20);
+            if (ed > 0.001 && ed < minSep) {
+              const push = (minSep - ed) * 0.5;
+              const nx = edx / ed, ny = edy / ed;
+              z.x += nx * push; z.y += ny * push;
+              if (!e.isBoss) {
+                e.x -= nx * push * 0.4;
+                e.y -= ny * push * 0.4;
+              }
+              if (z.hurtCd <= 0) {
+                const eDmg = Math.max(1, Math.round(Number(e.dmg) || Number(e.atk) || 12));
+                z.hp = Math.max(0, z.hp - eDmg);
+                z.hurtCd = 0.55;
+                z.hitFlash = 0.16;
+              }
+            }
+          }
+        }
+
+        // ワールド境界クランプ
+        const wDist = Math.hypot(z.x, z.y);
+        if (wDist > wrLim) {
+          z.x = (z.x / wDist) * wrLim;
+          z.y = (z.y / wDist) * wrLim;
+        }
+      }
+
+      for (let i = em.vfxList.length - 1; i >= 0; i--) {
+        em.vfxList[i].timer += safeDt;
+        if (em.vfxList[i].timer >= em.vfxList[i].dur) em.vfxList.splice(i, 1);
+      }
+    }
+
+    function drawExtMagicEffects(targetCtx) {
+      if (!targetCtx) return;
+      const em = ensureExtMagicRuntimeState();
+      const p = game.player;
+      const t = (game && game.elapsed) || 0;
+
+      // ランドマイン（半透明爆弾）
+      for (const m of em.landmines) {
+        targetCtx.save();
+        targetCtx.translate(m.x, m.y);
+        targetCtx.globalAlpha = 0.55 + Math.sin(t * 6) * 0.12;
+        targetCtx.fillStyle = '#fb923c';
+        targetCtx.strokeStyle = '#9a3412';
+        targetCtx.lineWidth = 3.2;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, 18, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = '#fef3c7';
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, 6, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+      }
+
+      // 死者蘇生（10秒間）のプレイヤー足元専用魔法陣
+      if (p && em.reviveRecordTimer > 0) {
+        const frac = Math.max(0, Math.min(1, em.reviveRecordTimer / 10.0));
+        const rBase = (p.radius || 22) + 52;
+        targetCtx.save();
+        targetCtx.translate(p.x, p.y);
+        targetCtx.fillStyle = 'rgba(132, 204, 22, 0.12)';
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, rBase, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.save();
+        targetCtx.rotate(t * 1.4);
+        targetCtx.strokeStyle = '#84cc16';
+        targetCtx.lineWidth = 2.6;
+        targetCtx.setLineDash([12, 8]);
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, rBase, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+        // 六芒星幾何学ライン
+        targetCtx.strokeStyle = 'rgba(163, 230, 53, 0.55)';
+        targetCtx.lineWidth = 1.6;
+        for (let tri = 0; tri < 2; tri++) {
+          targetCtx.beginPath();
+          for (let k = 0; k < 3; k++) {
+            const a = (k / 3) * Math.PI * 2 + (tri * Math.PI / 3);
+            const px = Math.cos(a) * (rBase - 8);
+            const py = Math.sin(a) * (rBase - 8);
+            if (k === 0) targetCtx.moveTo(px, py); else targetCtx.lineTo(px, py);
+          }
+          targetCtx.closePath();
+          targetCtx.stroke();
+        }
+        targetCtx.restore();
+
+        // 残り時間リング
+        targetCtx.strokeStyle = '#bef264';
+        targetCtx.lineWidth = 4.2;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, rBase + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+
+      // リターン（10秒）・タイムストップ（3秒）左クリック長押し詠唱中の足元魔法陣＆進行リング
+      if (p && typeof magicSlotState !== 'undefined' && magicSlotState && magicSlotState.spellCharge && magicSlotState.spellCharge.active) {
+        const sc = magicSlotState.spellCharge;
+        if (sc.spellId === 'return_lab' || sc.spellId === 'time_stop') {
+          const reqSec = sc.spellId === 'return_lab' ? 10.0 : 3.0;
+          const frac = Math.max(0, Math.min(1, (Number(sc.elapsed) || 0) / reqSec));
+          const rem = Math.max(0, reqSec - (Number(sc.elapsed) || 0));
+          const mainCol = sc.spellId === 'return_lab' ? '#6ee7b7' : '#cbd5e1';
+          const subCol = sc.spellId === 'return_lab' ? '#047857' : '#475569';
+          const lblName = sc.spellId === 'return_lab' ? 'リターン詠唱' : 'タイムストップ詠唱';
+          const rRing = (p.radius || 22) + 46;
+
+          targetCtx.save();
+          targetCtx.translate(p.x, p.y);
+          targetCtx.fillStyle = sc.spellId === 'return_lab' ? 'rgba(52, 211, 153, 0.14)' : 'rgba(148, 163, 184, 0.16)';
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, rRing, 0, Math.PI * 2);
+          targetCtx.fill();
+
+          targetCtx.save();
+          targetCtx.rotate(-t * 1.8);
+          targetCtx.strokeStyle = subCol;
+          targetCtx.lineWidth = 3.0;
+          targetCtx.setLineDash([10, 8]);
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, rRing, 0, Math.PI * 2);
+          targetCtx.stroke();
+          targetCtx.setLineDash([]);
+          targetCtx.restore();
+
+          targetCtx.strokeStyle = mainCol;
+          targetCtx.lineWidth = 5.0;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, rRing + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+          targetCtx.stroke();
+          targetCtx.restore();
+
+          if (typeof drawStageGimmickLabelText === 'function') {
+            drawStageGimmickLabelText(targetCtx, `${lblName} ${rem.toFixed(1)}s`, p.x, p.y - rRing - 16, mainCol, 13);
+          }
+        }
+      }
+
+      // 死者蘇生・味方召喚ユニット（少し緑がかった色調＋足元オーラリング＋緑HPバー＆「味方」ラベル）
+      for (const z of em.zombies) {
+        const zr = Math.max(12, Number(z.radius) || 18);
+
+        // 1) 足元の味方識別オーラ＆二重リング（ダークネオン／クリーンラボ／マットスレート全対応）
+        targetCtx.save();
+        targetCtx.translate(z.x, z.y);
+        targetCtx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, zr + 11, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.strokeStyle = '#047857';
+        targetCtx.lineWidth = 4.2;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, zr + 7, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        targetCtx.strokeStyle = '#34d399';
+        targetCtx.lineWidth = 2.2;
+        targetCtx.setLineDash([7, 4]);
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, zr + 7, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+        targetCtx.restore();
+
+        // 2) 元の敵の形状を維持しつつ、全体を少し緑がかったゾンビ風ティントで描画
+        if (typeof drawEnemy === 'function') {
+          targetCtx.save();
+          try {
+            targetCtx.filter = 'sepia(0.32) hue-rotate(68deg) saturate(1.55) brightness(1.06)';
+          } catch (e) {}
+          drawEnemy(z);
+          targetCtx.restore();
+        } else {
+          targetCtx.save();
+          targetCtx.translate(z.x, z.y);
+          targetCtx.fillStyle = '#4ade80';
+          targetCtx.strokeStyle = '#065f46';
+          targetCtx.lineWidth = 3.0;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, zr, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.restore();
+        }
+
+        // 淡いグリーンティントの重ね掛け（filter非対応環境でも緑味を保証）
+        targetCtx.save();
+        targetCtx.translate(z.x, z.y);
+        targetCtx.fillStyle = 'rgba(52, 211, 153, 0.22)';
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, zr, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+
+        // 3) 頭上の味方専用・緑色HPバー＆小さな「味方」タグ
+        const hpRatio = Math.max(0, Math.min(1, (Number(z.hp) || 0) / Math.max(1, Number(z.maxHp) || 1)));
+        const barW = Math.max(36, Math.min(68, zr * 2.1));
+        const barH = 5;
+        const bx = z.x - barW / 2;
+        const by = z.y - zr - 16;
+        targetCtx.save();
+        targetCtx.fillStyle = 'rgba(6, 78, 59, 0.92)';
+        targetCtx.fillRect(bx - 1.5, by - 1.5, barW + 3, barH + 3);
+        targetCtx.fillStyle = '#34d399';
+        targetCtx.fillRect(bx, by, barW * hpRatio, barH);
+        targetCtx.restore();
+
+        if (typeof drawStageGimmickLabelText === 'function') {
+          drawStageGimmickLabelText(targetCtx, '味方', z.x, by - 9, '#6ee7b7', 11);
+        }
+      }
+
+      // 不死の守りオーラ＆残り秒数インジケータ
+      if (p && p._undyingGuardTimer > 0) {
+        targetCtx.save();
+        targetCtx.translate(p.x, p.y);
+        targetCtx.strokeStyle = '#34d399';
+        targetCtx.lineWidth = 4.0;
+        targetCtx.globalAlpha = 0.85;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, (p.radius || 22) + 16 + Math.sin(t * 10) * 3, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.restore();
+        if (typeof drawStageGimmickLabelText === 'function') {
+          drawStageGimmickLabelText(targetCtx, `不死の守り ${p._undyingGuardTimer.toFixed(1)}s`, p.x, p.y - (p.radius || 22) - 28, '#6ee7b7', 12);
+        }
+      }
+
+      // 詠唱ゲージ（頭上表示）
+      if (p && em.cast.active) {
+        const frac = Math.min(1, em.cast.elapsed / Math.max(0.01, em.cast.required));
+        const rem = Math.max(0, em.cast.required - em.cast.elapsed);
+        const bw = 76;
+        const bh = 7;
+        const bx = p.x - bw / 2;
+        const by = p.y - (p.radius || 22) - 42;
+        targetCtx.save();
+        targetCtx.fillStyle = 'rgba(15,23,42,0.85)';
+        targetCtx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+        targetCtx.fillStyle = em.cast.color || '#38bdf8';
+        targetCtx.fillRect(bx, by, bw * frac, bh);
+        targetCtx.restore();
+        if (typeof drawStageGimmickLabelText === 'function') {
+          drawStageGimmickLabelText(targetCtx, `${em.cast.spellName} 詠唱 ${rem.toFixed(1)}s`, p.x, by - 10, '#f8fafc', 12);
+        }
+      }
+
+      // 死者蘇生 記録ウィンドウ表示
+      if (p && em.reviveRecordTimer > 0 && typeof drawStageGimmickLabelText === 'function') {
+        drawStageGimmickLabelText(targetCtx, `死者蘇生 記録中 ${em.reviveRecordTimer.toFixed(1)}s (${em.reviveRecorded.length}/10)`, p.x, p.y + (p.radius || 22) + 24, '#bef264', 12);
+      }
+
+      // タイムストップ残り時間表示
+      if (p && em.timeStopTimer > 0 && typeof drawStageGimmickLabelText === 'function') {
+        drawStageGimmickLabelText(targetCtx, `TIME STOP ${em.timeStopTimer.toFixed(1)}s`, p.x, p.y - (p.radius || 22) - 60, '#e2e8f0', 14);
+      }
+
+      // リングVFX
+      for (const fx of em.vfxList) {
+        const ratio = Math.min(1, fx.timer / Math.max(0.01, fx.dur));
+        targetCtx.save();
+        targetCtx.globalAlpha = Math.max(0, 1 - ratio);
+        const curR = fx.maxR * (0.2 + 0.8 * ratio);
+        targetCtx.strokeStyle = fx.stroke;
+        targetCtx.lineWidth = 8;
+        targetCtx.beginPath();
+        targetCtx.arc(fx.x, fx.y, curR, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.strokeStyle = fx.color;
+        targetCtx.lineWidth = 3.5;
+        targetCtx.beginPath();
+        targetCtx.arc(fx.x, fx.y, curR, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+    }
+
     function handleCoopPacket(pkt, senderPeerId = '') {
       if (pkt.type === 'full' || pkt.type === 'room_full') {
         const msg = pkt.reason || `⚠️ このルームは満員（最大${COOP_MAX_PLAYERS}人）です。`;
@@ -80876,6 +82024,19 @@
       if (pkt.type === 'dev_force_gimmick_req') {
         if (typeof isCoopHost === 'function' && isCoopHost()) {
           devTriggerStageGimmickAction(pkt.gimmickType || null);
+        }
+        return;
+      }
+      if (pkt.type === 'big_skill_spawn_pause') {
+        if (typeof triggerBigSkillSpawnPause === 'function') {
+          triggerBigSkillSpawnPause(Number(pkt.sec) || 2.0, true);
+        }
+        return;
+      }
+      if (pkt.type === 'ext_spell_sync') {
+        const sp = (typeof getExtSpellDefById === 'function') ? getExtSpellDefById(pkt.spellId) : null;
+        if (sp && typeof executeExtMagicSpellEffect === 'function') {
+          executeExtMagicSpellEffect(sp, game.player, true, pkt);
         }
         return;
       }
