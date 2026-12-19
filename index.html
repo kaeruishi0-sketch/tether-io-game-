@@ -11104,19 +11104,42 @@
       white-space: nowrap !important;
     }
 
-    /* ==================== 238-1: 画面下中央：魔法スロット ＆ ランク切替バー ＆ 詠唱ゲージ縦積み整理 ==================== */
+    /* ==================== 238-1 & 第17弾 最終上書き：魔法スロットバーの横途切れ＆選択時上途切れを完全解消 ==================== */
+    body.magic-class-active #magic-slot-hud,
     #magic-slot-hud {
       position: fixed !important;
       left: 50% !important;
-      bottom: 10px !important;
+      bottom: 8px !important;
       transform: translateX(-50%) !important;
       display: flex !important;
       flex-direction: column !important;
       align-items: center !important;
-      gap: 4px !important;
-      max-width: min(calc(100vw - 320px), 620px) !important;
+      gap: 3px !important;
+      width: max-content !important;
+      max-width: min(calc(100vw - 48px), 1180px) !important;
+      overflow: visible !important;
       z-index: 6150 !important;
       box-sizing: border-box !important;
+    }
+    #magic-slot-hud .magic-slot-list {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 5px !important;
+      max-width: 100% !important;
+      overflow: visible !important;
+      padding: 12px 10px 8px !important;
+      box-sizing: border-box !important;
+    }
+    #magic-slot-hud .magic-slot-chip {
+      min-width: clamp(58px, 6.2vw, 78px) !important;
+      padding: 4px 7px !important;
+      flex-shrink: 0 !important;
+    }
+    #magic-slot-hud .magic-slot-chip:hover,
+    #magic-slot-hud .magic-slot-chip.selected {
+      transform: translateY(-3px) scale(1.03) !important;
     }
 
     #ui-bottom-center-buff-stack {
@@ -14048,14 +14071,14 @@
     <div class="role-modal-card">
       <div class="role-modal-header">
         <div>
-          <div class="role-modal-title">🎭 役職ツリー（クラス強化）</div>
+          <div class="role-modal-title">役職ツリー（クラス強化）</div>
           <div style="font-size:11.5px;color:#94a3b8;margin-top:2px">
             Lv.10ごとに1Pt獲得 ／ 2Pt消費でLv+1（一般役職はいずれか1系統のみ選択可能）
           </div>
         </div>
         <div class="role-header-actions">
-          <button id="btn-role-reset" class="btn-role-reset" type="button" title="役職をリセットします（通常時は現在レベルが半分になります）">🔄 役職リセット</button>
-          <button id="btn-role-modal-close" class="dev-btn" type="button">✕ 閉じる</button>
+          <button id="btn-role-reset" class="btn-role-reset" type="button" title="役職をリセットします（通常時は現在レベルが半分になります）">役職リセット</button>
+          <button id="btn-role-modal-close" class="dev-btn" type="button">閉じる</button>
         </div>
       </div>
 
@@ -14063,12 +14086,12 @@
       <div id="role-summary-strip" class="role-summary-strip"></div>
 
       <div>
-        <div class="role-section-title">⚔️ 一般役職（Lv.5 MAX） ➔ 上位役職（Lv.3 MAX）</div>
+        <div class="role-section-title">一般役職（Lv.5 MAX） → 上位役職（Lv.3 MAX）</div>
         <div id="role-main-tree-grid" class="role-tree-columns"></div>
       </div>
 
       <div>
-        <div class="role-section-title">👑 特殊役職（ビースト ➔ センパイ）</div>
+        <div class="role-section-title">特殊役職（ビースト → センパイ）</div>
         <div id="role-special-tree-wrap" class="role-special-row"></div>
       </div>
     </div>
@@ -14229,7 +14252,7 @@
 
           <div class="magic-bag-box" style="border-color:rgba(168,85,247,0.52)">
             <div class="magic-preset-controls">
-              <div class="role-section-title" style="margin-bottom:0;color:#f5d0fe">📋 魔法プリセット（最大6魔法 × 3枠）</div>
+              <div class="role-section-title" style="margin-bottom:0;color:#f5d0fe">魔法プリセット（最大9魔法 × 3枠）</div>
               <span id="magic-preset-active-badge" style="font-size:10.5px;font-weight:900;color:#7dd3fc">現在：初期設定（ランク別）</span>
             </div>
             <div class="magic-preset-tabs" id="magic-preset-tabs">
@@ -20544,7 +20567,8 @@
           const chargeSpdMult = (typeof getPlayerMagicChargeMoveSpeedMult === 'function') ? getPlayerMagicChargeMoveSpeedMult(p) : 1.0;
           const fullHealSpdMult = (typeof getFullHealSpeedBuffMult === 'function') ? getFullHealSpeedBuffMult(p) : 1.0;
           const secretSpdMult = (typeof getSecretMagicPlayerSpeedMult === 'function') ? getSecretMagicPlayerSpeedMult(p) : 1.0;
-          const baseMoveSpd = p.speed * (isReeling ? 1.1 : 1.0) * slowMult * chargeSpdMult * fullHealSpdMult * secretSpdMult;
+          const quickSpdMult = (typeof getQuickSpellSpeedBuffMult === 'function') ? getQuickSpellSpeedBuffMult(p) : 1.0;
+          const baseMoveSpd = p.speed * (isReeling ? 1.1 : 1.0) * slowMult * chargeSpdMult * fullHealSpdMult * secretSpdMult * quickSpdMult;
 
           let ix = 0, iy = 0;
           let effectiveMaxSpd = baseMoveSpd;
@@ -26304,13 +26328,14 @@
           dmg = Math.max(1, Math.round(dmg * 0.10));
         }
       }
-      // ワンパターン相殺（通常武器：敵 × 攻撃元プレイヤーID × パーツ種別ごとに個別管理）
+      // ワンパターン相殺（通常武器：敵 × 攻撃元プレイヤーID × パーツ種別ごとに個別管理／ユニーク以上は下限70%）
       if (typeof applyOnePatternStaleDamage === 'function') {
         const physKey = `weapon:${(part && part.type) ? part.type : 'unknown'}`;
         dmg = applyOnePatternStaleDamage(enemy, dmg, physKey, {
           bypass: !!(isOnePunch || (part && part.isDebugWeapon)),
           player: p,
-          attackerId: (attackCtx && attackCtx.attackerId) || (p && p.peerId) || undefined
+          attackerId: (attackCtx && attackCtx.attackerId) || (p && p.peerId) || undefined,
+          weaponRarity: (part && Number.isFinite(Number(part.rarity))) ? Number(part.rarity) : 0
         });
       }
       if (typeof isCoopGuest === 'function' && isCoopGuest()) {
@@ -30815,8 +30840,8 @@
       const atkSkillLv = Number(maxSkills.torque || maxSkills.atk || 8);
       const spdSkillLv = Number(maxSkills.speed || 8);
 
-      const maxHp = Math.round((100 + (lv - 1) * 28) * (1 + hpSkillLv * 0.18) * 1.9);
-      const baseAtk = Math.round((32 + lv * 2.8) * (1 + atkSkillLv * 0.16));
+      const maxHp = Math.round((100 + (lv - 1) * 28) * (1 + hpSkillLv * 0.18) * 1.9 * 15.0);
+      const baseAtk = Math.round((32 + lv * 2.8) * (1 + atkSkillLv * 0.16) * 10.0);
       const moveSpeed = Math.round(420 * (1 + Math.min(0.45, spdSkillLv * 0.06)));
 
       const ally = {
@@ -31915,7 +31940,7 @@
                   const odDmgMult = (a.overdriveTimer && a.overdriveTimer > 0) ? 1.40 : 1.0;
                   const isCrit = slot.rarity === 8 || Math.random() < (a.critChance || 0.45);
                   const critMult = isCrit ? (a.critMult || 2.25) : 1.0;
-                  const hitDmg = Math.round(slot.atk * (1 + a.lv * 0.015) * boostDmgMult * odDmgMult * critMult);
+                  const hitDmg = Math.round(slot.atk * (1 + a.lv * 0.015) * boostDmgMult * odDmgMult * critMult * 10.0);
                   applyAlphaAllyDamageToEnemy(e, hitDmg, isCrit, nd.x, nd.y);
                 }
               }
@@ -36505,7 +36530,40 @@
       }
     };
 
-    const GENERAL_ROLE_ORDER = ['attacker', 'witch', 'assassin', 'tank', 'healer', 'necromancer'];
+    const GENERAL_ROLE_ORDER = ['attacker', 'healer', 'assassin', 'tank', 'witch', 'necromancer'];
+
+    // 役職画面（#role-tree-modal）内へ動的に挿入される絵文字（ポイントバー・サマリー・理由ラベル等）を自動除去
+    (function enforceNoEmojiInRoleTreeModal() {
+      const stripRoleEmojis = (str) => String(str || '')
+        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0E\uFE0F]/gu, '')
+        .replace(/^\s+/, '');
+
+      const sanitizeRoot = (root) => {
+        if (!root) return;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          const tag = node.parentElement ? node.parentElement.tagName : '';
+          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'INPUT' || tag === 'TEXTAREA') continue;
+          const orig = node.nodeValue || '';
+          const cleaned = stripRoleEmojis(orig);
+          if (cleaned !== orig) node.nodeValue = cleaned;
+        }
+      };
+
+      const attach = () => {
+        const modal = document.getElementById('role-tree-modal');
+        if (!modal || modal._noEmojiObserverBound) return;
+        modal._noEmojiObserverBound = true;
+        sanitizeRoot(modal);
+        const obs = new MutationObserver(() => sanitizeRoot(modal));
+        obs.observe(modal, { childList: true, subtree: true, characterData: true });
+      };
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach);
+      else attach();
+      window.addEventListener('load', attach);
+    })();
 
     // 217-1：任意のマップ・配列を「厳密な全6上位役職IDのみ（boolean: true）」へ正規化・浄化
     function normalizeAchievedTopRolesMap(rawSource) {
@@ -37771,7 +37829,7 @@
     const MAGIC_SPELL_PRESET_STORAGE_KEY = 'tether_io_magic_spell_presets_v2';
     const MAGIC_SPELL_PRESET_LEGACY_KEY  = 'tether_io_magic_spell_presets_v1';
     const MAGIC_PRESET_SLOT_COUNT = 3;
-    const MAGIC_PRESET_MAX_SPELLS = 6;
+    const MAGIC_PRESET_MAX_SPELLS = 9;
 
     function createEmptyPresetBucket() {
       return {
@@ -37802,10 +37860,13 @@
     function sanitizePresetBucket(raw) {
       const b = createEmptyPresetBucket();
       if (!raw || typeof raw !== 'object') return b;
-      if (Array.isArray(raw.presets) && raw.presets.length === MAGIC_PRESET_SLOT_COUNT) {
-        b.presets = raw.presets.map(arr =>
-          Array.isArray(arr) ? arr.filter(id => typeof id === 'string').slice(0, MAGIC_PRESET_MAX_SPELLS) : []
-        );
+      if (Array.isArray(raw.presets)) {
+        for (let i = 0; i < MAGIC_PRESET_SLOT_COUNT; i++) {
+          const arr = raw.presets[i];
+          b.presets[i] = Array.isArray(arr)
+            ? arr.filter(id => typeof id === 'string').slice(0, MAGIC_PRESET_MAX_SPELLS)
+            : [];
+        }
       }
       b.usePresetMode = !!raw.usePresetMode;
       b.activePresetIndex = Math.max(0, Math.min(MAGIC_PRESET_SLOT_COUNT - 1, Math.floor(Number(raw.activePresetIndex) || 0)));
@@ -37880,7 +37941,7 @@
         return false;
       }
       if (list.length >= MAGIC_PRESET_MAX_SPELLS) {
-        if (typeof showSaveToast === 'function') showSaveToast('⚠️ プリセットには最大6つまでセットできます（枠をクリックして外せます）');
+        if (typeof showSaveToast === 'function') showSaveToast(`プリセットには最大${MAGIC_PRESET_MAX_SPELLS}つまでセットできます（枠をクリックして外せます）`);
         return false;
       }
 
@@ -37973,6 +38034,10 @@
       });
 
       if (!grid) return;
+      // 9枠（3×3）が魔法インベントリ内にはみ出さず綺麗に収まるようグリッド列数を保証
+      grid.style.display = 'grid';
+      grid.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+      grid.style.gap = '6px';
       const curList = bucket.presets[editIdx] || [];
       let html = '';
 
@@ -40983,6 +41048,22 @@
         desc: '左クリック10秒長押しで詠唱完了し、全マナを消費して研究室へ帰還する（途中離しでキャンセル）。次回出撃時の15ステージダウンを回避（リロードで無効）。'
       },
       {
+        id: 'quick_buff',
+        tier: 1, tierLabel: '初級', icon: '', name: 'クイック',
+        mpCost: 150, cd: 20.0, dmgScale: 0, color: '#38bdf8',
+        chargeable: true, requiresFullHoldCharge: true, holdRequiredSec: 2.0, castTimeSec: 0,
+        powerLabel: '詠唱2s / 10秒間 移動速度+40%（MP150・効果終了後CD20s）',
+        desc: '2秒間の長押し詠唱で発動。10秒間、自身の移動速度を+40%上昇させる。効果終了後からクールダウン20秒が開始する。'
+      },
+      {
+        id: 'haste_buff',
+        tier: 1, tierLabel: '初級', icon: '', name: 'ヘイスト',
+        mpCost: 250, cd: 20.0, dmgScale: 0, color: '#f59e0b',
+        chargeable: true, requiresFullHoldCharge: true, holdRequiredSec: 2.0, castTimeSec: 0,
+        powerLabel: '詠唱2s / 10秒間 攻撃力+20%（MP250・効果終了後CD20s）',
+        desc: '2秒間の長押し詠唱で発動。10秒間、自身の攻撃力を+20%上昇させる。効果終了後からクールダウン20秒が開始する。'
+      },
+      {
         id: 'time_stop',
         tier: 3, tierLabel: '上級', icon: '', name: 'タイムストップ',
         mpCost: 0, mpCostRatio: 0.30, cd: 500.0, dmgScale: 0, color: '#94a3b8',
@@ -41364,12 +41445,20 @@
         desc: 'ロードLv.3 MAX＋禁断の交易所解放専用。10秒間の長押しチャージ（ロードMAXの召喚時間半減パッシブ適用時は5秒）完了で、現在のMAXマナの90%を消費し2秒間行動不能になる反動と引き換えに展開（現在MPが最大MPの90%未満時は発動不可）。展開中は毎秒マナ回復量の50%（最低150〜最高200MP）を消費して1体ずつ不死モンスターを連続召喚（累計200体で自動終了・CD60秒）。'
       },
       {
+        id: 'quick_buff',
+        tier: 1, tierLabel: '初級', icon: '', name: 'クイック',
+        mpCost: 150, cd: 20.0, dmgScale: 0, color: '#38bdf8',
+        chargeable: true, requiresFullHoldCharge: true, holdRequiredSec: 2.0, castTimeSec: 0,
+        powerLabel: '詠唱2s / 10秒間 移動速度+40%（MP150・効果終了後CD20s）',
+        desc: '2秒間の長押し詠唱で発動。10秒間、自身の移動速度を+40%上昇させる。効果終了後からクールダウン20秒が開始する。'
+      },
+      {
         id: 'revive_dead',
         tier: 2, tierLabel: '中級', icon: '', name: '死者蘇生',
         mpCost: 1000, cd: 180.0, dmgScale: 0, color: '#84cc16',
-        chargeable: false, castTimeSec: 0, isSummonSpell: true,
-        powerLabel: '即時発動 / 10秒間の撃破敵をゾンビ味方として再召喚（最大10体・MP1000・CD180s）',
-        desc: '発動から10秒以内に倒した敵を記録し、終了時にゾンビ風の味方召喚モンスターとして最大10体まで再召喚する（ユニーク以上ボスは除外）。'
+        chargeable: true, requiresFullHoldCharge: true, holdRequiredSec: 5.0, castTimeSec: 0, isSummonSpell: true,
+        powerLabel: '詠唱5s / 10s間の撃破敵を1秒毎に最大5体順次召喚・寿命30s（MP1000・10s終了後CD180s）',
+        desc: '5秒間の長押し詠唱で発動。10秒間の記録ウィンドウ中に倒した敵を終了後から1秒ごとに1体ずつ最大5体まで味方召喚する（寿命30秒・ユニーク以上ボス除外）。記録終了後にCD180秒開始。'
       },
       {
         id: 'return_lab',
@@ -41394,16 +41483,16 @@
     const SECRET_MAGIC_UNLOCKED_KEY = 'tether_io_secret_magic_unlocked_v1';
     const STAGE150_CLEARED_ARCHIVE_KEY = 'tether_io_stage150_cleared_v1';
 
-    // 229-2：秘伝魔法の効果持続時間（ウィッチ系: 90秒 / ネクロ系: 60秒維持）
-    const SECRET_WITCH_DURATION_SEC = 90.0;
-    const SECRET_NECRO_DURATION_SEC = 60.0;
-    const SECRET_MAGIC_DURATION_SEC = 60.0;
+    // 秘伝魔法の効果持続時間（3倍化：ウィッチ系 270秒 / ネクロ系 180秒）＆ 終了後CD（2倍化：360秒）
+    const SECRET_WITCH_DURATION_SEC = 270.0;
+    const SECRET_NECRO_DURATION_SEC = 180.0;
+    const SECRET_MAGIC_DURATION_SEC = 180.0;
 
     function getSecretMagicDurationForLine(line) {
       return line === 'witch' ? SECRET_WITCH_DURATION_SEC : SECRET_NECRO_DURATION_SEC;
     }
-    const SECRET_MAGIC_POST_END_CD_SEC = 180.0;
-    const SECRET_NECRO_GODMODE_SEC = 30.0;
+    const SECRET_MAGIC_POST_END_CD_SEC = 360.0;
+    const SECRET_NECRO_GODMODE_SEC = 90.0;
 
     const SECRET_WITCH_MP_DIVISOR = 50;
     const SECRET_NECRO_MP_DIVISOR = 30;
@@ -41424,8 +41513,8 @@
       requiresFullHoldCharge: true,
       isSecretMagic: true,
       secretLine: 'witch',
-      powerLabel: '10s詠唱 / 90秒間：溜めなし常に最大威力・消費MP 1/50・CD0(0.5s間隔)・威力2倍・速度+50%・被ダメ-50%',
-      desc: '【ウィッチ系 秘伝魔法】10秒間の長押し詠唱（[V]キーまたは左クリック／数字キー長押し）で極限魔力覚醒状態（90秒間）へ突入。すべての技を溜め時間なしで即座に最大威力発動可能・消費マナ1/50（最小1）・秘伝以外の全技CD消滅（ワープ系以外は0.5秒間隔）・技威力2倍・移動速度+50%・被ダメージ50%カット。終了後CD180秒。'
+      powerLabel: `10s詠唱 / ${SECRET_WITCH_DURATION_SEC}秒間：溜めなし常に最大威力・消費MP 1/50・CD0(0.5s間隔)・威力2倍・速度+50%・被ダメ-50%`,
+      desc: `【ウィッチ系 秘伝魔法】10秒間の長押し詠唱（[V]キーまたは左クリック／数字キー長押し）で極限魔力覚醒状態（${SECRET_WITCH_DURATION_SEC}秒間）へ突入。すべての技を溜め時間なしで即座に最大威力発動可能・消費マナ1/50（最小1）・秘伝以外の全技CD消滅（ワープ系以外は0.5秒間隔）・技威力2倍・移動速度+50%・被ダメージ50%カット。終了後CD${SECRET_MAGIC_POST_END_CD_SEC}秒。`
     };
 
     const SECRET_MAGIC_DEF_NECRO = {
@@ -41436,8 +41525,8 @@
       requiresFullHoldCharge: true,
       isSecretMagic: true,
       secretLine: 'necro',
-      powerLabel: '10s詠唱 / 60秒間：前半30s無敵・溜めなし最大・消費MP 1/30・CD0(0.5s間隔)・召喚2倍＆速度+50%',
-      desc: '【ネクロマンサー系 秘伝魔法】10秒間の長押し詠唱（[V]キーまたは左クリック／数字キー長押し）で冥王降臨状態（60秒間）へ突入。前半30秒間ゴッドモード（完全無敵）・溜めなし即最大威力・発動時間半減・マナの消費が30分の1（最小1）・秘伝以外の全技CD消滅（ワープ系以外は0.5秒間隔）・全召喚攻＆HP2倍・自身＆召喚速度+50%・被ダメ50%カット。終了後CD180秒。'
+      powerLabel: `10s詠唱 / ${SECRET_NECRO_DURATION_SEC}秒間：前半${SECRET_NECRO_GODMODE_SEC}s無敵・溜めなし最大・消費MP 1/30・CD0(0.5s間隔)・召喚2倍＆速度+50%`,
+      desc: `【ネクロマンサー系 秘伝魔法】10秒間の長押し詠唱（[V]キーまたは左クリック／数字キー長押し）で冥王降臨状態（${SECRET_NECRO_DURATION_SEC}秒間）へ突入。前半${SECRET_NECRO_GODMODE_SEC}秒間ゴッドモード（完全無敵）・溜めなし即最大威力・発動時間半減・マナの消費が30分の1（最小1）・秘伝以外の全技CD消滅（ワープ系以外は0.5秒間隔）・全召喚攻＆HP2倍・自身＆召喚速度+50%・被ダメ50%カット。終了後CD${SECRET_MAGIC_POST_END_CD_SEC}秒。`
     };
 
     const secretMagicState = {
@@ -42266,8 +42355,8 @@
           p.x,
           p.y - 54,
           line === 'witch'
-            ? '🌟 秘伝・極限魔力覚醒!!（90秒間 全能力極限解放）'
-            : '👑 秘伝・冥王降臨!!（60秒間 ＆ 前半30秒ゴッドモード!!）',
+            ? `🌟 秘伝・極限魔力覚醒!!（${Math.round(durSec)}秒間 全能力極限解放）`
+            : `👑 秘伝・冥王降臨!!（${Math.round(durSec)}秒間 ＆ 前半${Math.round(SECRET_NECRO_GODMODE_SEC)}秒ゴッドモード!!）`,
           line === 'witch' ? '#fef08a' : '#e879f9',
           21
         );
@@ -42331,7 +42420,7 @@
         if (secretMagicState.mode === 'necro' && secretMagicState.godModeRemain > 0) {
           secretMagicState.godModeRemain = Math.max(0, secretMagicState.godModeRemain - safeDt);
           if (prevGod > 0 && secretMagicState.godModeRemain <= 0 && typeof addFloatText === 'function') {
-            addFloatText(p.x, p.y - 48, '🛡️ ゴッドモード終了（残り30秒：被ダメ50%カット＆全バフ継続）', '#d8b4fe', 16);
+            addFloatText(p.x, p.y - 48, `🛡️ ゴッドモード終了（残り${Math.ceil(secretMagicState.remainSec)}秒：被ダメ50%カット＆全バフ継続）`, '#d8b4fe', 16);
           }
         }
 
@@ -47815,8 +47904,10 @@
       if (!Array.isArray(capturedEnemies) || capturedEnemies.length === 0) return 0;
       if (typeof isCoopGuest === 'function' && isCoopGuest()) return 0;
 
+      const DIMENSION_WORM_MAX_DEVOUR = 50;
       let killedCount = 0;
       for (let i = 0; i < capturedEnemies.length; i++) {
+        if (killedCount >= DIMENSION_WORM_MAX_DEVOUR) break;
         const ref = capturedEnemies[i];
         const e = ref && ref.enemy;
         if (!e || e._wormKillProcessed || e.dead) continue;
@@ -47860,9 +47951,11 @@
       const cx = Number.isFinite(originX) ? originX : (game.player ? game.player.x : 0);
       const cy = Number.isFinite(originY) ? originY : (game.player ? game.player.y : 0);
 
+      const DIMENSION_WORM_MAX_DEVOUR = 50;
       const captured = [];
       if (!isRemoteVisualOnly && Array.isArray(game.enemies)) {
         for (let i = 0; i < game.enemies.length; i++) {
+          if (captured.length >= DIMENSION_WORM_MAX_DEVOUR) break;
           const e = game.enemies[i];
           if (!isEnemyDevourableByDimensionWorm(e)) continue;
           e._devouredByWorm = true;
@@ -47876,7 +47969,8 @@
           });
         }
       } else if (Array.isArray(remoteSnapshotEnemies)) {
-        for (let i = 0; i < remoteSnapshotEnemies.length; i++) {
+        const snapLimit = Math.min(remoteSnapshotEnemies.length, DIMENSION_WORM_MAX_DEVOUR);
+        for (let i = 0; i < snapLimit; i++) {
           const re = remoteSnapshotEnemies[i];
           captured.push({
             enemy: null,
@@ -48515,6 +48609,19 @@
           }
           return { blocked: false, state: 'ready', silentIntervalBlock: false, remainSec: 0, label: `✨即発動 (残${remUses}/${METEOR_MAX_USES_PER_STAGE})` };
         }
+        if (spell.id === 'revive_dead') {
+          const emSec = (typeof ensureExtMagicRuntimeState === 'function') ? ensureExtMagicRuntimeState() : null;
+          if (emSec && emSec.reviveRecordTimer > 0) {
+            return { blocked: true, state: 'active', silentIntervalBlock: false, remainSec: emSec.reviveRecordTimer, label: `記録中 ${emSec.reviveRecordTimer.toFixed(1)}s` };
+          }
+        }
+        if (spell.id === 'quick_buff' || spell.id === 'haste_buff') {
+          const emSec = (typeof ensureExtMagicRuntimeState === 'function') ? ensureExtMagicRuntimeState() : null;
+          const activeRemSec = emSec ? (spell.id === 'quick_buff' ? emSec.quickBuffTimer : emSec.hasteBuffTimer) : 0;
+          if (activeRemSec > 0) {
+            return { blocked: true, state: 'active', silentIntervalBlock: false, remainSec: activeRemSec, label: `発動中 ${activeRemSec.toFixed(1)}s` };
+          }
+        }
         if (spell.id === 'time_stop') {
           const remUses = (typeof getTimeStopRemainingUsesThisStage === 'function') ? getTimeStopRemainingUsesThisStage() : TIME_STOP_MAX_USES_PER_STAGE;
           if (remUses <= 0) return { blocked: true, state: 'exhausted', silentIntervalBlock: false, remainSec: 0, label: '今ステージ上限' };
@@ -48538,6 +48645,31 @@
       const necroRoleLock = (typeof getNecroSpellRoleLockReason === 'function') ? getNecroSpellRoleLockReason(spell, p) : '';
       if (necroRoleLock) {
         return { blocked: true, state: 'role_locked', remainSec: 0, label: '🔒 ロード条件' };
+      }
+
+      if (spell.id === 'revive_dead') {
+        const em = (typeof ensureExtMagicRuntimeState === 'function') ? ensureExtMagicRuntimeState() : null;
+        if (em && em.reviveRecordTimer > 0) {
+          return { blocked: true, state: 'active', remainSec: em.reviveRecordTimer, label: `記録中 ${em.reviveRecordTimer.toFixed(1)}s` };
+        }
+        const remCd = Math.max(0, Number(magicSlotState.spellCds && magicSlotState.spellCds[spell.id]) || 0);
+        if (remCd > 0) {
+          return { blocked: true, state: 'cooldown', remainSec: remCd, label: `CD ${remCd.toFixed(1)}s` };
+        }
+        return { blocked: false, state: 'ready', remainSec: 0, label: '' };
+      }
+
+      if (spell.id === 'quick_buff' || spell.id === 'haste_buff') {
+        const em = (typeof ensureExtMagicRuntimeState === 'function') ? ensureExtMagicRuntimeState() : null;
+        const activeRem = em ? (spell.id === 'quick_buff' ? em.quickBuffTimer : em.hasteBuffTimer) : 0;
+        if (activeRem > 0) {
+          return { blocked: true, state: 'active', remainSec: activeRem, label: `発動中 ${activeRem.toFixed(1)}s` };
+        }
+        const remCd = Math.max(0, Number(magicSlotState.spellCds && magicSlotState.spellCds[spell.id]) || 0);
+        if (remCd > 0) {
+          return { blocked: true, state: 'cooldown', remainSec: remCd, label: `CD ${remCd.toFixed(1)}s` };
+        }
+        return { blocked: false, state: 'ready', remainSec: 0, label: '' };
       }
 
       if (spell.isSummonSpell) {
@@ -48832,6 +48964,45 @@
           return false;
         }
       }
+      if (spell.id === 'revive_dead') {
+        const emCheck = (typeof ensureExtMagicRuntimeState === 'function') ? ensureExtMagicRuntimeState() : null;
+        if (emCheck && emCheck.reviveRecordTimer > 0) {
+          if (typeof SFX !== 'undefined' && SFX.armorBounce) SFX.armorBounce();
+          if (typeof addFloatText === 'function') {
+            addFloatText(p.x, p.y - 42, `死者蘇生 記録中 (${emCheck.reviveRecordTimer.toFixed(1)}s)`, '#fca5a5', 14);
+          }
+          return false;
+        }
+        syncPlayerManaStats(p, false);
+        const revMpNeed = (typeof getEffectiveSpellMpCost === 'function') ? getEffectiveSpellMpCost(spell, p) : 1000;
+        if ((p.mp || 0) < revMpNeed) {
+          if (typeof SFX !== 'undefined' && SFX.armorBounce) SFX.armorBounce();
+          if (typeof addFloatText === 'function') {
+            addFloatText(p.x, p.y - 42, `マナ不足（必要MP: ${revMpNeed}）`, '#93c5fd', 15);
+          }
+          return false;
+        }
+      }
+      if (spell.id === 'quick_buff' || spell.id === 'haste_buff') {
+        const emCheck = (typeof ensureExtMagicRuntimeState === 'function') ? ensureExtMagicRuntimeState() : null;
+        const activeRem = emCheck ? (spell.id === 'quick_buff' ? emCheck.quickBuffTimer : emCheck.hasteBuffTimer) : 0;
+        if (activeRem > 0) {
+          if (typeof SFX !== 'undefined' && SFX.armorBounce) SFX.armorBounce();
+          if (typeof addFloatText === 'function') {
+            addFloatText(p.x, p.y - 42, `${spell.name} 発動中 (${activeRem.toFixed(1)}s)`, '#fca5a5', 14);
+          }
+          return false;
+        }
+        syncPlayerManaStats(p, false);
+        const bMpNeed = (typeof getEffectiveSpellMpCost === 'function') ? getEffectiveSpellMpCost(spell, p) : (spell.mpCost || 150);
+        if ((p.mp || 0) < bMpNeed) {
+          if (typeof SFX !== 'undefined' && SFX.armorBounce) SFX.armorBounce();
+          if (typeof addFloatText === 'function') {
+            addFloatText(p.x, p.y - 42, `マナ不足（必要MP: ${bMpNeed}）`, '#93c5fd', 15);
+          }
+          return false;
+        }
+      }
       if (spell.id === 'time_stop') {
         const tsRem = (typeof getTimeStopRemainingUsesThisStage === 'function') ? getTimeStopRemainingUsesThisStage() : TIME_STOP_MAX_USES_PER_STAGE;
         if (tsRem <= 0) {
@@ -48917,6 +49088,23 @@
         if (chargedSec < 3.0 - 0.05) {
           if (p && typeof addFloatText === 'function') {
             addFloatText(p.x, p.y - 42, 'タイムストップ詠唱キャンセル（左クリック3秒長押しで発動）', '#94a3b8', 14);
+          }
+          return false;
+        }
+      }
+      if (chargingSpellId === 'revive_dead') {
+        if (chargedSec < 5.0 - 0.05) {
+          if (p && typeof addFloatText === 'function') {
+            addFloatText(p.x, p.y - 42, '死者蘇生 詠唱キャンセル（5秒長押しで発動）', '#94a3b8', 14);
+          }
+          return false;
+        }
+      }
+      if (chargingSpellId === 'quick_buff' || chargingSpellId === 'haste_buff') {
+        if (chargedSec < 2.0 - 0.05) {
+          const spLbl = chargingSpellId === 'quick_buff' ? 'クイック' : 'ヘイスト';
+          if (p && typeof addFloatText === 'function') {
+            addFloatText(p.x, p.y - 42, `${spLbl} 詠唱キャンセル（2秒長押しで発動）`, '#94a3b8', 14);
           }
           return false;
         }
@@ -50117,18 +50305,24 @@
         if (!p || p.isDowned || p.hp <= 0 || !isPlayerMagicClass(p)) {
           cancelActiveSpellCharge();
         } else {
+          const FIXED_HOLD_SPELL_SECS = {
+            return_lab: 10.0,
+            time_stop: 3.0,
+            revive_dead: 5.0,
+            quick_buff: 2.0,
+            haste_buff: 2.0
+          };
+          const isFixedHoldExtSpell = Object.prototype.hasOwnProperty.call(FIXED_HOLD_SPELL_SECS, sc.spellId);
           const maxChargeSec = (sc.spellId === 'undead_legion')
             ? getNecroLegionRequiredHoldSec(p)
-            : (sc.spellId === 'return_lab'
-                ? 10.0
-                : (sc.spellId === 'time_stop'
-                    ? 3.0
-                    : ((typeof getPlayerMagicChargeMaxSec === 'function') ? getPlayerMagicChargeMaxSec(p) : MAGIC_CHARGE_MAX_SEC)));
-          const chargeSpeedMult = (sc.spellId === 'return_lab' || sc.spellId === 'time_stop')
+            : (isFixedHoldExtSpell
+                ? FIXED_HOLD_SPELL_SECS[sc.spellId]
+                : ((typeof getPlayerMagicChargeMaxSec === 'function') ? getPlayerMagicChargeMaxSec(p) : MAGIC_CHARGE_MAX_SEC));
+          const chargeSpeedMult = isFixedHoldExtSpell
             ? 1.0
             : ((typeof isAnySecretMagicActive === 'function' && isAnySecretMagicActive(p)) ? (1 / SECRET_CAST_TIME_SCALE) : 1.0);
           sc.elapsed = Math.min(maxChargeSec, sc.elapsed + safeDt * chargeSpeedMult);
-          if ((sc.spellId === 'return_lab' || sc.spellId === 'time_stop') && sc.elapsed >= maxChargeSec) {
+          if (isFixedHoldExtSpell && sc.elapsed >= maxChargeSec) {
             releaseActiveSpellChargeAndCast(p);
           }
           if (sc.active && sc.spellId === 'undead_legion') {
@@ -50411,7 +50605,7 @@
             });
           });
         } else {
-          headEl.textContent = `📋 プリセット${activeBucket.activePresetIndex + 1} ｜ 選択:ホイール/1~9 ｜ 溜め:左長押し`;
+          headEl.textContent = `プリセット${activeBucket.activePresetIndex + 1}（最大9枠） ｜ 選択:ホイール/1~9 ｜ 溜め:左長押し`;
         }
       }
 
@@ -52310,6 +52504,424 @@
       return drops;
     }
 
+    // ==================== 296: 機械化ベースデザイン共通描画（通常敵7種＋中ボス＋ボス） ====================
+    const MECH_ENEMY_TYPES_SET = new Set([
+      'swarm', 'shell', 'sniper', 'leech', 'spark', 'cryo', 'wraith', 'midboss', 'boss'
+    ]);
+
+    function drawMechanicalEnemyBody(c, type, r, opts = {}) {
+      const hitFlash = !!opts.hitFlash;
+      const rarityId = Math.max(0, Math.floor(Number(opts.rarityId) || 0));
+      const rarityCol = opts.rarityCol || '#cbd5e1';
+      const isBossType = (type === 'midboss' || type === 'boss');
+      const armored = !!opts.armored;
+      const mini = !!opts.mini;
+
+      const armorBase = hitFlash ? '#ffffff' : (type === 'boss' ? '#5a616c' : '#7a828e');
+      const armorDark = hitFlash ? '#e2e8f0' : '#14171c';
+      const panelCol  = hitFlash ? '#cbd5e1' : '#1b2028';
+      const outerStroke = (rarityId >= 1) ? rarityCol : '#14171c';
+      const baseLw = mini ? (rarityId >= 1 ? 2.1 : 1.9) : Math.max(2.2, r * 0.14);
+      const panelLw = mini ? 0.95 : Math.max(1.2, r * 0.06);
+
+      const coreColors = {
+        swarm:   '#ef4444',
+        shell:   '#38bdf8',
+        sniper:  '#a855f7',
+        leech:   '#a3e635',
+        spark:   '#38bdf8',
+        cryo:    '#a5f3fc',
+        wraith:  '#f472b6',
+        midboss: '#f97316',
+        boss:    '#dc2626'
+      };
+      const coreCol = hitFlash ? '#ffffff' : (opts.coreColor || coreColors[type] || '#38bdf8');
+
+      const strokePoly = (pts, fillStyle) => {
+        c.beginPath();
+        for (let i = 0; i < pts.length; i++) {
+          if (i === 0) c.moveTo(pts[i][0], pts[i][1]);
+          else c.lineTo(pts[i][0], pts[i][1]);
+        }
+        c.closePath();
+        if (fillStyle) {
+          c.fillStyle = fillStyle;
+          c.fill();
+        }
+        c.strokeStyle = outerStroke;
+        c.lineWidth = baseLw;
+        c.lineJoin = 'round';
+        c.stroke();
+        if (rarityId >= 1) {
+          c.strokeStyle = armorDark;
+          c.lineWidth = Math.max(0.8, baseLw * 0.38);
+          c.stroke();
+        }
+      };
+
+      const drawCore = (cx, cy, rad, fillCol) => {
+        c.fillStyle = armorDark;
+        c.beginPath();
+        c.arc(cx, cy, rad + Math.max(1.2, rad * 0.28), 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = fillCol;
+        c.beginPath();
+        c.arc(cx, cy, rad, 0, Math.PI * 2);
+        c.fill();
+      };
+
+      const drawRivet = (rx, ry, rad) => {
+        c.fillStyle = panelCol;
+        c.beginPath();
+        c.arc(rx, ry, rad, 0, Math.PI * 2);
+        c.fill();
+      };
+
+      c.save();
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+
+      if (type === 'swarm') {
+        // 後部スラスター2基（本体背面）
+        const tW = r * 0.30, tH = r * 0.18;
+        c.fillStyle = hitFlash ? '#ffffff' : '#646c78';
+        c.strokeStyle = armorDark;
+        c.lineWidth = Math.max(1.0, baseLw * 0.65);
+        for (const sgn of [-1, 1]) {
+          c.save();
+          c.translate(-r * 0.68, sgn * r * 0.36);
+          c.rotate(sgn * 0.38);
+          c.beginPath();
+          c.rect(-tW * 0.5, -tH * 0.5, tW, tH);
+          c.fill();
+          c.stroke();
+          c.restore();
+        }
+
+        // 鋭角機体シルエット（右向き +x が先端）
+        const pts = [
+          [r + (mini ? 2.5 : 3.5), 0],
+          [-r * 0.88, -r * 0.88],
+          [-r * 0.42, 0],
+          [-r * 0.88, r * 0.88]
+        ];
+        strokePoly(pts, armorBase);
+
+        // 装甲パネルライン
+        c.strokeStyle = panelCol;
+        c.lineWidth = panelLw;
+        c.beginPath();
+        c.moveTo(r * 0.92, 0);
+        c.lineTo(r * 0.22, 0);
+        c.moveTo(-r * 0.16, -r * 0.16);
+        c.lineTo(-r * 0.44, -r * 0.32);
+        c.lineTo(-r * 0.64, -r * 0.18);
+        c.moveTo(-r * 0.44, -r * 0.32);
+        c.lineTo(-r * 0.42, -r * 0.54);
+        c.moveTo(-r * 0.16, r * 0.16);
+        c.lineTo(-r * 0.44, r * 0.32);
+        c.lineTo(-r * 0.64, r * 0.18);
+        c.moveTo(-r * 0.44, r * 0.32);
+        c.lineTo(-r * 0.42, r * 0.54);
+        c.stroke();
+
+        // 中央の赤発光コア
+        drawCore(r * 0.04, 0, r * 0.24, coreCol);
+
+      } else if (type === 'shell') {
+        // 正六角形の重装甲ボディ
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+        }
+        strokePoly(pts, armorBase);
+
+        // 水平・斜めパネルライン＆上下の円弧スリット
+        c.strokeStyle = panelCol;
+        c.lineWidth = panelLw;
+        c.beginPath();
+        c.moveTo(-r * 0.94, 0); c.lineTo(r * 0.94, 0);
+        c.moveTo(-r * 0.48, -r * 0.82); c.lineTo(r * 0.48, r * 0.82);
+        c.moveTo(r * 0.48, -r * 0.82);  c.lineTo(-r * 0.48, r * 0.82);
+        c.stroke();
+
+        c.beginPath();
+        c.arc(0, 0, r * 0.54, -Math.PI * 0.68, -Math.PI * 0.32);
+        c.stroke();
+        c.beginPath();
+        c.arc(0, 0, r * 0.54, Math.PI * 0.32, Math.PI * 0.68);
+        c.stroke();
+
+        // 左右リベット4点
+        const rv = Math.max(0.8, r * 0.045);
+        for (const sx of [-1, 1]) {
+          for (const sy of [-1, 1]) {
+            drawRivet(sx * r * 0.72, sy * r * 0.12, rv);
+          }
+        }
+
+        // 中央の水色発光コア
+        drawCore(0, 0, r * 0.32, coreCol);
+
+        // 装甲展開リング（本編 armored 時または図鑑表示）
+        if (armored || mini) {
+          c.strokeStyle = '#e0f2fe';
+          c.lineWidth = mini ? 1.8 : 3.6;
+          c.beginPath();
+          c.arc(0, 0, r + (mini ? 2.3 : 3.2), 0, Math.PI * 2);
+          c.stroke();
+        }
+
+      } else if (type === 'sniper') {
+        // 細長いひし形（右向き +x が照準先端）
+        const tipX = r + (mini ? 4.5 : 6);
+        const pts = [
+          [tipX, 0],
+          [0, -r * 0.9],
+          [-r, 0],
+          [0, r * 0.9]
+        ];
+        strokePoly(pts, armorBase);
+
+        // 十字パネルライン
+        c.strokeStyle = panelCol;
+        c.lineWidth = panelLw;
+        c.beginPath();
+        c.moveTo(tipX * 0.65, 0); c.lineTo(-r * 0.92, 0);
+        c.moveTo(0, -r * 0.84);   c.lineTo(0, r * 0.84);
+        c.stroke();
+
+        // 先端の紫菱形照準レンズ
+        c.fillStyle = coreCol;
+        c.strokeStyle = armorDark;
+        c.lineWidth = Math.max(0.9, panelLw * 1.1);
+        c.beginPath();
+        c.moveTo(tipX * 0.92, 0);
+        c.lineTo(tipX * 0.68, -r * 0.16);
+        c.lineTo(tipX * 0.50, 0);
+        c.lineTo(tipX * 0.68, r * 0.16);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        // 中央の紫発光コア
+        drawCore(-r * 0.04, 0, r * 0.28, coreCol);
+
+      } else if (type === 'leech') {
+        // 横長楕円ボディ
+        const rx = r * 1.15, ry = r * 0.78;
+        c.fillStyle = armorBase;
+        c.strokeStyle = outerStroke;
+        c.lineWidth = baseLw;
+        c.beginPath();
+        c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        if (rarityId >= 1) {
+          c.strokeStyle = armorDark;
+          c.lineWidth = Math.max(0.8, baseLw * 0.38);
+          c.stroke();
+        }
+
+        // クリップしてパネルライン＆リベットを描画
+        c.save();
+        c.beginPath();
+        c.ellipse(0, 0, rx - baseLw * 0.3, ry - baseLw * 0.3, 0, 0, Math.PI * 2);
+        c.clip();
+        c.strokeStyle = panelCol;
+        c.lineWidth = panelLw;
+        c.beginPath();
+        c.moveTo(-rx, 0); c.lineTo(rx, 0);
+        c.moveTo(0, -ry); c.lineTo(0, ry);
+        c.moveTo(-rx * 0.56, -ry); c.quadraticCurveTo(-rx * 0.72, 0, -rx * 0.56, ry);
+        c.moveTo(rx * 0.56, -ry);  c.quadraticCurveTo(rx * 0.72, 0, rx * 0.56, ry);
+        c.stroke();
+        c.restore();
+
+        const rv = Math.max(0.8, r * 0.045);
+        for (const sx of [-1, 1]) {
+          for (const sy of [-1, 1]) {
+            drawRivet(sx * rx * 0.12, sy * ry * 0.64, rv);
+            drawRivet(sx * rx * 0.44, sy * ry * 0.16, rv * 0.85);
+          }
+        }
+
+        // 中央のライムグリーン発光コア
+        drawCore(0, 0, r * 0.30, coreCol);
+
+      } else if (type === 'spark') {
+        // 8頂点（4方向）電撃スター
+        const pts = [];
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const rr = (i % 2 === 0) ? r * 1.18 : r * 0.52;
+          pts.push([Math.cos(a) * rr, Math.sin(a) * rr]);
+        }
+        strokePoly(pts, armorBase);
+
+        // 4先端から中央へのパネルライン
+        c.strokeStyle = panelCol;
+        c.lineWidth = panelLw;
+        c.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2;
+          c.moveTo(0, 0);
+          c.lineTo(Math.cos(a) * r * 1.10, Math.sin(a) * r * 1.10);
+        }
+        c.stroke();
+
+        // 中央の青発光コア
+        drawCore(0, 0, r * 0.25, coreCol);
+
+      } else if (type === 'cryo') {
+        // 6頂点の交互半径氷晶機械ボディ
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const rr = r * (i % 2 === 0 ? 1.08 : 0.92);
+          pts.push([Math.cos(a) * rr, Math.sin(a) * rr]);
+        }
+        strokePoly(pts, armorBase);
+
+        // 6頂点から中央へのパネルライン
+        c.strokeStyle = panelCol;
+        c.lineWidth = panelLw;
+        c.beginPath();
+        for (let i = 0; i < 6; i++) {
+          c.moveTo(0, 0);
+          c.lineTo(pts[i][0] * 0.94, pts[i][1] * 0.94);
+        }
+        c.stroke();
+
+        // 中央の中抜き水色リングコア（黒縁→水色リング→黒縁→グレー中心）
+        const outerRingR = r * 0.54;
+        const innerCoreR = r * 0.34;
+        c.fillStyle = armorDark;
+        c.beginPath(); c.arc(0, 0, outerRingR + Math.max(1.2, r * 0.08), 0, Math.PI * 2); c.fill();
+        c.fillStyle = coreCol;
+        c.beginPath(); c.arc(0, 0, outerRingR, 0, Math.PI * 2); c.fill();
+        c.fillStyle = armorDark;
+        c.beginPath(); c.arc(0, 0, innerCoreR + Math.max(1.0, r * 0.07), 0, Math.PI * 2); c.fill();
+        c.fillStyle = armorBase;
+        c.beginPath(); c.arc(0, 0, innerCoreR, 0, Math.PI * 2); c.fill();
+
+      } else if (type === 'wraith') {
+        // 鋭利なブレードシルエット
+        const pts = [
+          [r * 1.32, 0],
+          [0, -r * 0.92],
+          [-r * 0.65, 0],
+          [0, r * 0.92]
+        ];
+        strokePoly(pts, armorBase);
+
+        // パネルライン
+        c.strokeStyle = panelCol;
+        c.lineWidth = panelLw;
+        c.beginPath();
+        c.moveTo(r * 0.55, -r * 0.44); c.lineTo(0, 0);
+        c.moveTo(-r * 0.32, -r * 0.42); c.lineTo(0, 0);
+        c.moveTo(-r * 0.32, r * 0.42);  c.lineTo(0, 0);
+        c.moveTo(r * 0.55, r * 0.44);   c.lineTo(0, 0);
+        c.stroke();
+
+        // 中央のピンク/マゼンタ発光コア
+        drawCore(r * 0.05, 0, r * 0.32, coreCol);
+
+      } else if (type === 'midboss') {
+        // 正八角形の機械中ボスボディ
+        const pts = [];
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+          pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+        }
+        strokePoly(pts, armorBase);
+
+        // 放射パネルライン（6本）
+        c.strokeStyle = panelCol;
+        c.lineWidth = panelLw * 1.15;
+        c.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+          c.moveTo(0, 0);
+          c.lineTo(Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92);
+        }
+        c.stroke();
+
+        // 中央のオレンジ発光コア
+        drawCore(0, 0, r * 0.38, coreCol);
+
+      } else if (type === 'boss') {
+        // 正八角形の暗色重装甲ボスボディ
+        const pts = [];
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+          pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+        }
+        strokePoly(pts, armorBase);
+
+        // 放射パネルライン（8本）
+        c.strokeStyle = panelCol;
+        c.lineWidth = panelLw * 1.15;
+        c.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          c.moveTo(0, 0);
+          c.lineTo(Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92);
+        }
+        c.stroke();
+
+        // 赤い二重同心円コア
+        const rOuter = r * 0.46;
+        const rMid   = r * 0.32;
+        const rInner = r * 0.24;
+        c.fillStyle = armorDark;
+        c.beginPath(); c.arc(0, 0, rOuter + Math.max(1.4, r * 0.08), 0, Math.PI * 2); c.fill();
+        c.fillStyle = hitFlash ? '#ffffff' : '#ef4444';
+        c.beginPath(); c.arc(0, 0, rOuter, 0, Math.PI * 2); c.fill();
+        c.fillStyle = armorDark;
+        c.beginPath(); c.arc(0, 0, rMid, 0, Math.PI * 2); c.fill();
+        c.fillStyle = hitFlash ? '#ffffff' : '#b91c1c';
+        c.beginPath(); c.arc(0, 0, rInner, 0, Math.PI * 2); c.fill();
+      }
+
+      c.restore();
+    }
+
+    function drawMechanicalBossBall(c, bx, by, rad, type, rarityId, rarityCol) {
+      const outerStroke = (rarityId >= 1) ? rarityCol : '#14171c';
+      c.save();
+      // 外周グレー装甲リング
+      c.fillStyle = '#7a828e';
+      c.strokeStyle = outerStroke;
+      c.lineWidth = Math.max(1.8, rad * 0.26);
+      c.beginPath();
+      c.arc(bx, by, rad, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      if (rarityId >= 1) {
+        c.strokeStyle = '#14171c';
+        c.lineWidth = Math.max(0.8, rad * 0.12);
+        c.stroke();
+      }
+      // 中央コア（中ボス：暗赤コア、ボス：漆黒コア＋赤いセンサー点）
+      c.fillStyle = (type === 'boss') ? '#181c22' : '#450a0a';
+      c.strokeStyle = '#14171c';
+      c.lineWidth = Math.max(1.0, rad * 0.16);
+      c.beginPath();
+      c.arc(bx, by, rad * 0.56, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      if (type === 'boss') {
+        c.fillStyle = '#ef4444';
+        c.beginPath();
+        c.arc(bx + rad * 0.18, by - rad * 0.12, Math.max(1.0, rad * 0.15), 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
+    }
+
     // ==================== 259-5. 生物図鑑ミニアイコン：実際の本編グラフィック（drawEnemy）と完全統一 ====================
     function drawBestiaryMiniSprite(canvas, species, rarityCol, rarityId = 0) {
       const c = canvas.getContext('2d');
@@ -52383,136 +52995,48 @@
       const bodyStroke = (rarityId >= 1 || species.isBoss) ? rarityCol : '#0f172a';
       const bodyFill = species.accent || '#fb7185';
 
-      if (species.id === 'swarm') {
-        // 本編 drawEnemy('swarm'): 鋭角トライアングル
-        c.save();
-        c.rotate(-Math.PI * 0.5);
-        c.fillStyle = bodyFill;
-        c.strokeStyle = bodyStroke;
-        c.lineWidth = rarityId >= 1 ? 2.2 : 1.8;
-        c.beginPath();
-        c.moveTo(r + 2.5, 0);
-        c.lineTo(-r * 0.85, -r * 0.85);
-        c.lineTo(-r * 0.4, 0);
-        c.lineTo(-r * 0.85, r * 0.85);
-        c.closePath();
-        c.fill(); c.stroke();
-        c.restore();
-
-      } else if (species.id === 'shell') {
-        // 本編 drawEnemy('shell'): 六角形重装甲＋水色装甲リング
-        c.fillStyle = bodyFill;
-        c.strokeStyle = bodyStroke;
-        c.lineWidth = rarityId >= 1 ? 2.2 : 1.8;
-        drawPoly(6, r, 0);
-        c.fill(); c.stroke();
-        c.strokeStyle = '#e0f2fe';
-        c.lineWidth = 2.2;
-        c.beginPath();
-        c.arc(0, 0, r + 2.4, 0, Math.PI * 2);
-        c.stroke();
-
-      } else if (species.id === 'sniper') {
-        // 本編 drawEnemy('sniper'): 砲台型ひし形（上向き）
-        c.save();
-        c.rotate(-Math.PI * 0.5);
-        c.fillStyle = bodyFill;
-        c.strokeStyle = bodyStroke;
-        c.lineWidth = rarityId >= 1 ? 2.2 : 1.8;
-        c.beginPath();
-        c.moveTo(r + 4.5, 0);
-        c.lineTo(0, -r * 0.9);
-        c.lineTo(-r, 0);
-        c.lineTo(0, r * 0.9);
-        c.closePath();
-        c.fill(); c.stroke();
-        c.restore();
-
-      } else if (species.id === 'leech') {
-        // 本編 drawEnemy('leech'): 楕円ボディ
-        c.fillStyle = bodyFill;
-        c.strokeStyle = bodyStroke;
-        c.lineWidth = rarityId >= 1 ? 2.2 : 1.8;
-        c.beginPath();
-        c.ellipse(0, 0, r * 1.15, r * 0.78, 0, 0, Math.PI * 2);
-        c.fill(); c.stroke();
-
-      } else if (species.id === 'spark') {
-        // 本編 drawEnemy('spark'): 8頂点電撃スター
-        c.fillStyle = bodyFill;
-        c.strokeStyle = bodyStroke;
-        c.lineWidth = rarityId >= 1 ? 2.2 : 1.8;
-        c.beginPath();
-        for (let i = 0; i < 8; i++) {
-          const a = -Math.PI * 0.5 + (i / 8) * Math.PI * 2;
-          const rr = i % 2 === 0 ? r * 1.18 : r * 0.56;
-          if (i === 0) c.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
-          else c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-        }
-        c.closePath();
-        c.fill(); c.stroke();
-
-      } else if (species.id === 'cryo') {
-        // 本編 drawEnemy('cryo'): 6頂点氷晶ボディ＋内側白水色リング
-        c.fillStyle = bodyFill;
-        c.strokeStyle = bodyStroke;
-        c.lineWidth = rarityId >= 1 ? 2.2 : 1.8;
-        c.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2;
-          const rr = r * (i % 2 === 0 ? 1.08 : 0.92);
-          if (i === 0) c.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
-          else c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-        }
-        c.closePath();
-        c.fill(); c.stroke();
-        c.strokeStyle = '#e0f2fe';
-        c.lineWidth = 1.8;
-        c.beginPath();
-        c.arc(0, 0, r * 0.55, 0, Math.PI * 2);
-        c.stroke();
-
-      } else if (species.id === 'wraith') {
-        // 本編 drawEnemy('wraith'): ポーカー（鋭利な剣シルエット＋黄金コアリング＋衛星オーブ）
-        c.save();
-        c.rotate(-Math.PI * 0.35);
-        c.fillStyle = bodyFill;
-        c.strokeStyle = bodyStroke;
-        c.lineWidth = 2.0;
-        c.beginPath();
-        c.moveTo(r * 1.32, 0);
-        c.lineTo(0, -r * 0.92);
-        c.lineTo(-r * 0.65, 0);
-        c.lineTo(0, r * 0.92);
-        c.closePath();
-        c.fill(); c.stroke();
-        c.strokeStyle = '#fef08a';
-        c.lineWidth = 1.8;
-        c.beginPath();
-        c.arc(0, 0, r * 0.44, 0, Math.PI * 2);
-        c.stroke();
-        c.restore();
-
-        // 回転刃オーブ2基
-        for (let k = 0; k < 2; k++) {
-          const oa = k * Math.PI + 0.6;
-          c.fillStyle = '#f0abfc';
-          c.strokeStyle = '#fef08a';
-          c.lineWidth = 1.2;
+      if (MECH_ENEMY_TYPES_SET.has(species.id)) {
+        if (species.id === 'midboss' || species.id === 'boss') {
+          const armAng = -Math.PI * 0.25;
+          const ax = Math.cos(armAng) * (r + 7.5);
+          const ay = Math.sin(armAng) * (r + 7.5);
+          c.strokeStyle = rarityId >= 1 ? rarityCol : '#14171c';
+          c.lineWidth = 2.4;
           c.beginPath();
-          c.arc(Math.cos(oa) * (r + 5), Math.sin(oa) * (r + 5), 3.0, 0, Math.PI * 2);
-          c.fill(); c.stroke();
+          c.moveTo(0, 0);
+          c.lineTo(ax, ay);
+          c.stroke();
+          drawMechanicalBossBall(c, ax, ay, 4.4, species.id, rarityId, rarityCol);
         }
+        c.save();
+        if (species.id === 'swarm' || species.id === 'sniper') {
+          c.rotate(-Math.PI * 0.5);
+        } else if (species.id === 'wraith') {
+          c.rotate(-Math.PI * 0.35);
+        }
+        drawMechanicalEnemyBody(c, species.id, r, {
+          rarityId,
+          rarityCol,
+          coreColor: bodyFill,
+          mini: true
+        });
+        c.restore();
 
-      } else if (species.id === 'midboss' || species.id === 'boss') {
-        // 本編 drawEnemy('midboss' / 'boss'): 鎖＆鉄球1本＋八角形コア
-        drawBossArms(1, '#450a0a', r + 7.5, 4.2, -Math.PI * 0.25);
-        c.fillStyle = bodyFill;
-        c.strokeStyle = bodyStroke;
-        c.lineWidth = 2.4;
-        drawPoly(8, r, 0);
-        c.fill(); c.stroke();
-
+        if (species.id === 'wraith') {
+          for (let k = 0; k < 2; k++) {
+            const oa = k * Math.PI + 0.6;
+            const ox = Math.cos(oa) * (r + 5);
+            const oy = Math.sin(oa) * (r + 5);
+            c.fillStyle = '#14171c';
+            c.beginPath();
+            c.arc(ox, oy, 3.6, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = '#f472b6';
+            c.beginPath();
+            c.arc(ox, oy, 2.2, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
       } else if (species.id === 'ultraboss') {
         // 本編 drawEnemy('ultraboss'): 3本の星鎖腕＋紫八角形コア
         drawBossArms(3, '#3b0764', r + 7.5, 3.8, -Math.PI * 0.5);
@@ -54545,9 +55069,10 @@
       const orbMult = eq.orbMagicPowerMult || 1.0;
       const bookMult = eq.bookMagicAtkMult || 1.0;
       const hasteMult = (p && p._hasteFieldAtkBuffActive) ? 1.2 : 1.0;
+      const hasteSpellMult = (typeof getHasteSpellAtkBuffMult === 'function') ? getHasteSpellAtkBuffMult(p) : 1.0;
       const jewelDmgMult = (p && p.magicJewelBonuses && p.magicJewelBonuses.dmgMult) ? p.magicJewelBonuses.dmgMult : 1.0;
       const secretWitchMult = (typeof getSecretMagicWitchPowerMult === 'function') ? getSecretMagicWitchPowerMult(p) : 1.0;
-      return Math.max(1, Math.round(base * (b.magicAtkMult || 1.0) * orbMult * bookMult * hasteMult * jewelDmgMult * secretWitchMult * scale));
+      return Math.max(1, Math.round(base * (b.magicAtkMult || 1.0) * orbMult * bookMult * hasteMult * hasteSpellMult * jewelDmgMult * secretWitchMult * scale));
     }
 
     // ==================== 177-6: マナミサイルの非ボス・ミシック以下 20%割合ダメージ（異常乗算なし独立適用） ====================
@@ -54584,6 +55109,7 @@
     // ==================== 新戦闘仕様：ワンパターン相殺（同種ヒット毎-7% / 下限40% / 別2種以上計4ヒットでリセット） ====================
     const ONE_PATTERN_DECAY_PER_HIT = 0.07;
     const ONE_PATTERN_MIN_MULT = 0.40;
+    const ONE_PATTERN_UNIQUE_MIN_MULT = 0.70; // ユニーク（rarity >= 8）以上の武器専用の下限倍率
     const ONE_PATTERN_RESET_DISTINCT_KEYS = 2;
     const ONE_PATTERN_RESET_TOTAL_HITS = 4;
 
@@ -54632,7 +55158,7 @@
           note.style.color = '#fcd34d';
         } else {
           note.textContent = enabled
-            ? '通常職の同種連続ヒット時に減衰を適用（下限40%）'
+            ? '通常職の同種連続ヒット時に減衰を適用（下限40% / ユニーク以上70%）'
             : '無効化中：すべての攻撃が常に100%ダメージ';
           note.style.color = '#94a3b8';
         }
@@ -54760,9 +55286,12 @@
         }
       }
 
-      // 2) 当該プレイヤーにおける今回の攻撃種別の蓄積カウントから倍率を算出（1ヒット目100%、以降-7%ずつ、下限40%）
+      // 2) 当該プレイヤーにおける今回の攻撃種別の蓄積カウントから倍率を算出（1ヒット目100%、以降-7%ずつ、通常下限40%／ユニーク以上70%）
       const prevHits = st.hitsByKey[key] || 0;
-      const mult = Math.max(ONE_PATTERN_MIN_MULT, +(1.0 - prevHits * ONE_PATTERN_DECAY_PER_HIT).toFixed(4));
+      const effectiveMinMult = (opts && Number.isFinite(Number(opts.minMult)))
+        ? Number(opts.minMult)
+        : ((opts && Number(opts.weaponRarity) >= 8) ? ONE_PATTERN_UNIQUE_MIN_MULT : ONE_PATTERN_MIN_MULT);
+      const mult = Math.max(effectiveMinMult, +(1.0 - prevHits * ONE_PATTERN_DECAY_PER_HIT).toFixed(4));
 
       // 3) 当該プレイヤーのヒット数を加算
       st.hitsByKey[key] = prevHits + 1;
@@ -54795,6 +55324,23 @@
       const magicAttackKey = (extraOpts && extraOpts.spellId)
         ? `magic:${extraOpts.spellId}`
         : (isAbsZero ? 'magic:absolute_zero' : 'magic:generic_spell');
+      // ドラゴンライトニング（通常版）にもチェインドラゴンライトニングと同一のスタン機能を確実に適用
+      if (extraOpts && extraOpts.spellId === 'dragon_lightning' && typeof resolveLightningStunSpecForHit === 'function' && !enemy.dead && enemy.hp > 0) {
+        const dlStunSpec = resolveLightningStunSpecForHit(enemy, 'dragon_lightning', (extraOpts.player || game.player));
+        if (dlStunSpec && dlStunSpec.apply && dlStunSpec.duration > 0) {
+          if (typeof applyOrSyncEnemyStatusEffect === 'function') {
+            applyOrSyncEnemyStatusEffect(enemy, {
+              stunSec: dlStunSpec.duration,
+              bypassStunResist: dlStunSpec.bypassResist
+            });
+          } else if (typeof applyFreezeAndStunToEnemyEntity === 'function') {
+            applyFreezeAndStunToEnemyEntity(enemy, {
+              stunSec: dlStunSpec.duration,
+              bypassStunResist: dlStunSpec.bypassResist
+            });
+          }
+        }
+      }
       dmg = applyOnePatternStaleDamage(enemy, dmg, magicAttackKey, {
         bypass: isDbg,
         player: (extraOpts && extraOpts.player) || (typeof game !== 'undefined' ? game.player : null),
@@ -56619,16 +57165,19 @@
       if (isMax) clsList.push('is-maxed');
       if (def.comingSoon) clsList.push('is-coming-soon');
 
-      const lvLabel = def.comingSoon ? '🔒 LOCKED' : `Lv.${lv} / ${def.maxLv}`;
-      const btnText = isMax ? '✨ MAX' : elig.reason;
+      const stripRoleModalEmoji = (s) => String(s || '')
+        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0E\uFE0F]/gu, '')
+        .replace(/^\s+/, '');
+      const lvLabel = def.comingSoon ? 'LOCKED' : `Lv.${lv} / ${def.maxLv}`;
+      const btnText = isMax ? 'MAX' : stripRoleModalEmoji(elig.reason);
 
       return `
         <div class="${clsList.join(' ')}">
           <div class="role-card-head">
-            <span class="role-card-name">${def.icon} ${def.name}</span>
+            <span class="role-card-name">${def.name}</span>
             <span class="role-card-lv">${lvLabel}</span>
           </div>
-          <div class="role-card-desc">${def.desc}</div>
+          <div class="role-card-desc">${stripRoleModalEmoji(def.desc)}</div>
           <button type="button" class="role-upgrade-btn" data-role-upgrade="${roleId}" ${elig.ok ? '' : 'disabled'}>
             ${btnText}
           </button>
@@ -56731,7 +57280,7 @@
           return `
             <div class="role-pair-column ${colCls}">
               ${renderRoleCardHtml(genId, p)}
-              <div class="role-pair-arrow">⬇ Lv.5で上位解放</div>
+              <div class="role-pair-arrow">↓ Lv.5で上位解放</div>
               ${renderRoleCardHtml(advId, p)}
             </div>
           `;
@@ -56742,7 +57291,7 @@
       if (spWrap) {
         spWrap.innerHTML = `
           ${renderRoleCardHtml('beast', p)}
-          <div class="role-special-arrow">➔</div>
+          <div class="role-special-arrow">→</div>
           ${renderRoleCardHtml('senpai', p)}
         `;
       }
@@ -58276,7 +58825,7 @@
             const baseSpawnInterval = (typeof getRushScaledSpawnInterval === 'function')
               ? getRushScaledSpawnInterval(lastDelay)
               : lastDelay;
-            game.stageSpawnCd = isStage100PlusSpawnRule ? (baseSpawnInterval * 2.0) : baseSpawnInterval;
+            game.stageSpawnCd = isStage100PlusSpawnRule ? (baseSpawnInterval * 5.0) : baseSpawnInterval;
           }
         }
 
@@ -66944,13 +67493,15 @@
         }
         if (Array.isArray(e.wraithOrbs)) {
           for (const orb of e.wraithOrbs) {
-            ctx.fillStyle = '#f0abfc';
-            ctx.strokeStyle = '#fef08a';
-            ctx.lineWidth = 2;
+            const orad = orb.radius || 11;
+            ctx.fillStyle = '#14171c';
             ctx.beginPath();
-            ctx.arc(orb.x, orb.y, orb.radius || 11, 0, Math.PI * 2);
+            ctx.arc(orb.x, orb.y, orad, 0, Math.PI * 2);
             ctx.fill();
-            ctx.stroke();
+            ctx.fillStyle = '#f472b6';
+            ctx.beginPath();
+            ctx.arc(orb.x, orb.y, orad * 0.62, 0, Math.PI * 2);
+            ctx.fill();
           }
         }
       }
@@ -67280,23 +67831,19 @@
         ctx.restore();
       }
 
-      // ボス・中ボスの鎖＆鉄球
+      // ボス・中ボスの鎖＆鉄球（機械化デザイン）
       if (e.type === 'boss' || e.type === 'midboss') {
-        ctx.strokeStyle = rar.color;
-        ctx.lineWidth = 5;
+        ctx.strokeStyle = e.rarity >= 1 ? rar.color : '#14171c';
+        ctx.lineWidth = 5.5;
         ctx.beginPath();
         ctx.moveTo(e.x, e.y);
         ctx.lineTo(e.weaponX, e.weaponY);
         ctx.stroke();
 
-        drawGlowCircle(e.weaponX, e.weaponY, e.weaponRadius + 3, rar.color, 0.26);
-        ctx.fillStyle = '#450a0a';
-        ctx.strokeStyle = rar.color;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(e.weaponX, e.weaponY, e.weaponRadius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        if (e.rarity >= 1) {
+          drawGlowCircle(e.weaponX, e.weaponY, e.weaponRadius + 3, rar.color, 0.26);
+        }
+        drawMechanicalBossBall(ctx, e.weaponX, e.weaponY, e.weaponRadius, e.type, e.rarity || 0, rar.color);
       }
 
       // 超ボス（Ultra / Unique）の複数鎖＆巨大鉄球
@@ -67434,92 +67981,17 @@
       ctx.strokeStyle = e.rarity >= 1 ? rar.color : '#0f172a';
       ctx.lineWidth = e.rarity >= 1 ? 2.8 : 2.2;
 
-      if (e.type === 'swarm') {
-        // 鋭角トライアングル
-        ctx.beginPath();
-        ctx.moveTo(e.radius + 3, 0);
-        ctx.lineTo(-e.radius * 0.85, -e.radius * 0.85);
-        ctx.lineTo(-e.radius * 0.4, 0);
-        ctx.lineTo(-e.radius * 0.85, e.radius * 0.85);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else if (e.type === 'shell') {
-        // 六角形重装甲カメ
-        ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2;
-          const x = Math.cos(a) * e.radius, y = Math.sin(a) * e.radius;
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        if (e.armored) {
-          ctx.strokeStyle = '#e0f2fe';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(0, 0, e.radius + 3, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      } else if (e.type === 'sniper') {
-        // 砲台型ひし形
-        ctx.beginPath();
-        ctx.moveTo(e.radius + 6, 0);
-        ctx.lineTo(0, -e.radius * 0.9);
-        ctx.lineTo(-e.radius, 0);
-        ctx.lineTo(0, e.radius * 0.9);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else if (e.type === 'leech') {
-        ctx.beginPath();
-        ctx.ellipse(0, 0, e.radius * 1.15, e.radius * 0.78, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      } else if (e.type === 'spark') {
-        ctx.beginPath();
-        for (let i = 0; i < 8; i++) {
-          const a = (i / 8) * Math.PI * 2;
-          const rr = i % 2 === 0 ? e.radius * 1.18 : e.radius * 0.56;
-          if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
-          else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else if (e.type === 'cryo') {
-        ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2;
-          const rr = e.radius * (i % 2 === 0 ? 1.08 : 0.92);
-          if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
-          else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.strokeStyle = '#e0f2fe';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(0, 0, e.radius * 0.55, 0, Math.PI * 2);
-        ctx.stroke();
-      } else if (e.type === 'wraith') {
-        ctx.beginPath();
-        ctx.moveTo(e.radius * 1.35, 0);
-        ctx.lineTo(0, -e.radius * 0.95);
-        ctx.lineTo(-e.radius * 0.65, 0);
-        ctx.lineTo(0, e.radius * 0.95);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(0, 0, e.radius * 0.44, 0, Math.PI * 2);
-        ctx.stroke();
+      if (MECH_ENEMY_TYPES_SET.has(e.type)) {
+        drawMechanicalEnemyBody(ctx, e.type, e.radius, {
+          hitFlash: e.hitFlash > 0,
+          rarityId: e.rarity || 0,
+          rarityCol: rar.color,
+          coreColor: e.color,
+          armored: !!e.armored,
+          mini: false
+        });
       } else {
-        // ボス・中ボス八角形コア
+        // 超ボス（Ultra / Unique / Impossible）八角形コア
         ctx.beginPath();
         for (let i = 0; i < 8; i++) {
           const a = (i / 8) * Math.PI * 2;
@@ -73872,6 +74344,23 @@
       game.pendingStageBossQueue = [];
       game._stageBossDeferredSpawned = false;
       if (typeof resetRushStageState === 'function') resetRushStageState();
+      if (typeof cancelSecretMagic10sCast === 'function') {
+        cancelSecretMagic10sCast(false);
+      }
+      if (typeof secretMagicState !== 'undefined' && secretMagicState && secretMagicState.active) {
+        if (typeof endPlayerSecretMagic === 'function') {
+          endPlayerSecretMagic(game.player, false);
+        } else {
+          secretMagicState.active = false;
+          secretMagicState.mode = null;
+          secretMagicState.remainSec = 0;
+          secretMagicState.godModeRemain = 0;
+        }
+        if (typeof isCoopActive === 'function' && isCoopActive() && typeof buildMyCoopStatePacket === 'function') {
+          const immState = buildMyCoopStatePacket();
+          if (immState) sendCoopPacket(immState);
+        }
+      }
       if (typeof magicSlotState !== 'undefined' && magicSlotState) { magicSlotState.fullHealUsedThisStage = 0; magicSlotState.meteorUsedThisStage = 0; magicSlotState.wormUsedThisStage = 0; magicSlotState.timeStopUsedThisStage = 0; if (typeof cancelActiveSpellCharge === 'function') cancelActiveSpellCharge(); }
       resetMysteryBossStateCompletely({ restoreEquip: true, silent: true });
       const goModalOnLab = document.getElementById('gameover-modal') || document.getElementById('gameover-screen');
@@ -81411,8 +81900,28 @@
 
     // ==================== 新魔法6種 ＆ 大技後スポーン停止モジュール ====================
     const EXT_MAGIC_SPELL_IDS = new Set([
-      'time_stop', 'landmine', 'undying_guard', 'revive_dead', 'return_lab', 'freeze'
+      'time_stop', 'landmine', 'undying_guard', 'revive_dead', 'return_lab', 'freeze',
+      'quick_buff', 'haste_buff'
     ]);
+    const REVIVE_DEAD_MAX_SUMMONS = 5;
+    const REVIVE_DEAD_SPAWN_INTERVAL_SEC = 1.0;
+    const REVIVE_DEAD_UNIT_LIFETIME_SEC = 30.0;
+    const QUICK_BUFF_DURATION_SEC = 10.0;
+    const QUICK_BUFF_SPEED_MULT = 1.40;
+    const HASTE_BUFF_DURATION_SEC = 10.0;
+    const HASTE_BUFF_ATK_MULT = 1.20;
+
+    function getQuickSpellSpeedBuffMult(p = game.player) {
+      if (!p || p.isDowned || p.hp <= 0) return 1.0;
+      const em = (game && game.extMagic) ? game.extMagic : null;
+      return (em && em.quickBuffTimer > 0) ? QUICK_BUFF_SPEED_MULT : 1.0;
+    }
+
+    function getHasteSpellAtkBuffMult(p = game.player) {
+      if (!p || p.isDowned || p.hp <= 0) return 1.0;
+      const em = (game && game.extMagic) ? game.extMagic : null;
+      return (em && em.hasteBuffTimer > 0) ? HASTE_BUFF_ATK_MULT : 1.0;
+    }
     const TIME_STOP_MAX_USES_PER_STAGE = 2;
 
     function getTimeStopRemainingUsesThisStage() {
@@ -81459,7 +81968,11 @@
           landmines: [],
           reviveRecordTimer: 0,
           reviveRecorded: [],
+          revivePendingQueue: [],
+          reviveSpawnTickTimer: 0,
           zombies: [],
+          quickBuffTimer: 0,
+          hasteBuffTimer: 0,
           vfxList: [],
           bigSkillSpawnPauseTimer: 0
         };
@@ -81566,7 +82079,10 @@
           }
           actor.mp = Math.max(0, (actor.mp || 0) - mpNeed);
         }
-        setExtSpellCooldown(spell.id, spell.cd || 10.0);
+        // 死者蘇生（10秒記録終了後にCD180s開始）、クイック・ヘイスト（10秒効果終了後にCD20s開始）はここではCDを開始しない
+        if (spell.id !== 'revive_dead' && spell.id !== 'quick_buff' && spell.id !== 'haste_buff') {
+          setExtSpellCooldown(spell.id, spell.cd || 10.0);
+        }
       }
 
       const cx = (remotePayload && Number.isFinite(remotePayload.x)) ? remotePayload.x : actor.x;
@@ -81648,16 +82164,47 @@
         return true;
       }
 
-      // 4) 死者蘇生（10秒間記録ウィンドウ開始）
+      // 4) 死者蘇生（10秒間記録ウィンドウ開始・記録中は連続使用不可・終了後にCD180s開始）
       if (spell.id === 'revive_dead') {
+        if (!fromRemote && em.reviveRecordTimer > 0) return false;
         em.reviveRecordTimer = 10.0;
         em.reviveRecorded = [];
         if (typeof addFloatText === 'function') {
-          addFloatText(cx, cy - 42, '死者蘇生 記録開始 (10.0s)', '#84cc16', 16);
+          addFloatText(cx, cy - 42, '死者蘇生 記録開始 (10.0s / 最大5体)', '#84cc16', 16);
         }
         if (typeof SFX !== 'undefined' && SFX.warnCharge) SFX.warnCharge();
         if (!fromRemote && typeof isCoopActive === 'function' && isCoopActive() && typeof sendCoopPacket === 'function') {
           sendCoopPacket({ type: 'ext_spell_sync', spellId: 'revive_dead', x: Math.round(cx), y: Math.round(cy) });
+        }
+        return true;
+      }
+
+      // 7) クイック（10秒間 移動速度+40%・効果終了後にCD20s開始）
+      if (spell.id === 'quick_buff') {
+        if (!fromRemote) {
+          em.quickBuffTimer = QUICK_BUFF_DURATION_SEC;
+        }
+        if (typeof addFloatText === 'function') {
+          addFloatText(cx, cy - 42, 'クイック 発動 (10.0s 移動速度+40%)', '#38bdf8', 15);
+        }
+        if (typeof SFX !== 'undefined' && SFX.levelUp) SFX.levelUp();
+        if (!fromRemote && typeof isCoopActive === 'function' && isCoopActive() && typeof sendCoopPacket === 'function') {
+          sendCoopPacket({ type: 'ext_spell_sync', spellId: 'quick_buff', x: Math.round(cx), y: Math.round(cy) });
+        }
+        return true;
+      }
+
+      // 8) ヘイスト（10秒間 攻撃力+20%・効果終了後にCD20s開始）
+      if (spell.id === 'haste_buff') {
+        if (!fromRemote) {
+          em.hasteBuffTimer = HASTE_BUFF_DURATION_SEC;
+        }
+        if (typeof addFloatText === 'function') {
+          addFloatText(cx, cy - 42, 'ヘイスト 発動 (10.0s 攻撃力+20%)', '#f59e0b', 15);
+        }
+        if (typeof SFX !== 'undefined' && SFX.levelUp) SFX.levelUp();
+        if (!fromRemote && typeof isCoopActive === 'function' && isCoopActive() && typeof sendCoopPacket === 'function') {
+          sendCoopPacket({ type: 'ext_spell_sync', spellId: 'haste_buff', x: Math.round(cx), y: Math.round(cy) });
         }
         return true;
       }
@@ -81727,7 +82274,7 @@
       if (!enemy) return;
       const em = ensureExtMagicRuntimeState();
       if (em.reviveRecordTimer <= 0) return;
-      if (em.reviveRecorded.length >= 10) return;
+      if (em.reviveRecorded.length >= REVIVE_DEAD_MAX_SUMMONS) return;
 
       // ユニーク等級以上のボスは召喚不可
       const et = String(enemy.type || '').toLowerCase();
@@ -81757,48 +82304,60 @@
       });
     }
 
+    function spawnOneReviveZombieFromRecord(rec, p, em) {
+      if (!rec || !p || !em) return;
+      while (em.zombies.length >= REVIVE_DEAD_MAX_SUMMONS) {
+        em.zombies.shift();
+      }
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 54 + Math.random() * 48;
+      em.zombies.push({
+        uid: `revz_${Date.now()}_${Math.floor(Math.random() * 99999)}`,
+        type: rec.type,
+        name: rec.name,
+        rarity: rec.rarity,
+        rar: rec.rar,
+        color: rec.color,
+        isMutant: rec.isMutant,
+        armored: rec.armored,
+        isBoss: rec.isBoss,
+        isEnhancedUltra: rec.isEnhancedUltra,
+        x: p.x + Math.cos(ang) * dist,
+        y: p.y + Math.sin(ang) * dist,
+        vx: 0,
+        vy: 0,
+        angle: 0,
+        radius: rec.radius,
+        hp: rec.maxHp,
+        maxHp: rec.maxHp,
+        atk: rec.atk,
+        speed: rec.speed,
+        atkCd: 0.50,
+        hitCd: 0.20,
+        hitFlash: 0,
+        hurtCd: 0,
+        life: REVIVE_DEAD_UNIT_LIFETIME_SEC,
+        maxLife: REVIVE_DEAD_UNIT_LIFETIME_SEC,
+        isRevivedAlly: true
+      });
+      if (typeof SFX !== 'undefined' && SFX.hit) SFX.hit();
+    }
+
     function spawnRecordedReviveZombies(p) {
       const em = ensureExtMagicRuntimeState();
-      if (!em.reviveRecorded.length || !p) return;
-      for (const rec of em.reviveRecorded) {
-        if (em.zombies.length >= 10) {
-          em.zombies.shift();
-        }
-        const ang = Math.random() * Math.PI * 2;
-        const dist = 54 + Math.random() * 48;
-        em.zombies.push({
-          uid: `revz_${Date.now()}_${Math.floor(Math.random() * 99999)}`,
-          type: rec.type,
-          name: rec.name,
-          rarity: rec.rarity,
-          rar: rec.rar,
-          color: rec.color,
-          isMutant: rec.isMutant,
-          armored: rec.armored,
-          isBoss: rec.isBoss,
-          isEnhancedUltra: rec.isEnhancedUltra,
-          x: p.x + Math.cos(ang) * dist,
-          y: p.y + Math.sin(ang) * dist,
-          vx: 0,
-          vy: 0,
-          angle: 0,
-          radius: rec.radius,
-          hp: rec.maxHp,
-          maxHp: rec.maxHp,
-          atk: rec.atk,
-          speed: rec.speed,
-          atkCd: 0.50,
-          hitCd: 0.20,
-          hitFlash: 0,
-          hurtCd: 0,
-          life: 45.0,
-          isRevivedAlly: true
-        });
-      }
-      const cnt = em.reviveRecorded.length;
+      if (!Array.isArray(em.revivePendingQueue)) em.revivePendingQueue = [];
+      const toQueue = em.reviveRecorded.slice(0, REVIVE_DEAD_MAX_SUMMONS);
       em.reviveRecorded = [];
+      if (!toQueue.length || !p) return;
+      for (const rec of toQueue) {
+        em.revivePendingQueue.push(rec);
+      }
+      // 1体目を即時出現させ、残りを1.0秒ごとに1体ずつ順次出現させる
+      const first = em.revivePendingQueue.shift();
+      if (first) spawnOneReviveZombieFromRecord(first, p, em);
+      em.reviveSpawnTickTimer = REVIVE_DEAD_SPAWN_INTERVAL_SEC;
       if (typeof addFloatText === 'function') {
-        addFloatText(p.x, p.y - 46, `死者蘇生 完了 (${cnt}体を味方召喚)`, '#a3e635', 16);
+        addFloatText(p.x, p.y - 46, `死者蘇生 順次召喚開始 (${toQueue.length}体 / 1秒毎)`, '#a3e635', 16);
       }
       if (typeof SFX !== 'undefined' && SFX.levelUp) SFX.levelUp();
     }
@@ -81891,11 +82450,36 @@
         }
       }
 
-      // 死者蘇生：10秒記録ウィンドウ終了でゾンビ再召喚
+      // クイック・ヘイスト効果タイマー管理（10秒終了後にCD20秒を開始）
+      if (em.quickBuffTimer > 0) {
+        em.quickBuffTimer = Math.max(0, em.quickBuffTimer - safeDt);
+        if (em.quickBuffTimer <= 0) {
+          setExtSpellCooldown('quick_buff', 20.0);
+        }
+      }
+      if (em.hasteBuffTimer > 0) {
+        em.hasteBuffTimer = Math.max(0, em.hasteBuffTimer - safeDt);
+        if (em.hasteBuffTimer <= 0) {
+          setExtSpellCooldown('haste_buff', 20.0);
+        }
+      }
+
+      // 死者蘇生：10秒記録ウィンドウ終了でCD180秒開始＆1秒毎の順次召喚へ移行
       if (em.reviveRecordTimer > 0) {
         em.reviveRecordTimer = Math.max(0, em.reviveRecordTimer - safeDt);
         if (em.reviveRecordTimer <= 0) {
+          setExtSpellCooldown('revive_dead', 180.0);
           spawnRecordedReviveZombies(p);
+        }
+      }
+
+      // 死者蘇生：1.0秒ごとに1体ずつ順次出現
+      if (Array.isArray(em.revivePendingQueue) && em.revivePendingQueue.length > 0 && p && !p.isDowned && p.hp > 0) {
+        em.reviveSpawnTickTimer = (Number(em.reviveSpawnTickTimer) || 0) - safeDt;
+        if (em.reviveSpawnTickTimer <= 0) {
+          const nextRec = em.revivePendingQueue.shift();
+          if (nextRec) spawnOneReviveZombieFromRecord(nextRec, p, em);
+          em.reviveSpawnTickTimer = REVIVE_DEAD_SPAWN_INTERVAL_SEC;
         }
       }
 
@@ -82027,11 +82611,359 @@
       }
     }
 
+    // ==================== 第17弾：範囲系魔法の常時プレビュー ＆ 秘伝以外の全魔法・統一円形タイマー描画 ====================
+    function getMagicRangePreviewSpec(spell, p, chargeSec = 0) {
+      if (!spell || !p) return null;
+      const id = spell.id;
+      const mod = (typeof computeSpellChargeModifiers === 'function')
+        ? computeSpellChargeModifiers(chargeSec)
+        : { rangeMult: 1.0 + 0.30 * Math.min(1, (Number(chargeSec) || 0) / 5.0), fullHealRangeRatio: Math.min(1, (Number(chargeSec) || 0) * 0.20) };
+
+      if (id === 'haste_field') {
+        const baseR = (typeof HASTE_FIELD_BASE_RADIUS === 'number') ? HASTE_FIELD_BASE_RADIUS : 260;
+        return { curR: Math.round(baseR * mod.rangeMult), maxR: Math.round(baseR * 1.30), fill: 'rgba(56, 189, 248, 0.11)', stroke: '#38bdf8', darkStroke: '#0369a1', label: 'ヘイストフィールド範囲' };
+      }
+      if (id === 'protect_field') {
+        const baseR = (typeof BARRIER_FIELD_BASE_RADIUS === 'number') ? BARRIER_FIELD_BASE_RADIUS : 260;
+        return { curR: Math.round(baseR * mod.rangeMult), maxR: Math.round(baseR * 1.30), fill: 'rgba(96, 165, 250, 0.12)', stroke: '#60a5fa', darkStroke: '#1d4ed8', label: 'バリア範囲' };
+      }
+      if (id === 'absolute_zero') {
+        const baseR = (typeof ABSOLUTE_ZERO_RADIUS === 'number') ? ABSOLUTE_ZERO_RADIUS : 720;
+        return { curR: Math.round(baseR * mod.rangeMult), maxR: Math.round(baseR * 1.30), fill: 'rgba(186, 230, 253, 0.09)', stroke: '#7dd3fc', darkStroke: '#0284c7', label: 'アブソリュートゼロ範囲' };
+      }
+      if (id === 'freeze') {
+        const baseR = Math.round(((typeof ABSOLUTE_ZERO_RADIUS === 'number') ? ABSOLUTE_ZERO_RADIUS : 720) / 3);
+        return { curR: Math.round(baseR * mod.rangeMult), maxR: Math.round(baseR * 1.30), fill: 'rgba(125, 211, 252, 0.12)', stroke: '#38bdf8', darkStroke: '#0284c7', label: 'フリーズ範囲' };
+      }
+      if (id === 'landmine') {
+        return { curR: 225, maxR: 225, fill: 'rgba(251, 146, 60, 0.11)', stroke: '#fb923c', darkStroke: '#c2410c', label: 'ランドマイン爆発範囲' };
+      }
+      if (id === 'curse_field') {
+        const maxR = (typeof getMythicMagnetEquivalentRadius === 'function') ? getMythicMagnetEquivalentRadius() : 320;
+        return { curR: maxR, maxR, fill: 'rgba(147, 51, 234, 0.09)', stroke: '#c084fc', darkStroke: '#6b21a8', label: 'カースフィールド範囲', skipWhileCharging: true };
+      }
+      if (id === 'full_heal') {
+        const maxR = (typeof getUniqueMagnetEquivalentRadius === 'function') ? getUniqueMagnetEquivalentRadius() : 360;
+        return { curR: maxR, maxR, fill: 'rgba(74, 222, 128, 0.09)', stroke: '#4ade80', darkStroke: '#15803d', label: 'フルヒール味方回復範囲', skipWhileCharging: true };
+      }
+      return null;
+    }
+
+    function drawSelectedMagicRangePreview(targetCtx, p, t) {
+      if (!targetCtx || !p || game.phase !== 'playing' || p.isDowned || p.hp <= 0) return;
+      if (typeof isPlayerMagicClass === 'function' && !isPlayerMagicClass(p)) return;
+      const spell = (typeof getCurrentSelectedMagicSpell === 'function') ? getCurrentSelectedMagicSpell(p) : null;
+      if (!spell || spell.isSecretMagic) return;
+
+      const sc = (typeof magicSlotState !== 'undefined' && magicSlotState) ? magicSlotState.spellCharge : null;
+      const isChargingThis = !!(sc && sc.active && sc.spellId === spell.id);
+
+      // CD中・発動中・効果時間中・回数上限・ロック中・他魔法の自動詠唱中は範囲プレビューを非表示
+      if (!isChargingThis) {
+        if (typeof isMagicTierAllowedForPlayer === 'function' && !isMagicTierAllowedForPlayer(spell.tier, p)) return;
+        const emCheck = (game && game.extMagic) ? game.extMagic : null;
+        if (emCheck && emCheck.cast && emCheck.cast.active) return;
+        const cdInfo = (typeof getMagicSpellCooldownInfo === 'function') ? getMagicSpellCooldownInfo(spell, p) : null;
+        if (cdInfo && (
+          cdInfo.blocked ||
+          cdInfo.state === 'cooldown' ||
+          cdInfo.state === 'active' ||
+          cdInfo.state === 'exhausted' ||
+          cdInfo.state === 'role_locked'
+        )) {
+          return;
+        }
+        // ヘイストフィールド・カースフィールド等のフィールド展開中も非表示
+        if (spell.id === 'haste_field' && typeof witchCombat !== 'undefined' && witchCombat && Array.isArray(witchCombat.hasteFields) && witchCombat.hasteFields.length > 0) {
+          return;
+        }
+        if (spell.id === 'curse_field' && typeof ensureNecroRuntimeState === 'function') {
+          const nsCheck = ensureNecroRuntimeState();
+          if (nsCheck && Array.isArray(nsCheck.curseFields) && nsCheck.curseFields.length > 0) return;
+        }
+      }
+
+      const spec = getMagicRangePreviewSpec(spell, p, isChargingThis ? sc.elapsed : 0);
+      if (!spec) return;
+      if (isChargingThis && spec.skipWhileCharging) return;
+
+      const isCleanLab = (typeof isCleanLabThemeActive === 'function') && isCleanLabThemeActive();
+      targetCtx.save();
+      targetCtx.translate(p.x, p.y);
+
+      // 半透明の塗り
+      targetCtx.fillStyle = spec.fill;
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, spec.curR, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      // チャージで拡張する魔法は最大到達範囲を薄い破線で補助表示
+      if (isChargingThis && spec.maxR > spec.curR + 4) {
+        targetCtx.strokeStyle = isCleanLab ? spec.darkStroke : spec.stroke;
+        targetCtx.globalAlpha = isCleanLab ? 0.38 : 0.28;
+        targetCtx.lineWidth = 1.6;
+        targetCtx.setLineDash([10, 10]);
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, spec.maxR, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+      }
+
+      // 現在の正確な効果範囲リング（3テーマ視認対応）
+      targetCtx.globalAlpha = isCleanLab ? 0.85 : 0.72;
+      if (isCleanLab) {
+        targetCtx.strokeStyle = spec.darkStroke;
+        targetCtx.lineWidth = isChargingThis ? 3.4 : 2.4;
+        targetCtx.setLineDash([14, 9]);
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, spec.curR, 0, Math.PI * 2);
+        targetCtx.stroke();
+      }
+      targetCtx.strokeStyle = spec.stroke;
+      targetCtx.lineWidth = isChargingThis ? 2.8 : 1.9;
+      targetCtx.setLineDash([14, 9]);
+      targetCtx.lineDashOffset = -t * 28;
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, spec.curR, 0, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.setLineDash([]);
+      targetCtx.restore();
+    }
+
+    function drawUnifiedPlayerMagicCircularTimers(targetCtx, p, em, t) {
+      if (!targetCtx || !p || game.phase !== 'playing' || p.isDowned || p.hp <= 0) return;
+      const baseR = (Number(p.radius) || 22);
+      const isCleanLab = (typeof isCleanLabThemeActive === 'function') && isCleanLabThemeActive();
+
+      // 1) 長押しチャージ・詠唱中の円形進行リング（秘伝は完全除外）
+      const sc = (typeof magicSlotState !== 'undefined' && magicSlotState) ? magicSlotState.spellCharge : null;
+      let castRingDrawn = false;
+      if (sc && sc.active && sc.spellId) {
+        const spDef = (typeof getExtSpellDefById === 'function') ? getExtSpellDefById(sc.spellId) : null;
+        if (!spDef || (!spDef.isSecretMagic && spDef.tier !== 4)) {
+          const SUMMON_STEP_SPECS = {
+            summon_skeleton_knight: { baseCount: 3, maxCount: 7, stepSec: 2.0 },
+            summon_wisp:            { baseCount: 1, maxCount: 4, stepSec: 3.0 },
+            summon_golem:           { baseCount: 1, maxCount: 3, stepSec: 3.0 }
+          };
+          const SUMMON_LAP_COLORS = ['#38bdf8', '#34d399', '#fbbf24', '#c084fc', '#fb7185'];
+          const summonStepSpec = SUMMON_STEP_SPECS[sc.spellId] || null;
+          const spName = (spDef && spDef.name) ? spDef.name : sc.spellId;
+
+          if (summonStepSpec) {
+            // 召喚系魔法：1体増えるごとに1周（0%→100%）＆ 1周ごとに色サイクル
+            const timeScale = (typeof getNecroSummonTimeScale === 'function') ? Math.max(0.05, getNecroSummonTimeScale(p)) : 1.0;
+            const effSec = Math.max(0, (Number(sc.elapsed) || 0) / timeScale);
+            const maxExtra = Math.max(0, summonStepSpec.maxCount - summonStepSpec.baseCount);
+
+            let lapIdx = 0;
+            let lapFrac = 0;
+            let curCount = summonStepSpec.baseCount;
+            let isMaxed = false;
+
+            if (effSec < 1.0) {
+              // 0〜1.0s：基本召喚分（1周目）
+              lapIdx = 0;
+              lapFrac = Math.max(0, Math.min(1, effSec / 1.0));
+              curCount = summonStepSpec.baseCount;
+            } else {
+              const afterFirst = effSec - 1.0;
+              const completedExtra = Math.floor(afterFirst / summonStepSpec.stepSec + 1e-6);
+              if (completedExtra >= maxExtra) {
+                lapIdx = maxExtra;
+                lapFrac = 1.0;
+                curCount = summonStepSpec.maxCount;
+                isMaxed = true;
+              } else {
+                lapIdx = completedExtra + 1;
+                lapFrac = Math.max(0, Math.min(1, (afterFirst - completedExtra * summonStepSpec.stepSec) / summonStepSpec.stepSec));
+                curCount = summonStepSpec.baseCount + completedExtra;
+              }
+            }
+
+            const curCol = SUMMON_LAP_COLORS[lapIdx % SUMMON_LAP_COLORS.length];
+            const prevCol = lapIdx > 0 ? SUMMON_LAP_COLORS[(lapIdx - 1) % SUMMON_LAP_COLORS.length] : null;
+            const rRing = baseR + 38;
+
+            targetCtx.save();
+            targetCtx.translate(p.x, p.y);
+            targetCtx.fillStyle = isCleanLab ? 'rgba(15, 23, 42, 0.08)' : 'rgba(56, 189, 248, 0.08)';
+            targetCtx.beginPath();
+            targetCtx.arc(0, 0, rRing, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            targetCtx.save();
+            targetCtx.rotate(-t * 1.9);
+            targetCtx.strokeStyle = isCleanLab ? 'rgba(15, 23, 42, 0.45)' : 'rgba(226, 232, 240, 0.35)';
+            targetCtx.lineWidth = 2.4;
+            targetCtx.setLineDash([8, 7]);
+            targetCtx.beginPath();
+            targetCtx.arc(0, 0, rRing, 0, Math.PI * 2);
+            targetCtx.stroke();
+            targetCtx.setLineDash([]);
+            targetCtx.restore();
+
+            // 既に溜まった周（1つ前の色）をフルリングで下敷き描画
+            if (prevCol) {
+              targetCtx.strokeStyle = prevCol;
+              targetCtx.globalAlpha = 0.42;
+              targetCtx.lineWidth = 5.2;
+              targetCtx.beginPath();
+              targetCtx.arc(0, 0, rRing + 5, 0, Math.PI * 2);
+              targetCtx.stroke();
+              targetCtx.globalAlpha = 1.0;
+            }
+
+            // 現在進行中の周を新色で重ね描画
+            targetCtx.strokeStyle = curCol;
+            targetCtx.lineWidth = 5.2;
+            targetCtx.lineCap = 'round';
+            targetCtx.beginPath();
+            targetCtx.arc(0, 0, rRing + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * lapFrac);
+            targetCtx.stroke();
+            targetCtx.restore();
+
+            if (typeof drawStageGimmickLabelText === 'function') {
+              const lbl = isMaxed
+                ? `${spName} 最大 ${curCount}体`
+                : `${spName} ${curCount}体 (+1体まで ${Math.round(lapFrac * 100)}%)`;
+              drawStageGimmickLabelText(targetCtx, lbl, p.x, p.y - rRing - 16, curCol, 12);
+            }
+            castRingDrawn = true;
+          } else {
+            const FIXED_HOLD_SECS = { return_lab: 10.0, time_stop: 3.0, revive_dead: 5.0, quick_buff: 2.0, haste_buff: 2.0 };
+            let reqSec = FIXED_HOLD_SECS[sc.spellId] || 0;
+            if (!reqSec) {
+              if (sc.spellId === 'undead_legion' && typeof getNecroLegionRequiredHoldSec === 'function') reqSec = getNecroLegionRequiredHoldSec(p);
+              else if (sc.spellId === 'summon_self_destruct' && typeof getNecroSelfDestructRequiredHoldSec === 'function') reqSec = getNecroSelfDestructRequiredHoldSec(p);
+              else if (sc.spellId === 'curse_field' && typeof getCurseFieldRequiredHoldSec === 'function') reqSec = getCurseFieldRequiredHoldSec(p);
+              else reqSec = (typeof getPlayerMagicChargeMaxSec === 'function') ? getPlayerMagicChargeMaxSec(p) : ((typeof MAGIC_CHARGE_MAX_SEC === 'number') ? MAGIC_CHARGE_MAX_SEC : 5.0);
+            }
+            const frac = Math.max(0, Math.min(1, (Number(sc.elapsed) || 0) / Math.max(0.05, reqSec)));
+            const rem = Math.max(0, reqSec - (Number(sc.elapsed) || 0));
+            const isSmallCircle = (sc.spellId === 'quick_buff' || sc.spellId === 'haste_buff');
+            const rRing = baseR + (isSmallCircle ? 24 : 38);
+            const mainCol = (spDef && spDef.color) ? spDef.color : '#38bdf8';
+
+            targetCtx.save();
+            targetCtx.translate(p.x, p.y);
+            targetCtx.fillStyle = isCleanLab ? 'rgba(15, 23, 42, 0.08)' : 'rgba(56, 189, 248, 0.09)';
+            targetCtx.beginPath();
+            targetCtx.arc(0, 0, rRing, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            targetCtx.save();
+            targetCtx.rotate(-t * 1.9);
+            targetCtx.strokeStyle = isCleanLab ? 'rgba(15, 23, 42, 0.45)' : 'rgba(226, 232, 240, 0.35)';
+            targetCtx.lineWidth = 2.4;
+            targetCtx.setLineDash([8, 7]);
+            targetCtx.beginPath();
+            targetCtx.arc(0, 0, rRing, 0, Math.PI * 2);
+            targetCtx.stroke();
+            targetCtx.setLineDash([]);
+            targetCtx.restore();
+
+            targetCtx.strokeStyle = mainCol;
+            targetCtx.lineWidth = 4.8;
+            targetCtx.lineCap = 'round';
+            targetCtx.beginPath();
+            targetCtx.arc(0, 0, rRing + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+            targetCtx.stroke();
+            targetCtx.restore();
+
+            if (typeof drawStageGimmickLabelText === 'function') {
+              const txt = Object.prototype.hasOwnProperty.call(FIXED_HOLD_SECS, sc.spellId) || (spDef && spDef.requiresFullHoldCharge)
+                ? `${spName} 詠唱 ${rem.toFixed(1)}s`
+                : `${spName} チャージ ${(Number(sc.elapsed) || 0).toFixed(1)}s`;
+              drawStageGimmickLabelText(targetCtx, txt, p.x, p.y - rRing - 16, mainCol, 12);
+            }
+            castRingDrawn = true;
+          }
+        }
+      }
+
+      // 自動詠唱型（ランドマイン1.0s・不死の守り1.0s等）の円形進行リング
+      if (!castRingDrawn && em && em.cast && em.cast.active) {
+        const frac = Math.max(0, Math.min(1, (Number(em.cast.elapsed) || 0) / Math.max(0.05, Number(em.cast.required) || 1.0)));
+        const rem = Math.max(0, (Number(em.cast.required) || 1.0) - (Number(em.cast.elapsed) || 0));
+        const rRing = baseR + 30;
+        const mainCol = em.cast.color || '#38bdf8';
+
+        targetCtx.save();
+        targetCtx.translate(p.x, p.y);
+        targetCtx.strokeStyle = isCleanLab ? 'rgba(15, 23, 42, 0.35)' : 'rgba(226, 232, 240, 0.28)';
+        targetCtx.lineWidth = 3.0;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, rRing, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        targetCtx.strokeStyle = mainCol;
+        targetCtx.lineWidth = 4.6;
+        targetCtx.lineCap = 'round';
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, rRing, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+        targetCtx.stroke();
+        targetCtx.restore();
+
+        if (typeof drawStageGimmickLabelText === 'function') {
+          drawStageGimmickLabelText(targetCtx, `${em.cast.spellName} 詠唱 ${rem.toFixed(1)}s`, p.x, p.y - rRing - 14, mainCol, 12);
+        }
+      }
+
+      // 2) 効果時間中のアクティブ円形タイマー（秘伝は除外）
+      const activeRings = [];
+      if (em && em.quickBuffTimer > 0) {
+        activeRings.push({ frac: em.quickBuffTimer / 10.0, col: '#38bdf8', label: `クイック ${em.quickBuffTimer.toFixed(1)}s` });
+      }
+      if (em && em.hasteBuffTimer > 0) {
+        activeRings.push({ frac: em.hasteBuffTimer / 10.0, col: '#f59e0b', label: `ヘイスト ${em.hasteBuffTimer.toFixed(1)}s` });
+      }
+      if (p._undyingGuardTimer > 0) {
+        activeRings.push({ frac: p._undyingGuardTimer / 10.0, col: '#34d399', label: `不死の守り ${p._undyingGuardTimer.toFixed(1)}s` });
+      }
+      if (em && em.timeStopTimer > 0) {
+        activeRings.push({ frac: em.timeStopTimer / 15.0, col: '#cbd5e1', label: `タイムストップ ${em.timeStopTimer.toFixed(1)}s` });
+      }
+      if ((Number(p._fullHealSpeedBuffTimer) || 0) > 0) {
+        const fhMax = (typeof FULL_HEAL_SPEED_BUFF_SEC === 'number') ? FULL_HEAL_SPEED_BUFF_SEC : 10.0;
+        activeRings.push({ frac: p._fullHealSpeedBuffTimer / fhMax, col: '#4ade80', label: `加速 ${p._fullHealSpeedBuffTimer.toFixed(1)}s` });
+      }
+      if (typeof magicSlotState !== 'undefined' && magicSlotState && magicSlotState.absZero && magicSlotState.absZero.phase === 'freezing' && magicSlotState.absZero.freezeLeft > 0) {
+        const azMax = (typeof ABSOLUTE_ZERO_FREEZE_SEC === 'number') ? ABSOLUTE_ZERO_FREEZE_SEC : 6.0;
+        activeRings.push({ frac: magicSlotState.absZero.freezeLeft / azMax, col: '#7dd3fc', label: `凍結 ${magicSlotState.absZero.freezeLeft.toFixed(1)}s` });
+      }
+
+      for (let i = 0; i < activeRings.length; i++) {
+        const ar = activeRings[i];
+        const ringR = baseR + 18 + i * 7;
+        const clamped = Math.max(0, Math.min(1, ar.frac));
+        targetCtx.save();
+        targetCtx.translate(p.x, p.y);
+        targetCtx.strokeStyle = isCleanLab ? 'rgba(15, 23, 42, 0.25)' : 'rgba(148, 163, 184, 0.20)';
+        targetCtx.lineWidth = 3.2;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, ringR, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        targetCtx.strokeStyle = ar.col;
+        targetCtx.lineWidth = 3.8;
+        targetCtx.lineCap = 'round';
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, ringR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamped);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+    }
+
     function drawExtMagicEffects(targetCtx) {
       if (!targetCtx) return;
       const em = ensureExtMagicRuntimeState();
       const p = game.player;
       const t = (game && game.elapsed) || 0;
+
+      // 選択中・チャージ中の範囲系魔法プレビューリング＆秘伝以外の全魔法・統一円形タイマー
+      drawSelectedMagicRangePreview(targetCtx, p, t);
+      drawUnifiedPlayerMagicCircularTimers(targetCtx, p, em, t);
 
       // ランドマイン（半透明爆弾）
       for (const m of em.landmines) {
@@ -82098,48 +83030,7 @@
         targetCtx.restore();
       }
 
-      // リターン（10秒）・タイムストップ（3秒）左クリック長押し詠唱中の足元魔法陣＆進行リング
-      if (p && typeof magicSlotState !== 'undefined' && magicSlotState && magicSlotState.spellCharge && magicSlotState.spellCharge.active) {
-        const sc = magicSlotState.spellCharge;
-        if (sc.spellId === 'return_lab' || sc.spellId === 'time_stop') {
-          const reqSec = sc.spellId === 'return_lab' ? 10.0 : 3.0;
-          const frac = Math.max(0, Math.min(1, (Number(sc.elapsed) || 0) / reqSec));
-          const rem = Math.max(0, reqSec - (Number(sc.elapsed) || 0));
-          const mainCol = sc.spellId === 'return_lab' ? '#6ee7b7' : '#cbd5e1';
-          const subCol = sc.spellId === 'return_lab' ? '#047857' : '#475569';
-          const lblName = sc.spellId === 'return_lab' ? 'リターン詠唱' : 'タイムストップ詠唱';
-          const rRing = (p.radius || 22) + 46;
-
-          targetCtx.save();
-          targetCtx.translate(p.x, p.y);
-          targetCtx.fillStyle = sc.spellId === 'return_lab' ? 'rgba(52, 211, 153, 0.14)' : 'rgba(148, 163, 184, 0.16)';
-          targetCtx.beginPath();
-          targetCtx.arc(0, 0, rRing, 0, Math.PI * 2);
-          targetCtx.fill();
-
-          targetCtx.save();
-          targetCtx.rotate(-t * 1.8);
-          targetCtx.strokeStyle = subCol;
-          targetCtx.lineWidth = 3.0;
-          targetCtx.setLineDash([10, 8]);
-          targetCtx.beginPath();
-          targetCtx.arc(0, 0, rRing, 0, Math.PI * 2);
-          targetCtx.stroke();
-          targetCtx.setLineDash([]);
-          targetCtx.restore();
-
-          targetCtx.strokeStyle = mainCol;
-          targetCtx.lineWidth = 5.0;
-          targetCtx.beginPath();
-          targetCtx.arc(0, 0, rRing + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
-          targetCtx.stroke();
-          targetCtx.restore();
-
-          if (typeof drawStageGimmickLabelText === 'function') {
-            drawStageGimmickLabelText(targetCtx, `${lblName} ${rem.toFixed(1)}s`, p.x, p.y - rRing - 16, mainCol, 13);
-          }
-        }
-      }
+      // （長押し・詠唱の円形進行リングは drawUnifiedPlayerMagicCircularTimers へ統一済み）
 
       // 死者蘇生・味方召喚ユニット（少し緑がかった色調＋足元オーラリング＋緑HPバー＆「味方」ラベル）
       for (const z of em.zombies) {
@@ -82212,7 +83103,9 @@
         targetCtx.restore();
 
         if (typeof drawStageGimmickLabelText === 'function') {
-          drawStageGimmickLabelText(targetCtx, '味方', z.x, by - 9, '#6ee7b7', 11);
+          const lifeRemSec = Math.max(0, Math.ceil(Number(z.life) || 0));
+          const blinkWarn = (Number(z.life) || 0) <= 5.0 && Math.sin(t * 20) > 0;
+          drawStageGimmickLabelText(targetCtx, `味方 ${lifeRemSec}s`, z.x, by - 9, blinkWarn ? '#fef08a' : '#6ee7b7', 11);
         }
       }
 
@@ -82232,28 +83125,22 @@
         }
       }
 
-      // 詠唱ゲージ（頭上表示）
-      if (p && em.cast.active) {
-        const frac = Math.min(1, em.cast.elapsed / Math.max(0.01, em.cast.required));
-        const rem = Math.max(0, em.cast.required - em.cast.elapsed);
-        const bw = 76;
-        const bh = 7;
-        const bx = p.x - bw / 2;
-        const by = p.y - (p.radius || 22) - 42;
-        targetCtx.save();
-        targetCtx.fillStyle = 'rgba(15,23,42,0.85)';
-        targetCtx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
-        targetCtx.fillStyle = em.cast.color || '#38bdf8';
-        targetCtx.fillRect(bx, by, bw * frac, bh);
-        targetCtx.restore();
-        if (typeof drawStageGimmickLabelText === 'function') {
-          drawStageGimmickLabelText(targetCtx, `${em.cast.spellName} 詠唱 ${rem.toFixed(1)}s`, p.x, by - 10, '#f8fafc', 12);
-        }
-      }
+      // （自動詠唱ゲージも drawUnifiedPlayerMagicCircularTimers の円形リングへ統一済み）
 
       // 死者蘇生 記録ウィンドウ表示
       if (p && em.reviveRecordTimer > 0 && typeof drawStageGimmickLabelText === 'function') {
-        drawStageGimmickLabelText(targetCtx, `死者蘇生 記録中 ${em.reviveRecordTimer.toFixed(1)}s (${em.reviveRecorded.length}/10)`, p.x, p.y + (p.radius || 22) + 24, '#bef264', 12);
+        drawStageGimmickLabelText(targetCtx, `死者蘇生 記録中 ${em.reviveRecordTimer.toFixed(1)}s (${em.reviveRecorded.length}/${REVIVE_DEAD_MAX_SUMMONS})`, p.x, p.y + (p.radius || 22) + 24, '#bef264', 12);
+      }
+      // クイック・ヘイスト発動中インジケータ
+      if (p && typeof drawStageGimmickLabelText === 'function') {
+        let buffOffsetY = (p.radius || 22) + (em.reviveRecordTimer > 0 ? 40 : 24);
+        if (em.quickBuffTimer > 0) {
+          drawStageGimmickLabelText(targetCtx, `クイック ${em.quickBuffTimer.toFixed(1)}s`, p.x, p.y + buffOffsetY, '#38bdf8', 11);
+          buffOffsetY += 15;
+        }
+        if (em.hasteBuffTimer > 0) {
+          drawStageGimmickLabelText(targetCtx, `ヘイスト ${em.hasteBuffTimer.toFixed(1)}s`, p.x, p.y + buffOffsetY, '#f59e0b', 11);
+        }
       }
 
       // タイムストップ残り時間表示
